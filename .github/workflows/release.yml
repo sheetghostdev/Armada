@@ -1,8 +1,10 @@
 name: Build and release APK
 
+# Every push to main builds a signed APK and publishes it as a new GitHub
+# release (v0.1.<run number>). Obtainium watches these releases for updates.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,6 +13,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 0.1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,22 +31,16 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build signed APK
-        env:
-          VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
         run: gradle assembleRelease --no-daemon
 
       - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk "Armada-${{ github.ref_name }}.apk"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Armada-apk
-          path: Armada-*.apk
+        run: cp app/build/outputs/apk/release/app-release.apk "Armada-v${VERSION_NAME}.apk"
 
       - name: Publish release
-        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          files: Armada-*.apk
+          tag_name: v${{ env.VERSION_NAME }}
+          name: Armada v${{ env.VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
+          files: Armada-v*.apk
           generate_release_notes: true

@@ -12,7 +12,7 @@ A turn-based naval strategy game on a tiny hex planet. Android test builds.
 ## Releasing a new version (maintainer)
 
 1. Replace `app/src/main/assets/index.html` with the latest game build.
-2. Commit, then tag and push: `git tag v0.2.0 && git push origin main --tags`
-3. GitHub Actions builds a signed APK and attaches it to a new release. Obtainium picks it up.
+2. Commit and push to `main`.
+3. GitHub Actions builds a signed APK and publishes it as a new release (v0.1.N). Obtainium picks it up.
 
 Signing key: `signing/armada.jks` keeps every build signed the same way so updates install over the old version. Keep this file; losing it means testers must uninstall and reinstall.
