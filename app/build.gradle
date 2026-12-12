@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+def vCode = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+def vName = (System.getenv("VERSION_NAME") ?: "0.1.0").replaceFirst('^v', '')
+
+android {
+    namespace 'dev.sheetghost.armada'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "dev.sheetghost.armada"
+        minSdk 24
+        targetSdk 34
+        versionCode vCode
+        versionName vName
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../signing/armada.jks")
+            storePassword "b7c2481ed7d242d1543458ae"
+            keyAlias "armada"
+            keyPassword "b7c2481ed7d242d1543458ae"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
