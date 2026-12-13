@@ -406,7 +406,7 @@ const bldOwner=i=>{const P=islePort(i);return P?P.owner:-1};
 const bldsOf=o=>T.filter(t=>t.bld&&bldOwner(t.id)==o);
 function canBuildOn(i,o,k){const t=T[i],B=BLD[k];if(t.type!='land'||t.port)return 'Pick an island tile';if(bldOwner(i)!=o)return 'Islands belong to whoever holds their port';if(t.bld)return 'Already built';
   if(B.ter=='coast'){if(!t.nb.some(b=>T[b].type!='land')||terOf(t)=='mountain')return 'Needs a coastal tile';const P=islePort(i);if(P&&T.some(x=>x.bld=='dockb'&&x.isle==t.isle))return 'One dock per island'}else if(B.ter!='any'&&terOf(t)!=B.ter)return 'Needs '+TERN[B.ter].toLowerCase();
-  if(B.land&&S.world!='land')return 'Only on continent worlds';if(B.req&&!has(o,B.req))return 'Research '+TECH[B.req].n;if(S.gold[o]<B.cost)return 'Not enough gold';return ''}
+  if(B.land&&S.world=='ocean')return 'Only on worlds with land units';if(k=='dockb'&&S.world=='land')return 'No ships on this world';if(B.req&&!has(o,B.req))return 'Research '+TECH[B.req].n;if(S.gold[o]<B.cost)return 'Not enough gold';return ''}
 function buildOn(i,o,k){if(canBuildOn(i,o,k))return false;S.gold[o]-=BLD[k].cost;T[i].bld=k;contractEv(o,'isle');S.ver++;cloudKey='';reveal(o);return true}
 function income(P){const o=P.owner;return (P.spec=='market'?3:0)+T.filter(t=>(t.bld=='derrick'||t.bld=='town')&&t.isle==T[P.tile].isle).reduce((a,t)=>a+(t.bld=='derrick'?3:1),0)+P.level+(P.cap?1:0)+(isDay(P.tile)?1:0)+(P.market||0)+(has(o,'trade')?1:0)+(P.cap?S.wonders.filter(w=>w.owner==o).reduce((a,w)=>a+(w.kind=='colossus'?2:1),0):0)+T.filter(t=>t.bld=='mine'&&t.isle==T[P.tile].isle).length*(facOf(o)=='iron'?4:2)}
 function totalIncome(o){return portsOf(o).reduce((a,P)=>a+income(P),0)}
@@ -431,7 +431,7 @@ function reveal(o){if(!S.seen[o])return;const V=visSet(o);for(let i=0;i<T.length
 function spawn(type,owner,tile){const u={id:uid++,type,owner,tile,hp:UT[type].hp,moved:false,acted:false,cargo:[],anim:null,from:null};U.push(u);T[tile].unit=u;S.ver++;return u}
 function freeSeaNear(p){for(const b of T[p].nb)if(T[b].type!='land'&&!T[b].unit)return b;return -1}
 const buildsPer=P=>(T.some(x=>x.bld=='dockb'&&x.isle==T[P.tile].isle)?2:1)+(P.spec=='yard'?1:0)+(T.some(x=>x.bld=='factory'&&x.isle==T[P.tile].isle)?1:0);
-function canBuild(P,type){const o=P.owner;if(!unitAvail(o,type))return UT[type].uniq?'Another faction\'s ship':'Research '+TECH[UREQ[type]].n;if(type=='levi'&&unitsOf(o).some(u=>u.type=='levi'))return 'Only one Leviathan at a time';if((P.built|0)>=buildsPer(P))return 'This port has built all it can this turn';if(S.gold[o]<costOf(o,type,P))return 'Not enough gold';if(unitsOf(o).length>=fleetCap(o))return 'Fleet is full: grow or capture ports';if(UT[type].land&&S.world!='land')return 'Only on continent worlds';if(freeNear(P.tile,!!UT[type].land)<0)return UT[type].land?'No free land next to this city':'No free water next to the port';return ''}
+function canBuild(P,type){const o=P.owner;if(!unitAvail(o,type))return UT[type].uniq?'Another faction\'s ship':'Research '+TECH[UREQ[type]].n;if(type=='levi'&&unitsOf(o).some(u=>u.type=='levi'))return 'Only one Leviathan at a time';if((P.built|0)>=buildsPer(P))return 'This port has built all it can this turn';if(S.gold[o]<costOf(o,type,P))return 'Not enough gold';if(unitsOf(o).length>=fleetCap(o))return 'Fleet is full: grow or capture ports';if(UT[type].land&&S.world=='ocean')return 'Only on worlds with land units';if(!UT[type].land&&S.world=='land')return 'No ships on this world';if(freeNear(P.tile,!!UT[type].land)<0)return UT[type].land?'No free land next to this city':'No free water next to the port';return ''}
 function build(P,type){if(canBuild(P,type))return null;S.gold[P.owner]-=costOf(P.owner,type,P);P.built=(P.built|0)+1;contractEv(P.owner,'build_'+type);const u=spawn(type,P.owner,freeNear(P.tile,!!UT[type].land));u.moved=true;u.acted=true;reveal(P.owner);return u}
 function zoc(o){const z=new Uint8Array(T.length);for(const e of U)if(e.hp>0&&!ally(e.owner,o)&&canSee(o,e)){for(const b of T[e.tile].nb)z[b]=1}return z}
 function reach(u){const D=new Int16Array(T.length).fill(-1),par=new Int32Array(T.length).fill(-1);if(u.moved||u.acted)return{D,par};
@@ -471,7 +471,7 @@ function checkLevel(P){while(P.level<MAXLV&&P.growth>=needFor(P)){P.growth-=need
 
 // ---------- turns ----------
 function newGame(opts){const tut=!!opts.tut;const hum=tut?1:(opts.humans||1);const np=tut?2:Math.min(4,hum+opts.bots);const seed=opts.seed!=null?opts.seed:(Math.random()*1e9)|0;U=[];uid=1;
-  const size=tut?'small':opts.size;const world=tut?'ocean':(opts.world||'ocean');let W=null;for(let k=0;k<5&&!W;k++)W=(world=='land'?genLand:genWorld)(seed+k*31,size,np,tut);
+  const size=tut?'small':opts.size;const world=tut?'ocean':(opts.world||'ocean');let W=null;for(let k=0;k<5&&!W;k++)W=(world=='ocean'?genWorld:genLand)(seed+k*31,size,np,tut,world=='land'?.74:.56);
   S={tut:tut?{step:0,done:false}:null,opts,np,round:1,cur:0,gold:[...Array(np)].map(()=>5),seen:[...Array(np)].map(()=>null),teams:[...Array(np)].map((_,i)=>opts.mode=='teams'&&np==4?(i<2?0:1):i),
     human:[...Array(np)].map((_,i)=>i<hum),ports:W.ports,caps:W.caps,ver:0,undo:null,pendingLv:[],stats:[...Array(np)].map(()=>({kills:0,ports:0,loot:0})),over:false,fx:[],sun:null,gid:Math.random(),
     capt:(()=>{const pool=Object.keys(FAC).sort(()=>Math.random()-.5);const a=[...Array(np)].map((_,i)=>i==0&&opts.capt&&FAC[opts.capt]?opts.capt:null);if(tut)a[0]='corsair';for(let i=0;i<np;i++)if(!a[i]&&(i>=hum||tut))a[i]=pool.find(k=>!a.includes(k));return a})(),tech:[...Array(np)].map(()=>({})),abil:[...Array(np)].map(()=>2),fullSail:[...Array(np)].map(()=>-1),cloakT:[...Array(np)].map(()=>-1),turnNo:0,
@@ -480,7 +480,7 @@ function newGame(opts){const tut=!!opts.tut;const hum=tut?1:(opts.humans||1);con
   for(let o=0;o<np;o++)if(S.human[o])S.seen[o]=new Uint8Array(T.length);{const c=T[W.caps[0]].p;S.sunOff=Math.atan2(c[2],c[0])-Math.PI/4-.5}S.sun=sunDir();
   const ks=Object.keys(WOND);let wi=0;for(const t of T)if(t.pent&&!t.port){t.wonder={kind:ks[wi++%3],owner:-1,holder:-1,prog:0};S.wonders.push({tile:t.id,get kind(){return T[this.tile].wonder.kind},get owner(){return T[this.tile].wonder.owner}})}
   COLS=[['Red','#e0452f'],['Blue','#3a7be8'],['Yellow','#efc22b'],['Green','#38b061']];for(let o=0;o<np;o++)if(S.capt[o])applyFaction(o,S.capt[o]);
-  W.caps.forEach((c,o)=>{const ts=freeNear(c,false);if(ts>=0)spawn('brig',o,ts);if(world=='land'){const tl=freeNear(c,true);if(tl>=0)spawn('jeep',o,tl)}});applyMods();if(S.goal=='legend')placePieces();
+  W.caps.forEach((c,o)=>{const ts=world=='land'?-1:freeNear(c,false);if(ts>=0)spawn('brig',o,ts);if(world!='ocean'){const tl=freeNear(c,true);if(tl>=0)spawn('jeep',o,tl)}});applyMods();if(S.goal=='legend')placePieces();
   ME=0;for(let o=0;o<np;o++)if(S.human[o]){reveal(o);const d=hexDist(W.caps[o],3);for(let i=0;i<T.length;i++)if(d[i]>=0)S.seen[o][i]=1}buildStatic();sel=null;Q=[1,0,0,0];focus(W.caps[0],1);zoom=tut?1.55:1.45;startTurn()}
 async function fortsFire(o){for(const t of T){if(t.bld!='fort'||bldOwner(t.id)!=o)continue;const fr=has(o,'batt')?hexDist(t.id,2):null;const e=U.find(x=>x.hp>0&&!ally(x.owner,o)&&(fr?fr[x.tile]>0:adj(x.tile,t.id)));if(!e)continue;
     const vis=S.human[o]||S.human[e.owner]||seeTile(e.tile);if(vis&&!FAST){await focusWait(t.id,500);S.fx.push({k:'shot',a:t.id,b:e.tile,t:now(),dur:.45});snd('fire');await sleep(450);fxAt(e.tile,'boom');floatAt(e.tile,'-'+(facOf(o)=='iron'?5:3),'#ff6a5a');snd('boom');await sleep(250)}
@@ -490,7 +490,7 @@ async function startTurn(){const o=S.cur;if(S.opts.demo)return;if(out(o)){return
   for(const t of T){const w=t.wonder;if(!w)continue;const u=t.unit;if(u&&u.owner==o&&w.owner!=o){if(w.holder==o)w.prog++;else{w.holder=o;w.prog=1}
       if(w.prog>=(has(o,'lore')?2:3)){w.owner=o;w.prog=0;w.holder=-1;S.ver++;if(seeTile(t.id)||S.human[o]){await focusWait(t.id,500);fxAt(t.id,'cap',COLS[o][1])}banner(COLS[o][0]+' raised the '+WOND[w.kind].n+'!');snd('lv')}}
     else if(w.holder==o&&(!u||u.owner!=o)){w.holder=-1;w.prog=0}}
-  if(S.human[o]&&!S.tut){S.contracts[o]=[...CONTR].sort(()=>Math.random()-.5).slice(0,2).map(c=>({...c,done:false}))}
+  if(S.human[o]&&!S.tut){S.contracts[o]=[...CONTR].filter(c=>S.world!='land'||!['build_frigate','build_galleon','sinkGal'].includes(c.k)).sort(()=>Math.random()-.5).slice(0,2).map(c=>({...c,done:false}))}
   // income and growth
   if(has(o,'bank'))S.gold[o]+=Math.min(5,Math.floor(S.gold[o]*.1));
   for(const P of portsOf(o)){S.gold[o]+=income(P);const fishN=T[P.tile].nb.filter(b=>T[b].fish).length;const farms=T.filter(t=>(t.bld=='farm'||t.bld=='town')&&t.isle==T[P.tile].isle).length;P.growth+=((fishN>0?1:0)+(fishN>0&&has(o,'fish')?1:0))*(facOf(o)=='wayfind'?2:1)+farms;
@@ -536,7 +536,7 @@ function finish(won){if(S.over)return;S.over=true;busy=true;if(won===undefined){
 
 // ---------- AI ----------
 function aiBuildType(o,P){const my=unitsOf(o),cnt=t=>my.filter(u=>u.type==t).length,g=S.gold[o],ok=t=>unitAvail(o,t);
-  if(P&&S.world=='land'){const sea=freeNear(P.tile,false)>=0,ld=freeNear(P.tile,true)>=0;if(ld&&(!sea||Math.random()<.68)){if(!cnt('jeep')&&g>=4)return 'jeep';if(ok('artillery')&&g>=9&&Math.random()<.3)return 'artillery';if(ok('truck')&&g>=6&&!cnt('truck')&&my.length>5&&Math.random()<.3)return 'truck';return g>=8?'tank':g>=4&&Math.random()<.4?'jeep':null}if(!sea)return null}const known=T.some(t=>t.loot=='wreck'||t.loot=='legend');
+  if(P&&S.world!='ocean'){const sea=S.world!='land'&&freeNear(P.tile,false)>=0,ld=freeNear(P.tile,true)>=0;if(ld&&(!sea||Math.random()<.68)){if(!cnt('jeep')&&g>=4)return 'jeep';if(ok('artillery')&&g>=9&&Math.random()<.3)return 'artillery';if(ok('truck')&&g>=6&&!cnt('truck')&&my.length>5&&Math.random()<.3)return 'truck';return g>=8?'tank':g>=4&&Math.random()<.4?'jeep':null}if(!sea)return null}const known=T.some(t=>t.loot=='wreck'||t.loot=='legend');
   if(S.tut&&S.tut.step<8)return 'brig';const fu=FAC[facOf(o)]?FAC[facOf(o)].u:null;
   if(!cnt('sloop')&&S.round<8&&g>=4)return 'sloop';if(ok('salv')&&known&&!cnt('salv')&&S.round>4&&g>=6)return 'salv';
   if(fu&&ok(fu)&&g>=UT[fu].cost&&(fu!='levi'||!cnt('levi'))&&Math.random()<.4)return fu;
@@ -593,7 +593,7 @@ async function doAttack(u,tg){const p=preview(u,tg);const vis=S.human[u.owner]||
   const ev=attack(u,tg);playEvents(ev.filter(e=>e[0]=='sink'),u.owner);if(vis&&ev.some(e=>e[0]=='sink'))await sleep(450)}
 const seeTile=x=>{const V=visSet(ME);return !!(S.seen[ME][x]&&V.v[x]&&(isDay(x)||V.near[x]))};
 function focusWait(tile,ms){if(FAST)return Promise.resolve();focus(tile,.2);return new Promise(r=>{const t0=performance.now();const chk=()=>{if(focusT==null||performance.now()-t0>ms)r();else requestAnimationFrame(chk)};chk()})}
-function levelReward(P,kind){if(kind=='market')P.market=(P.market||0)+1;if(kind=='ship'){const lnd=S.world=='land'&&freeNear(P.tile,true)>=0,t=freeNear(P.tile,lnd);if(unitsOf(P.owner).length>=fleetCap(P.owner)){S.gold[P.owner]+=5}else if(t>=0){const u=spawn(lnd?'tank':'brig',P.owner,t);u.moved=true;u.acted=true}}if(kind=='walls')P.walls=true}
+function levelReward(P,kind){if(kind=='market')P.market=(P.market||0)+1;if(kind=='ship'){const lnd=S.world=='land'||S.world=='mixed'&&freeNear(P.tile,true)>=0,t=freeNear(P.tile,lnd);if(unitsOf(P.owner).length>=fleetCap(P.owner)){S.gold[P.owner]+=5}else if(t>=0){const u=spawn(lnd?'tank':'brig',P.owner,t);u.moved=true;u.acted=true}}if(kind=='walls')P.walls=true}
 
 // ===== extensions: continent worlds + vehicles, planet rules, goals, unit perks, port specialties, rivalry =====
 Object.assign(UT,{
@@ -604,22 +604,23 @@ Object.assign(UT,{
 Object.assign(UREQ,{artillery:'explo',truck:'salvage'});
 const isLandU=u=>!!UT[u.type].land;
 // can a land (vehicle) or sea (ship) unit stand on tile i?
-const dom=(i,land)=>{const t=T[i];if(land)return t.type=='land'&&t.decor!=3&&!t.camp||!!t.ice;return t.type!='land'&&!t.ice};
+const dom=(i,land)=>{const t=T[i];if(land)return t.type=='land'&&t.decor!=3&&!t.camp||!!t.ice;return t.type!='land'&&!t.ice&&!t.lake};
 const passT=(u,i)=>dom(i,isLandU(u));
 function freeNear(p,land){for(const b of T[p].nb)if(dom(b,land)&&!T[b].unit&&!T[b].port)return b;return -1}
 function pathDist(goals,land,max=999){const d=new Int16Array(T.length).fill(-1),q=[];for(const g of goals)if(dom(g,land)){d[g]=0;q.push(g)}
   for(let h=0;h<q.length;h++){const a=q[h];if(d[a]>=max)continue;for(const b of T[a].nb)if(d[b]<0&&dom(b,land)){d[b]=d[a]+1;q.push(b)}}return d}
 
 // ---------- continent world ----------
-function genLand(seed,size,np,tut){const n={small:6,medium:7,large:8}[size];
+function genLand(seed,size,np,tut,frac=.56){const n={small:6,medium:7,large:8}[size];
   for(let attempt=0;attempt<60;attempt++){const R=rng(seed+attempt*7919);T=buildPlanet(n);const N=T.length;
     TS=Math.sqrt(4*Math.PI/N)*.52;TILE=T.reduce((a,t)=>a+angBetween(t.p,T[t.nb[0]].p),0)/N;
     for(const t of T){t.type='sea';t.isle=-1;t.decor=0;t.deep=false;t.fish=false;t.loot=null;t.port=null;t.unit=null}
     const front=[],ns=3+Math.floor(R()*3);let land=0;for(let k=0;k<ns;k++){const t=T[Math.floor(R()*N)];if(t.type!='land'){t.type='land';land++;front.push(t.id)}}
-    const want=Math.floor(N*.56);
+    const want=Math.floor(N*frac);
     while(land<want&&front.length){const fi=Math.floor(R()*front.length),a=front[fi],c=T[a].nb.filter(b=>T[b].type!='land');if(!c.length){front.splice(fi,1);continue}
       const b=c[Math.floor(R()*c.length)];T[b].type='land';land++;front.push(b)}
     for(let k=0;k<Math.floor(N*.03);k++){const t=T[Math.floor(R()*N)];if(t.type=='land'&&t.nb.every(b=>T[b].type=='land'))t.type='sea'}
+    {const seen=new Uint8Array(N);for(const t0 of T){if(t0.type=='land'||seen[t0.id])continue;const comp=[t0.id];seen[t0.id]=1;for(let h=0;h<comp.length;h++)for(const b of T[comp[h]].nb)if(!seen[b]&&T[b].type!='land'){seen[b]=1;comp.push(b)}if(comp.length<10)for(const i of comp)T[i].lake=true}}
     for(const t of T)if(t.type=='sea'){let deep=true;for(const b of t.nb)if(T[b].type=='land'||T[b].nb.some(x=>T[x].type=='land')){deep=false;break}t.deep=deep}
     for(const t of T)if(t.type=='land'){const r=R();t.decor=t.pent?0:r<.11?3:r<.45?1+Math.floor(R()*2):0}
     // cities spread over the land
@@ -632,7 +633,7 @@ function genLand(seed,size,np,tut){const n={small:6,medium:7,large:8}[size];
     {const d=new Int16Array(N).fill(-1),q=[];for(const c of cities){d[c]=0;q.push(c)}
       for(let h=0;h<q.length;h++){const a=q[h];if(d[a]>=2)continue;for(const b of T[a].nb)if(d[b]<0&&T[b].type=='land'&&!T[b].port){d[b]=d[a]+1;T[b].isle=T[a].isle;q.push(b)}}}
     // capitals: far apart, prefer coastal
-    const coastal=cities.filter(c=>T[c].nb.some(b=>T[b].type!='land'));const pool=coastal.length>=np*2?coastal:cities;
+    const coastal=cities.filter(c=>T[c].nb.some(b=>T[b].type!='land'&&!T[b].lake));const pool=frac<.7&&coastal.length>=np*2?coastal:cities;
     const caps=[pool[Math.floor(R()*pool.length)]];
     while(caps.length<np){let b=-1,bs=-1;for(const p of pool){if(caps.includes(p))continue;const m=Math.min(...caps.map(c=>angBetween(T[c].p,T[p].p)));if(m>bs){bs=m;b=p}}caps.push(b)}
     // every city must be reachable by vehicles from the first capital
@@ -659,7 +660,7 @@ function applyMods(){const N=T.length,capD=new Uint8Array(N);for(const c of S.ca
   if(hasMod('gold'))for(const t of T)if(!t.loot&&!t.port&&!t.pent&&t.decor!=3&&!capD[t.id]&&Math.random()<.05)t.loot='chest';
   if(hasMod('ice')){S.iceAx=norm([Math.random()-.5,Math.random()-.5,Math.random()-.5]);S.iceUntil=12;for(const t of T)if(Math.abs(dot(t.p,S.iceAx))>.8&&t.type!='land'&&!capD[t.id]&&!t.unit){t.ice=true;t.loot=null;t.fish=false}}
   if(hasMod('volc')){const c=T.filter(t=>t.type=='land'&&!t.port&&!t.pent&&!capD[t.id]).sort(()=>Math.random()-.5);let k=0;
-    for(const t of c){if(k>=(S.world=='land'?5:3))break;if(T.some(x=>x.volc&&hexDist(x.id,3)[t.id]>=0))continue;t.volc=true;t.decor=3;t.bld=null;t.loot=null;k++}}}
+    for(const t of c){if(k>=(S.world!='ocean'?5:3))break;if(T.some(x=>x.volc&&hexDist(x.id,3)[t.id]>=0))continue;t.volc=true;t.decor=3;t.bld=null;t.loot=null;k++}}}
 function hurtUnit(u,dmg,by){if(!u||u.hp<=0)return;u.hp-=dmg;floatAt(u.tile,'-'+dmg,'#ff6a5a');if(u.hp<=0){T[u.tile].unit=null;if(u.cargo.length&&!T[u.tile].loot)T[u.tile].loot='chest';fxAt(u.tile,'sink');snd('sink');if(by>=0)S.stats[by].kills++;U=U.filter(x=>x.hp>0)}S.ver++}
 function eruptions(){const vs=T.filter(t=>t.volc);if(!vs.length)return;banner('Volcanoes erupt!');shake&&shake(.6);
   for(const v of vs){fxAt(v.id,'boom');if(typeof burst=='function'&&seeTile(v.id)){burst(T[v.id].p,18,{up:9,out:3,size:.16,life:2,mesh:'lp',cols:FIRE,shrink:1,h0:1.04});burst(T[v.id].p,10,{up:5,out:2,size:.3,life:2.5,mesh:'a',col:C('#3b3536',.6),g:-.2,grow:1.5,fade:1})}
@@ -773,9 +774,11 @@ function decor(m,t){if(t.type!='land'||t.port)return;if(t.bld)return;if(!t.decor
   for(const[x,z]of spots){const sz=.8+R()*.4;box(m,F,s,x,0,z,.06,.16*sz,.06,C('#6d4a26'));
     if(t.decor==1){cone(m,F,s,x,.1*sz,z,.24*sz,.4*sz,6,vary(C('#2f7d3a'),.9+R()*.2));cone(m,F,s,x,.34*sz,z,.17*sz,.32*sz,6,vary(C('#3a9a42'),.9+R()*.2))}
     else blob(m,F,s,x,.3*sz,z,.22*sz,vary(C('#4aa548'),.88+R()*.24),.95)}}
-function meadowDecor(m,t){const R=rng(t.id*7+3),F=frameAt(t.p,HT.land,R()*6.28),s=TS*1.1;const n=Math.floor(R()*3);
-  for(let k=0;k<n;k++){const a=R()*6.28,d=.3+R()*.4;blob(m,F,s,Math.cos(a)*d,.02,Math.sin(a)*d,.06,R()<.5?C('#f2d04a'):C('#e86a8a'),.6)}
-  for(let k=0;k<3;k++){const a=R()*6.28,d=.2+R()*.5;cone(m,F,s,Math.cos(a)*d,0,Math.sin(a)*d,.06,.12,4,C('#6fb345'))}}
+function meadowDecor(m,t){const R=rng(t.id*7+3),h=HT.land,F=frameAt(t.p,h+.0015,R()*6.28),s=TS*1.1;top(m,t,h+.0012,.05,vary(C('#8fcd5a'),.97+R()*.06));
+  for(let k=0;k<7;k++){const a=R()*6.28,d=.15+R()*.6,x=Math.cos(a)*d,z=Math.sin(a)*d,g=vary(C(R()<.5?'#6fb345':'#9ad65e'),.92+R()*.12);
+    for(let b=0;b<3;b++){const q=b*2.1+R(),bx=x+Math.cos(q)*.03,bz=z+Math.sin(q)*.03,hh=.1+R()*.08,lean=.04;tri(m,LP(F,s,bx-.025,0,bz),LP(F,s,bx+.025,0,bz),LP(F,s,bx+Math.cos(q)*lean,hh,bz+Math.sin(q)*lean),g,LP(F,s,bx,hh*.4,bz+1))}}
+  if(R()<.35){const a=R()*6.28,d=.35+R()*.3;blob(m,F,s,Math.cos(a)*d,.06,Math.sin(a)*d,.11,vary(C('#5aa640'),.95),.8)}
+  if(R()<.3){const a=R()*6.28,d=.3+R()*.4;blob(m,F,s,Math.cos(a)*d,.01,Math.sin(a)*d,.06,C('#a39d92'),.6)}}
 let cloudKey='';
 function cblob(m,F,s,x,y,z,r,sq){const P=ICS.V.map(v=>LP(F,s,x+v[0]*r,y+Math.max(-.3,v[1])*r*sq,z+v[2]*r)),ref=LP(F,s,x,y,z);for(const[a,b,c]of ICS.F){const hy=(ICS.V[a][1]+ICS.V[b][1]+ICS.V[c][1])/3;const k=.86+.14*Math.max(0,hy);tri(m,P[a],P[b],P[c],[k,k+.02,k+.05>1?1:k+.05,1],ref)}}
 // low-poly cloud tiles: a hex base fully covered by rounded puffs
@@ -843,7 +846,7 @@ function shipMesh(m,a,u,t){if(UT[u.type].land)return vehMesh(m,a,u,t);const p=un
     blob(m,F,s,.42,.18+.05*Math.sin(t*3+u.id),0,.17,col);blob(m,F,s,.56,.16,0,.08,bel);for(const z of[-.08,.08]){blob(m,F,s,.5,.28,z,.04,C('#ffe27a'))}
     for(const z of[-.2,.2])box(m,F,s,-.1,.05,z,.25,.03,.12,bel);ring(a,frameAt(p,1.002),s,0,.5,.6,14,C('#ffffff',.3));box(m,F,s,-.6,.15,0,.02,.12,.12,pc)}
   cargoBay(m,F,s,u)}
-function portMesh(m,a,lamp,P,t){const tl=T[P.tile],F=frameAt(tl.p,HT.land,P.tile),s=TS*1.25,col=P.owner>=0?C(COLS[P.owner][1]):C('#b9b2a2'),wall=C('#d9cfb8');
+function portMesh(m,a,lamp,P,t){if(S.world!='ocean')return cityMesh(m,a,lamp,P,t);const tl=T[P.tile],F=frameAt(tl.p,HT.land,P.tile),s=TS*1.25,col=P.owner>=0?C(COLS[P.owner][1]):C('#b9b2a2'),wall=C('#d9cfb8');
   const n=Math.min(5,P.level+1);for(let k=0;k<n;k++){const q=k*2.3+P.tile,d=k==0?0:.3,x=Math.cos(q)*d,z=Math.sin(q)*d,hh=k==0?.3:.2;box(m,F,s,x,0,z,.24,hh,.22,wall);cone(m,F,s,x,hh,z,.2,.17,4,k==0?col:C('#9a3b25'),null,.785);
     box(lamp,F,s,x+.121,hh*.45,z,.01,.06,.06,C('#ffd36a'))}
   if(P.cap){box(m,F,s,0,0,-.38,.2,.6,.2,C('#bdb6a4'));cone(m,F,s,0,.6,-.38,.17,.22,4,col,null,.785)}
@@ -1262,13 +1265,32 @@ function campMesh(m,a,lp,tl,t){const F=frameAt(tl.p,HT.land,tl.id),s=TS*1.1;
   const fl=.05*Math.sin(t*9+tl.id);blob(lp,F,s,.1,.08+fl,.05,.1,C('#ffb43a'),1.3);blob(a,F,s,.1,.45+(t*.6%1)*.6,.05,.1+(t*.6%1)*.15,C('#666',.4*(1-(t*.6%1))),1)}
 function ruinMesh(m,tl){const F=frameAt(tl.p,HT.land,tl.id*1.3),s=TS*1.1,st=C('#b9b2a2');box(m,F,s,0,0,0,.6,.06,.5,C('#a8a090'));
   for(const[x,z,h]of[[-.2,-.15,.45],[.2,-.15,.25],[-.2,.15,.18],[.2,.15,.5]])box(m,F,s,x,.06,z,.09,h,.09,st);box(m,F,s,-.0,.5,.15,.5,.06,.1,st);blob(m,F,s,.3,.04,.0,.08,C('#9a9282'),1)}
-function oilMesh(m,lp,tl,t){const F=frameAt(tl.p,HT.land+.001,tl.id),s=TS*1.1;top(m,tl,HT.land+.002,.55,C('#1a1a1e'));blob(lp,F,s,-.1,.0,.08,.06,C('#6a5aa8'),.2)}
+function oilMesh(m,lp,tl,t){const F=frameAt(tl.p,HT.land+.002,tl.id),s=TS*1.1,R=rng(tl.id*3+1);
+  for(const[x,z,r]of[[0,0,.34],[.22,.12,.22],[-.2,.15,.2],[.05,-.24,.2]])blob(m,F,s,x,-.005,z,r,C('#17161b'),.06);
+  blob(lp,F,s,-.06,.012,-.05,.1,C('#5d4c9a'),.08);blob(lp,F,s,.12,.012,.08,.06,C('#3d7a8a'),.08);
+  for(const[x,z]of[[.5,.2],[.42,.36]]){tube(m,[LP(F,s,x,0,z),LP(F,s,x,.2,z)],[s*.07,s*.07],7,C('#b33a2a'));box(m,F,s,x,.08,z,.15,.02,.15,C('#7a2418'))}
+  for(let k=0;k<3;k++){const a=R()*6.28,d=.55+R()*.15;blob(m,F,s,Math.cos(a)*d,.01,Math.sin(a)*d,.06,C('#8a8378'),.6)}}
 function landBld(m,lp,a,tl,t){const F=frameAt(tl.p,HT.land,tl.id),s=TS*1.15,o=bldOwner(tl.id),oc=o>=0?C(COLS[o][1]):C('#b9b2a2');
   if(tl.bld=='town'){for(const[x,z,r]of[[-.25,-.2,.4],[.22,-.1,.9],[0,.28,1.9]]){const G=frameAt(tl.p,HT.land,tl.id+r);box(m,G,s,x,0,z,.22,.18,.2,C('#efe4cf'));cone(m,G,s,x,.18,z,.19,.14,4,C('#b8483a'),null,.785)}box(m,F,s,.38,0,.35,.02,.4,.02,C('#3b2410'));box(m,F,s,.44,.34,.35,.12,.08,.02,oc)}
   if(tl.bld=='factory'){box(m,F,s,-.05,0,0,.6,.26,.42,C('#8d8f94'));for(let k=0;k<3;k++)cone(m,F,s,-.25+k*.2,.26,0,.13,.1,4,C('#6d7076'),null,.785);box(m,F,s,.3,0,-.15,.09,.6,.09,C('#7a4a3a'));
     for(let k=0;k<3;k++){const ph=(t*.5+k/3)%1;blob(a,F,s,.3+ph*.1,.65+ph*.6,-.15,.08+ph*.12,C('#555',.5*(1-ph)),1)}box(m,F,s,-.05,.27,.22,.3,.06,.01,oc)}
   if(tl.bld=='derrick'){for(const[x,z]of[[-.15,-.15],[.15,-.15],[-.15,.15],[.15,.15]])box(m,F,s,x*(1),0,z,.03,.7,.03,C('#3a3a3e'));box(m,F,s,0,.68,0,.12,.06,.12,C('#3a3a3e'));
     const rock=.15*Math.sin(t*2+tl.id);box(m,F,s,.35,0,0,.06,.28,.06,C('#4a4a4e'));box(m,F,s,.35,.28+rock*.3,0,.34,.06,.06,oc);blob(m,F,s,.2,.28-rock*.3,0,.05,C('#2a2a2e'),1)}}
+
+// cities on worlds with land: a walled town that grows with its level
+function cityMesh(m,a,lp,P,t){const tl=T[P.tile],h=HT.land,F=frameAt(tl.p,h+.003,P.tile*.37),s=TS*1.15,own=P.owner>=0,oc=own?C(COLS[P.owner][1]):C('#a49c8c'),R=rng(P.tile*11+5);
+  const stone=C('#d8ccb0'),stone2=C('#bfb193'),roofs=['#b8483a','#9a3b25','#c4673a','#8a5a3a'],night=!isDay(P.tile);
+  top(m,tl,h+.0025,.04,vary(C('#c9b98f'),.98));top(m,tl,h+.0035,.42,vary(C('#b0a27e'),1));
+  const W=topPts(tl,h+.003,.12),wallH=TS*(P.level>=2||P.cap?.2:.1);
+  for(let i=0;i<W.length;i++){const A=W[i],B=W[(i+1)%W.length],up=sc(norm(A),wallH*.5);tube(m,[add(A,up),add(B,sc(norm(B),wallH*.5))],[wallH*.5,wallH*.5],4,stone2,.785);
+    const Ft=frameAt(norm(A),h+.003,0);box(m,Ft,s,0,0,0,.16,wallH/s*1.7,.16,stone);cone(m,Ft,s,0,wallH/s*1.7,0,.13,.14,4,oc,null,.785)}
+  const nh=Math.min(10,2+P.level*2);for(let k=0;k<nh;k++){const q=k*2.399+R(),d=.28+(k%3)*.13+R()*.05,x=Math.cos(q)*d,z=Math.sin(q)*d,hh=.12+R()*.08+(P.level>3?.06:0),w=.13+R()*.05;
+    box(m,F,s,x,0,z,w,hh,w*.9,vary(C('#efe4cf'),.9+R()*.12));cone(m,F,s,x,hh,z,w*.82,.1,4,C(roofs[k%4]),null,.785);if(night)box(lp,F,s,x+w/2+.002,hh*.45,z,.004,.04,.04,C('#ffd36a'))}
+  const kh=(P.cap?.55:.36)+P.level*.04;box(m,F,s,0,0,0,.24,kh,.24,stone);cone(m,F,s,0,kh,0,.21,.22,4,oc,null,.785);
+  if(P.cap)for(const[x,z]of[[.15,.15],[-.15,.15],[.15,-.15],[-.15,-.15]]){box(m,F,s,x,0,z,.09,kh*.8,.09,stone2);cone(m,F,s,x,kh*.8,z,.08,.1,4,oc,null,.785)}
+  box(m,F,s,.02,kh+.2,0,.015,.35,.015,C('#3b2410'));const wv=.03*Math.sin(t*3+P.tile);box(m,F,s,.12,kh+.42+wv,0,.2,.12,.01,oc);
+  if(own)for(const b of tl.nb)if(T[b].type=='land')top(a,T[b],h+.003,.35,C(COLS[P.owner][1],.2));
+  ring(a,frameAt(tl.p,h+.005),TS,0,.95,1.03,6,C(own?COLS[P.owner][1]:'#ffffff',own?.8:.35))}
 
 // ---------- audio ----------
 let AC=null,noiseB=null;
@@ -1293,31 +1315,31 @@ function refresh(){if(!S)return;
   $('#vS').textContent=S.cur==ME&&S.human[S.cur]?(busy?'Working…':(S.human.filter(Boolean).length>1?COLS[ME][0]+' to play':'Your turn')):COLS[S.cur][0]+' is moving…';
   $('#vF').textContent=unitsOf(ME).length+' / '+fleetCap(ME);
   const ab=$('#abil');if(!S.tut&&S.capt[ME]){ab.style.display='';const nA=Object.keys(TECH).filter(k=>!canResearch(ME,k)).length;$('#tbadge').textContent=nA||'';$('#tbadge').style.display=nA?'':'none';ab.classList.toggle('rdy',nA>0)}else ab.style.display='none';
-  const ct=$('#contr');const cs=S.contracts&&S.contracts[ME];const evw=S.nextEvent?`<span class="ev">${S.nextEvent.warn}</span>`:'';ct.innerHTML=(cs&&S.cur==ME?cs.map(c=>`<span class="${c.done?'done':''}">${c.done?'✓ ':''}${c.t} <b>+${c.r}</b></span>`).join(''):'')+evw;
+  const ct=$('#contr');const cs=S.contracts&&S.contracts[ME];const evw=S.nextEvent?`<span class="ev">${S.nextEvent.warn}</span>`:'';ct.innerHTML=(cs&&S.cur==ME?cs.map(c=>`<span class="${c.done?'done':''}">${c.done?'✓ ':''}${(S.world=='ocean'?c.t:c.t.replace('a ship','a unit').replace('a port','a city'))} <b>+${c.r}</b></span>`).join(''):'')+evw;
   $('#plist').innerHTML=[...Array(S.np).keys()].map(o=>`<i class="${out(o)?'out':''} ${S.cur==o?'cur':''}" style="background:${COLS[o][1]}"></i>`).join('');goalChip();
   const sh=$('#sheet'),ft=$('#foot'),mine=S.cur==ME&&!busy&&!S.over;let h='';
   if(SW&&cfg.sw&&mine){const D=SWD[SW.k];h=`<div class="hd"><div class="tl"><b style="color:${D.c}">${D.n}</b><span class="sub">${SW.tile==null?'Tap any hex to aim.':D.d}</span></div><button class="x" data-swx="1">Done</button></div>`+
       (SW.tile!=null?`<div class="acts"><button class="big sec2" data-swp="1">Pick weapon</button><button class="big launch" data-swl="1">Launch ${D.n.toLowerCase()}</button></div>`:`<div class="acts"><button class="big sec2" data-swp="1">Pick another weapon</button></div>`)}
   else if(sel&&sel.kind=='p'){const P=sel.P;
-    if(P.owner==ME){h=`<div class="hd"><div class="tl"><b>${P.cap?'Capital':S.world=='land'?'City':'Port'}</b> · level ${P.level}${P.level>=MAXLV?' (max)':''}${P.spec?' · '+SPECS[P.spec].n:''}<span class="sub">+${income(P)} gold per turn${isDay(P.tile)?' · sunlight +1':''}${P.market?' · market +'+P.market:''}</span></div><button class="x" data-x="1">Close</button></div>
+    if(P.owner==ME){h=`<div class="hd"><div class="tl"><b>${P.cap?'Capital':S.world!='ocean'?'City':'Port'}</b> · level ${P.level}${P.level>=MAXLV?' (max)':''}${P.spec?' · '+SPECS[P.spec].n:''}<span class="sub">+${income(P)} gold per turn${isDay(P.tile)?' · sunlight +1':''}${P.market?' · market +'+P.market:''}</span></div><button class="x" data-x="1">Close</button></div>
       <div class="grow"><span>Growth</span><span class="gb"><i style="width:${Math.min(100,P.growth/needFor(P)*100)}%"></i></span><span>${P.growth}/${needFor(P)}</span>${mine?`<button class="up" data-up="1" ${S.gold[ME]<upCost(P)||P.level>=MAXLV?'disabled':''}>${P.level>=MAXLV?'Max level':'Upgrade · '+upCost(P)+'g'}</button>`:''}</div>`;
       if(mine){const why0=P.built?'Built this turn':unitsOf(ME).length>=fleetCap(ME)?'Fleet full':'';
-        h+=`<div class="note">${(P.built|0)>=buildsPer(P)?'This port has built all it can this turn.':unitsOf(ME).length>=fleetCap(ME)?'Fleet is full ('+unitsOf(ME).length+'/'+fleetCap(ME)+'). Upgrade or capture ports for more room.':(S.world=='land'?'Build one unit this turn:':'Build one ship this turn:')}</div><div class="grid">`+
-        Object.entries(UT).filter(([k,D])=>(!D.uniq||D.uniq==facOf(ME))&&(S.world=='land'?(D.land?freeNear(P.tile,true)>=0||!T[P.tile].nb.some(b=>T[b].type!='land'):T[P.tile].nb.some(b=>T[b].type!='land')):!D.land)).sort((a,b)=>(b[1].uniq?1:0)-(a[1].uniq?1:0)).map(([k,D])=>{const why=canBuild(P,k);const lock=!unitAvail(ME,k);const c=costOf(ME,k,P);return`<button class="uc ${D.uniq?'uq':''}" data-b="${k}" ${why?'disabled':''}>${shipIcon(k,COLS[ME][1])}<span class="un">${D.n}${D.uniq?' ★':''}</span><span class="cost ${S.gold[ME]<c?'no':''}">${lock?'🔒':c+'g'}</span><span class="st">Atk ${D.atk} · Def ${D.def} · Mv ${D.mv}${D.rng>1?' · Rng '+D.rng:''}</span><span class="ds">${lock?'Research '+TECH[UREQ[k]].n+' to unlock. ':''}${D.d}</span></button>`}).join('')+`</div>`}}
-    else h=`<div class="hd"><div class="tl"><b>${P.owner<0?'Neutral port':COLS[P.owner][0]+"'s "+(P.cap?'capital':'port')}</b> · level ${P.level}<span class="sub">${S.world=='land'?(P.owner<0?'Drive a vehicle onto it (or park a ship beside it). Next turn, select the unit and tap Capture.':'Drive a vehicle onto it, or have a ship start its turn beside it, then tap Capture.'):P.owner<0?'Park a ship next to it. Next turn, select the ship and tap Capture.':'Capture it with a ship that starts its turn beside it. Enemy ships next to it block capture.'}</span></div><button class="x" data-x="1">Close</button></div>`}
+        h+=`<div class="note">${(P.built|0)>=buildsPer(P)?'This port has built all it can this turn.':unitsOf(ME).length>=fleetCap(ME)?'Fleet is full ('+unitsOf(ME).length+'/'+fleetCap(ME)+'). Upgrade or capture ports for more room.':(S.world!='ocean'?'Build one unit this turn:':'Build one ship this turn:')}</div><div class="grid">`+
+        Object.entries(UT).filter(([k,D])=>(!D.uniq||D.uniq==facOf(ME))&&(S.world!='ocean'?(D.land?true:S.world=='mixed'&&T[P.tile].nb.some(b=>dom(b,false))):!D.land)).sort((a,b)=>(b[1].uniq?1:0)-(a[1].uniq?1:0)).map(([k,D])=>{const why=canBuild(P,k);const lock=!unitAvail(ME,k);const c=costOf(ME,k,P);return`<button class="uc ${D.uniq?'uq':''}" data-b="${k}" ${why?'disabled':''}>${shipIcon(k,COLS[ME][1])}<span class="un">${D.n}${D.uniq?' ★':''}</span><span class="cost ${S.gold[ME]<c?'no':''}">${lock?'🔒':c+'g'}</span><span class="st">Atk ${D.atk} · Def ${D.def} · Mv ${D.mv}${D.rng>1?' · Rng '+D.rng:''}</span><span class="ds">${lock?'Research '+TECH[UREQ[k]].n+' to unlock. ':''}${D.d}</span></button>`}).join('')+`</div>`}}
+    else h=`<div class="hd"><div class="tl"><b>${P.owner<0?'Neutral port':COLS[P.owner][0]+"'s "+(P.cap?'capital':'port')}</b> · level ${P.level}<span class="sub">${S.world!='ocean'?(P.owner<0?'Drive a vehicle onto it (or park a ship beside it). Next turn, select the unit and tap Capture.':'Drive a vehicle onto it, or have a ship start its turn beside it, then tap Capture.'):P.owner<0?'Park a ship next to it. Next turn, select the ship and tap Capture.':'Capture it with a ship that starts its turn beside it. Enemy ships next to it block capture.'}</span></div><button class="x" data-x="1">Close</button></div>`}
   else if(sel&&sel.kind=='l'){const t=T[sel.tile],o=bldOwner(t.id);
     h=`<div class="hd"><div class="tl"><b>${t.camp?'Bandit camp · '+t.camp.hp+'/'+t.camp.max+' hp':t.ruin?'Ancient ruins':t.bld?BLD[t.bld].n:TERN[terOf(t)]}</b>${t.camp||t.ruin?'':o>=0?' · '+(o==ME?'yours':COLS[o][0]+"'s"):' · unclaimed'}<span class="sub">${t.camp?'Shoots units next to it. Attack it with a unit in range: +12 gold when it falls.':t.ruin?'Drive a vehicle onto it to explore. Something is always inside.':t.bld?BLD[t.bld].d:o==ME?'Build something on this island tile:':'Capture this island\'s port to build here.'}</span></div><button class="x" data-x="1">Close</button></div>`;
-    if(o==ME&&!t.bld&&mine){const opts=Object.entries(BLD).filter(([k,B])=>!(B.land&&S.world!='land'))
+    if(o==ME&&!t.bld&&mine){const opts=Object.entries(BLD).filter(([k,B])=>!(B.land&&S.world=='ocean')&&!(k=='dockb'&&S.world!='ocean'))
         .filter(([k,B])=>B.ter=='any'||B.ter==terOf(t)||(B.ter=='coast'&&t.nb.some(b=>T[b].type!='land')&&terOf(t)!='mountain'));
       h+=`<div class="grid g3">`+opts.map(([k,B])=>{const why=canBuildOn(t.id,ME,k);return`<button class="uc bc" data-l="${k}" ${why?'disabled':''}><span class="un">${B.n}</span><span class="cost ${S.gold[ME]<B.cost?'no':''}">${B.req&&!has(ME,B.req)?'Locked':B.cost+'g'}</span><span class="ds">${B.req&&!has(ME,B.req)?'Research '+TECH[B.req].n+'. ':''}${B.d}</span></button>`}).join('')+`</div>`}}
   else if(sel&&sel.kind=='u'){const u=sel.u,D=UT[u.type];const mineU=u.owner==ME;
     h=`<div class="hd"><div class="ic">${shipIcon(u.type,COLS[u.owner][1])}</div><div class="tl"><b>${mineU?'':COLS[u.owner][0]+' '}${D.n}</b> ${hpBar(u.hp,D.hp)} ${u.hp}/${D.hp}<span class="sub">Attack ${D.atk} · Defense ${D.def} · Moves ${D.mv}${D.rng>1?' · Range '+D.rng:''}${D.cargo?' · Cargo '+u.cargo.length+'/'+D.cargo:''}${!isDay(u.tile)?' · hidden by night':''}</span></div><button class="x" data-x="1">Close</button></div>`;
-    if(mineU&&mine){let acts='';const P=capturable(u);if(P)acts+=`<button class="big go" data-c="1">Capture ${S.world=='land'?'city':'port'}</button>`;if(T[u.tile].port&&T[u.tile].port.owner==ME)acts+=`<button class="big sec2" data-oc="1">Open city</button>`;if(canWinch(u))acts+=`<button class="big go" data-w="1">Winch up treasure</button>`;if(healable(u).length)acts+=`<button class="big go" data-h="1">Repair nearby ships</button>`;if(campAt(u))acts+=`<button class="big go" data-camp="1">Attack bandit camp (${campAt(u).camp.hp} hp)</button>`;if(raidable(u))acts+=`<button class="big go" data-r="1">Raid ${BLD[raidable(u).bld].n.toLowerCase()} (+4 gold)</button>`;
+    if(mineU&&mine){let acts='';const P=capturable(u);if(P)acts+=`<button class="big go" data-c="1">Capture ${S.world!='ocean'?'city':'port'}</button>`;if(T[u.tile].port&&T[u.tile].port.owner==ME)acts+=`<button class="big sec2" data-oc="1">Open city</button>`;if(canWinch(u))acts+=`<button class="big go" data-w="1">Winch up treasure</button>`;if(healable(u).length)acts+=`<button class="big go" data-h="1">Repair nearby ships</button>`;if(campAt(u))acts+=`<button class="big go" data-camp="1">Attack bandit camp (${campAt(u).camp.hp} hp)</button>`;if(raidable(u))acts+=`<button class="big go" data-r="1">Raid ${BLD[raidable(u).bld].n.toLowerCase()} (+4 gold)</button>`;
       const tip=u.acted?'This unit is done for the turn.':targets(u).length?'Tap an enemy outlined in red to attack.':!u.moved?(isLandU(u)?'Tap an outlined tile to drive there.':'Tap an outlined tile to sail there.'):'Moved. It can still attack if an enemy comes in range.';
       h+=(acts?`<div class="acts">${acts}</div>`:'')+`<div class="note">${tip}</div>`}}
-  else if(mine){const n=readyUnits().length;h=`<div class="note c">${S.world=='land'?(n?`${n} ${n==1?'unit':'units'} can still act. Tap a unit, a city to build units, or your land to build there.`:'All units have acted. Build in a city or end your turn.'):n?`${n} ${n==1?'ship':'ships'} can still act. Tap a ship, a port to build ships, or your island tiles to build there.`:'All ships have acted. Build at a port or end your turn.'}</div>`}
+  else if(mine){const n=readyUnits().length;h=`<div class="note c">${S.world!='ocean'?(n?`${n} ${n==1?'unit':'units'} can still act. Tap a unit, a city to build units, or your land to build there.`:'All units have acted. Build in a city or end your turn.'):n?`${n} ${n==1?'ship':'ships'} can still act. Tap a ship, a port to build ships, or your island tiles to build there.`:'All ships have acted. Build at a port or end your turn.'}</div>`}
   sh.innerHTML=h;sh.style.display=h?'block':'none';
-  let f='';if(mine){f+=`<button class="fb ghost" data-u="1" ${S.undo&&!S.undo.u.acted?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="fb ghost" data-n="1" ${readyUnits().length?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 16c3 2 13 2 16 0l-2 4H6zM12 3v12M12 4l6 9h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Next ship${readyUnits().length?' <i class="cnt">'+readyUnits().length+'</i>':''}</button><button class="fb end" data-e="1">End turn<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
+  let f='';if(mine){f+=`<button class="fb ghost" data-u="1" ${S.undo&&!S.undo.u.acted?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="fb ghost" data-n="1" ${readyUnits().length?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 16c3 2 13 2 16 0l-2 4H6zM12 3v12M12 4l6 9h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>${S.world=='ocean'?'Next ship':'Next unit'}${readyUnits().length?' <i class="cnt">'+readyUnits().length+'</i>':''}</button><button class="fb end" data-e="1">End turn<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
   else f=`<div class="wait">${S.over?'':COLS[S.cur]?(SWfiring?SWD[SWfiring].n+' incoming!':COLS[S.cur][0]+' is taking a turn…'):''}</div>`;ft.innerHTML=f;
   const Q2=s=>[...document.querySelectorAll('#sheet '+s+',#foot '+s)];
   Q2('[data-x]').forEach(b=>b.onclick=()=>{sel=null;refresh()});
@@ -1340,7 +1362,7 @@ function drawSun(){const c=$('#sunC'),x=c.getContext('2d'),r=11;c.width=c.height
 // level-up choices
 function levelUps(o){return new Promise(async res=>{for(const P of S.pendingLv.filter(P=>P.owner==o)){if(P.level>=3&&!P.spec){await specPick(P);continue}await new Promise(r=>{
     open(`<div class="mt"><h2>Port grew to level ${P.level}</h2><span>It earns more and supports a bigger fleet. Pick a bonus:</span></div>
-    <div class="two"><button class="capc" data-a="market"><b>Market</b><span>+1 gold every turn</span></button><button class="capc" data-a="ship"><b>Free brig</b><span>A new ship now (5 gold if your fleet is full)</span></button></div>`);snd('lv');
+    <div class="two"><button class="capc" data-a="market"><b>Market</b><span>+1 gold every turn</span></button><button class="capc" data-a="ship"><b>${S.world!='ocean'?'Free tank':'Free brig'}</b><span>A new unit now (5 gold if your fleet is full)</span></button></div>`);snd('lv');
     card.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{levelReward(P,b.dataset.a);closeM();r()})})}
     S.pendingLv=S.pendingLv.filter(P=>P.owner!=o);res()})}
 function handoff(o){if(S.human.filter(Boolean).length<2)return Promise.resolve();return new Promise(r=>{modal.style.background='#030b14';open(`<div class="mt"><h2 style="color:${COLS[o][1]}">${COLS[o][0]} captain</h2><span>Pass the phone to ${COLS[o][0]}. Everyone else, look away!</span></div><div class="two"><button class="pri" data-a="go">I'm ready</button></div>`);
@@ -1407,7 +1429,7 @@ function menu(fresh){const playing=S&&!S.over&&!S.opts.demo&&fresh!==true;if(cfg
   open(`<div class="mt"><h2>Armada</h2><span>Fleets, ports, wonders and the night</span></div>
   <div class="two"><button class="sec" data-t="1">Tutorial</button><button class="sec" data-d="1">Daily planet</button><button class="sec" data-rv="1">Rivalry</button></div>
   <div class="opts">${rowSeg('Players','humans',[1,2,3,4])}${rowSeg('Bots','bots',[0,1,2,3],null,v=>cfg.humans+v<2||cfg.humans+v>4)}
-  ${rowSeg('Planet','size',['small','medium','large'],v=>({small:'S',medium:'M',large:'L'})[v])}${rowSeg('World','world',['ocean','land'],v=>v=='ocean'?'Ocean':'Continents')}${rowSeg('Mode','mode',['ffa','teams'],v=>v=='ffa'?'Free for all':'2 v 2',v=>v=='teams'&&cfg.humans+cfg.bots!=4)}
+  ${rowSeg('Planet','size',['small','medium','large'],v=>({small:'S',medium:'M',large:'L'})[v])}${rowSeg('World','world',['ocean','mixed','land'],v=>({ocean:'Ocean',mixed:'Mixed',land:'Land'})[v])}${rowSeg('Mode','mode',['ffa','teams'],v=>v=='ffa'?'Free for all':'2 v 2',v=>v=='teams'&&cfg.humans+cfg.bots!=4)}
   ${rowSeg('Goal','goal',['conquest','treasure','wonders','legend'],v=>({conquest:'Conquer',treasure:'Gold',wonders:'Wonders',legend:'Legend'})[v])}${rowSeg('Rules','mods',['off','random'],v=>v=='off'?'Standard':'Random twist')}${rowSeg('Bots play','diff',['easy','normal','hard'],cap1)}${rowSeg('Turns','limit',[20,30,0],v=>v?v:'∞')}${rowSeg('Weapons','sw',[0,1],v=>v?'Test mode':'Off')}</div>
   <div class="two">${playing?'<button class="sec" data-a="r">Resume</button>':'<button class="sec" data-h="1">How to play</button>'}<button class="pri" data-a="n">${playing?'New game':'Set sail'}</button></div>`);
   card.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;cfg[k]=['bots','limit','humans','sw'].includes(k)?+v:v;if(k=='sw'&&!cfg.sw)SW=null;if(S)refresh();menu(!playing)});
@@ -1440,7 +1462,7 @@ function vehIcon(type,col){const d='#26282b';
   if(type=='artillery')return `<svg viewBox="0 0 64 44"><rect x="14" y="24" width="26" height="6" fill="${col}"/><path d="M28 24 L58 8 L60 11 L30 27z" fill="${d}"/><circle cx="26" cy="32" r="7" fill="${d}"/><rect x="2" y="29" width="16" height="3" fill="${d}"/></svg>`;
   if(type=='truck')return `<svg viewBox="0 0 64 44"><rect x="6" y="16" width="34" height="14" fill="#5b6b3d"/><rect x="40" y="18" width="16" height="12" rx="2" fill="${col}"/><rect x="46" y="20" width="8" height="5" fill="#9fd3ea"/><rect x="19" y="19" width="8" height="8" fill="#fff"/><rect x="21.5" y="19.5" width="3" height="7" fill="#d23b2a"/><rect x="19.5" y="21.5" width="7" height="3" fill="#d23b2a"/><circle cx="14" cy="32" r="4.5" fill="${d}"/><circle cx="30" cy="32" r="4.5" fill="${d}"/><circle cx="48" cy="32" r="4.5" fill="${d}"/></svg>`;
   return ''}
-function specPick(P){return new Promise(r=>{open(`<div class="mt"><h2>${S.world=='land'?'City':'Port'} reached level ${P.level}!</h2><span>Choose what it specializes in. This is permanent.</span></div>
+function specPick(P){return new Promise(r=>{open(`<div class="mt"><h2>${S.world!='ocean'?'City':'Port'} reached level ${P.level}!</h2><span>Choose what it specializes in. This is permanent.</span></div>
   <div class="g2">${Object.entries(SPECS).map(([k,v])=>`<button class="capc" data-s="${k}"><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</div>`);snd('lv');
   card.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{P.spec=b.dataset.s;if(P.spec=='fort')P.walls=true;S.ver++;closeM();r()})})}
 function perkPicks(o){return new Promise(async res=>{for(const u of S.pendingPerk.filter(u=>u.owner==o&&u.hp>0)){await new Promise(r=>{const ch=perkChoices(u);
@@ -1454,8 +1476,8 @@ function askName(o){return new Promise(r=>{const known=Object.keys((rivLoad().pl
   <input id="nmi" class="nmi" maxlength="14" placeholder="New name" autocomplete="off"><div class="two"><button class="sec" data-n="${COLS[o][0]}">Skip</button><button class="pri" data-ok="1">Save</button></div>`);
   const done=n=>{n=(n||'').trim().slice(0,14)||COLS[o][0];S.names[o]=n;closeM();r()};
   card.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>done(b.dataset.n));card.querySelector('[data-ok]').onclick=()=>done($('#nmi').value)})}
-function briefing(){if(S.goal=='conquest'&&!S.mods.length&&S.world!='land')return Promise.resolve();return new Promise(r=>{
-  open(`<div class="mt"><h2>This planet</h2><span>${S.world=='land'?'Continents: build vehicles in cities, ships on the coast.':'Ocean world: islands and open sea.'}</span></div>
+function briefing(){if(S.goal=='conquest'&&!S.mods.length&&S.world=='ocean')return Promise.resolve();return new Promise(r=>{
+  open(`<div class="mt"><h2>This planet</h2><span>${({ocean:'Ocean world: islands and open sea. Ships only.',mixed:'Mixed world: vehicles on land, ships on the coasts.',land:'Land world: continents and lakes. Vehicles only.'})[S.world]}</span></div>
   <div class="g1"><div class="brf"><b>Goal: ${GOALS[S.goal].n}</b><span>${GOALS[S.goal].d}${S.goal!='conquest'?' Wiping out everyone else also wins.':''}</span></div>
   ${S.mods.map(k=>`<div class="brf"><b>${MODS[k].n}</b><span>${MODS[k].d}</span></div>`).join('')}</div>
   <div class="two"><button class="pri" data-ok="1">Let's go</button></div>`);card.querySelector('[data-ok]').onclick=()=>{closeM();r()}})}
