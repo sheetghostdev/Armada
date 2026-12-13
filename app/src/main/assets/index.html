@@ -131,14 +131,19 @@ table{width:100%;border-collapse:collapse;font-size:16px;margin-top:10px}td,th{t
 .tree .pulse{animation:tp 1.2s ease-in-out infinite}@keyframes tp{50%{stroke-opacity:.35}}
 .tlg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:11px;color:#a9bccb;margin-top:2px}.tlg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
 .td .tier{font-size:12px;color:#a9bccb}
+body.swon #abil span{display:none}body.swon #abil{padding-left:10px!important;padding-right:10px!important}#swb{width:40px;justify-content:center;padding:0!important;background:linear-gradient(#e0452f,#9a2412)!important}#swb.on{box-shadow:0 0 0 3px #ffe45a}
+.swg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.card .swc{display:grid;grid-template-columns:30px 1fr;grid-template-areas:"i n" "d d";gap:2px 8px;align-items:center;text-align:left;padding:7px 9px;min-height:0;background:rgba(255,255,255,.05)!important;color:#eef3f7!important;border:1px solid #ffffff1f!important;border-left:4px solid var(--sc)!important}
+.swc svg{grid-area:i;width:28px;height:28px}.swc b{grid-area:n;font-size:14px;color:var(--sc)}.swc span{grid-area:d;font-size:11.5px;line-height:1.25;color:#c9d6e0}
+.launch{background:linear-gradient(#ff6a3c,#c8321b)!important;color:#fff!important;font-size:17px!important}.sec2{background:rgba(255,255,255,.08)!important;color:#eef3f7!important;border:1px solid #ffffff22!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="Planet"></canvas><canvas id="hud"></canvas>
-<div id="top"><div id="tr"><span class="hc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f2b632" stroke="#a87412" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="#7a520a" stroke-width="1.8" stroke-linecap="round"/></svg><b id="vG">0</b><em id="vI"></em></span><span class="hc"><svg viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z" fill="#c99a5e"/><path d="M11 3v12" stroke="#e8e2d0" stroke-width="2"/><path d="M12 4l7 9h-7z" fill="#f3ead6"/></svg><b id="vF">0</b></span><span class="hc" id="sun"><canvas id="sunC" style="width:22px;height:22px"></canvas><span id="vT"></span></span><span class="g"></span><button id="abil" class="rb" style="display:none" aria-label="Tech tree"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6" fill="currentColor"/><circle cx="5" cy="17" r="2.6" fill="currentColor"/><circle cx="19" cy="17" r="2.6" fill="currentColor"/><circle cx="12" cy="13" r="2.6" fill="currentColor"/><path d="M12 7.5v3M10 14.5l-3.5 1.5M14 14.5l3.5 1.5" stroke="currentColor" stroke-width="2"/></svg><span>Tech</span><i id="tbadge"></i></button><button id="mn" class="rb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+<div id="top"><div id="tr"><span class="hc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f2b632" stroke="#a87412" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="#7a520a" stroke-width="1.8" stroke-linecap="round"/></svg><b id="vG">0</b><em id="vI"></em></span><span class="hc"><svg viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z" fill="#c99a5e"/><path d="M11 3v12" stroke="#e8e2d0" stroke-width="2"/><path d="M12 4l7 9h-7z" fill="#f3ead6"/></svg><b id="vF">0</b></span><span class="hc" id="sun"><canvas id="sunC" style="width:22px;height:22px"></canvas><span id="vT"></span></span><span class="g"></span><button id="abil" class="rb" style="display:none" aria-label="Tech tree"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6" fill="currentColor"/><circle cx="5" cy="17" r="2.6" fill="currentColor"/><circle cx="19" cy="17" r="2.6" fill="currentColor"/><circle cx="12" cy="13" r="2.6" fill="currentColor"/><path d="M12 7.5v3M10 14.5l-3.5 1.5M14 14.5l3.5 1.5" stroke="currentColor" stroke-width="2"/></svg><span>Tech</span><i id="tbadge"></i></button><button id="swb" class="rb" style="display:none" aria-label="Superweapons"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-2 8 9-13h-6z" fill="currentColor"/></svg></button><button id="mn" class="rb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <div id="tr2"><span id="plist"></span><span id="vS"></span></div><div id="contr"></div></div>
-<div id="coach"></div>
+<div id="coach"></div><div id="flash" style="position:fixed;inset:0;background:#fff8e0;opacity:0;pointer-events:none;z-index:4"></div>
 <div id="banner"></div>
 <div id="info"><span id="infoT"></span></div>
 <div id="panel"><div id="sheet"></div><div id="foot"></div></div>
@@ -316,7 +321,7 @@ const WOND={colossus:{n:'Colossus',d:'+2 gold every turn'},beacon:{n:'Great Beac
 const CONTR=[{k:'sink',t:'Sink an enemy ship',r:4},{k:'sell',t:'Sell treasure at a port',r:3},{k:'capture',t:'Capture a port',r:6},{k:'isle',t:'Build on an island',r:3},
   {k:'site',t:'Put a ship on a wonder site',r:3},{k:'build_frigate',t:'Build a frigate',r:3},{k:'build_galleon',t:'Build a galleon',r:4},{k:'sinkGal',t:'Sink an enemy galleon',r:7}];
 const TV={chest:{n:'Treasure chest',v:2,c:'#c98a2a'},wreck:{n:'Sunken cargo',v:4,c:'#2f86e8'},legend:{n:'Legend treasure',v:10,c:'#ffd23a'}};
-const cfg={size:'medium',bots:2,humans:1,mode:'ffa',diff:'normal',limit:30};
+const cfg={size:'medium',bots:2,humans:1,mode:'ffa',diff:'normal',limit:30,sw:0};
 const AIP={easy:{aggr:.5,gold:0},normal:{aggr:.8,gold:0},hard:{aggr:1,gold:2}};
 let S=null,U=[],uid=1,ME=0;
 
@@ -472,7 +477,7 @@ async function fortsFire(o){for(const t of T){if(t.bld!='fort'||bldOwner(t.id)!=
     const vis=S.human[o]||S.human[e.owner]||seeTile(e.tile);if(vis&&!FAST){await focusWait(t.id,500);S.fx.push({k:'shot',a:t.id,b:e.tile,t:now(),dur:.45});snd('fire');await sleep(450);fxAt(e.tile,'boom');floatAt(e.tile,'-'+(facOf(o)=='iron'?5:3),'#ff6a5a');snd('boom');await sleep(250)}
     e.hp-=facOf(o)=='iron'?5:3;if(e.hp<=0){T[e.tile].unit=null;if(e.cargo.length&&!T[e.tile].loot)T[e.tile].loot='chest';fxAt(e.tile,'sink');snd('sink');S.stats[o].kills++;U=U.filter(x=>x.hp>0)}S.ver++}}
 async function startTurn(){const o=S.cur;if(S.opts.demo)return;if(out(o)){return nextPlayer()}
-  await fortsFire(o);await krakenStrike(o);if(checkEnd())return;
+  await fortsFire(o);await krakenStrike(o);await vortexTick();if(checkEnd())return;
   for(const t of T){const w=t.wonder;if(!w)continue;const u=t.unit;if(u&&u.owner==o&&w.owner!=o){if(w.holder==o)w.prog++;else{w.holder=o;w.prog=1}
       if(w.prog>=(has(o,'lore')?2:3)){w.owner=o;w.prog=0;w.holder=-1;S.ver++;if(seeTile(t.id)||S.human[o]){await focusWait(t.id,500);fxAt(t.id,'cap',COLS[o][1])}banner(COLS[o][0]+' raised the '+WOND[w.kind].n+'!');snd('lv')}}
     else if(w.holder==o&&(!u||u.owner!=o)){w.holder=-1;w.prog=0}}
@@ -715,7 +720,7 @@ function buildDyn(){const m=mDyn,a=mAlpha,lp=mLamp,t=now(),seen=S.seen[ME],me=S.
     if(f.k=='cap'&&k<1.2){ring(a,F,TS,.05,k*2.2,k*2.2+.25,24,vary(C(f.col),1.2).map((v,i)=>i==3?.85*(1-k/1.2):v))}}
   S.fx=S.fx.filter(f=>t-f.t<Math.max(1.6,(f.dur||0)+.1));
   for(const u of U)if(u.path)u.animT+=dtF;
-  upl(m);upl(a);upl(lp)}
+  drawSW(m,a,lp,t);upl(m);upl(a);upl(lp)}
 
 // ---------- frame ----------
 let lastF=performance.now();
@@ -725,7 +730,7 @@ let dtF=1/60,spin=null;function frame(nowMs){const dt=Math.min(.05,(nowMs-lastF)
   if(S)render();requestAnimationFrame(frame)}
 const locFl=gl.getUniformLocation(prog,'fl');
 function render(){let sum=0;const seen=S.seen[ME];for(let i=0;i<T.length;i++)sum+=seen[i];const ck=S.gid+':'+ME+':'+sum;if(ck!=cloudKey){cloudKey=ck;buildClouds()}
-  buildDyn();const c=camera();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  buildDyn();if(S.shake>0.01){S.shake*=.92;const k=S.shake*9;cv.style.transform=`translate(${(Math.random()-.5)*k}px,${(Math.random()-.5)*k}px)`}else if(S.shake){S.shake=0;cv.style.transform=''}const c=camera();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const X=qrot(Q,[1,0,0]),Y=qrot(Q,[0,1,0]),Z=qrot(Q,[0,0,1]);
   gl.uniformMatrix4fv(loc.vp,false,c.VP);gl.uniformMatrix3fv(loc.r,false,new Float32Array([...X,...Y,...Z]));gl.uniform3fv(loc.L,LIGHT);gl.uniform3fv(loc.eye,c.eye);
   gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(locFl,0);drw(mWorld);drw(mDecor);drw(mDyn);gl.uniform1f(locFl,1);drw(mLamp);gl.uniform1f(locFl,.45);drw(mCloud);gl.uniform1f(locFl,0);
@@ -754,7 +759,7 @@ function pick(sx,sy){if(!CAM)return -1;const c=CAM;const x=(sx/W)*2-1,y=-((sy/H)
   const b=dot(c.eye,d),cc=dot(c.eye,c.eye)-1.03*1.03,disc=b*b-cc;if(disc<0)return -1;const hit=add(c.eye,sc(d,-b-Math.sqrt(disc)));return nearest(qrot(qconj(Q),norm(hit)))}
 function unitAtScreen(sx,sy){let best=null,bd=30;for(const u of U){if(u.hp<=0||!canSee(ME,u))continue;const sp=scr(T[u.tile].p,1+TS*.5);if(!sp)continue;const d=Math.hypot(sp[0]-sx,sp[1]-sy);if(d<bd){bd=d;best=u}}return best}
 function portAt(i){if(i<0)return null;if(T[i].port)return T[i].port;if(T[i].type=='land'){for(const b of T[i].nb)if(T[b].port)return T[b].port;const p=S.ports.find(x=>T[x].isle==T[i].isle);return p!=null?T[p].port:null}return null}
-async function tap(sx,sy){if(!S||S.over)return;const i=pick(sx,sy);const tu=unitAtScreen(sx,sy)||(i>=0&&T[i].unit&&canSee(ME,T[i].unit)?T[i].unit:null);
+async function tap(sx,sy){if(!S||S.over)return;const i=pick(sx,sy);if(SW&&cfg.sw&&S.cur==ME&&!busy){if(i>=0){SW.tile=i;SW.path=SW.k=='tornado'?swPath(i):null;snd('sel');refresh()}return}const tu=unitAtScreen(sx,sy)||(i>=0&&T[i].unit&&canSee(ME,T[i].unit)?T[i].unit:null);
   const mine=S.cur==ME&&!busy;
   if(sel&&sel.kind=='u'&&sel.u.owner==ME&&mine){const u=sel.u;
     if(tu&&!ally(tu.owner,ME)&&targets(u).includes(tu)){busy=true;refresh();await doAttack(u,tg=tu);busy=false;afterAction();return}
@@ -765,6 +770,64 @@ async function tap(sx,sy){if(!S||S.over)return;const i=pick(sx,sy);const tu=unit
   sel=null;if(i>=0)info(!S.seen[ME][i]?'Unexplored waters':T[i].loot?TV[T[i].loot].n+(T[i].loot=='chest'?': sail onto it':': needs a salvager'):T[i].fish?'Fish shoal: helps the nearest port grow':isDay(i)?'Open sea (day)':'Open sea (night): ships here are hidden');refresh()}
 let tg=null;
 function afterAction(){S.ver++;refresh();if(S.tut)tutCheck();checkEnd()}
+
+// ---------- superweapons (testing sandbox) ----------
+const SWD={
+  nuke:{n:'Nuke',c:'#ff7a1a',d:'Obliterates everything within 2 tiles. Ports lose 2 levels.',r:2},
+  tornado:{n:'Fire tornado',c:'#ff4a1a',d:'A burning twister rips across 6 tiles, scorching ships and buildings.',r:-1},
+  storm:{n:'Lightning storm',c:'#ffe45a',d:'A thundercloud hurls 10 bolts around the target area.',r:2},
+  whirl:{n:'Whirlpool',c:'#3ac8ff',d:'Swallows nearby ships and keeps spinning for 3 rounds.',r:1},
+  kraken:{n:"Kraken's call",c:'#a24fd6',d:'The Kraken rises and smashes every ship next to it.',r:1},
+  wave:{n:'Tsunami',c:'#2a8fe8',d:'A giant wave rolls out 4 tiles, battering ships and coasts.',r:4},
+  meteor:{n:'Meteor',c:'#c0703a',d:'Smashes one tile and raises a brand-new rocky island.',r:0},
+  gold:{n:'Gold rain',c:'#f2b632',d:'Treasure chests rain down around the target.',r:2}};
+let SW=null,SWfiring=null;// {k, tile, path}
+function swPath(tile){const d=[];let x=tile,prev=-1;const R=rng(tile*7+S.round);for(let k=0;k<6;k++){d.push(x);const opts=T[x].nb.filter(b=>b!=prev&&!d.includes(b));if(!opts.length)break;prev=x;x=opts[Math.floor(R()*opts.length)]}return d}
+function swArea(k,tile){if(tile==null)return[];if(k=='tornado')return SW&&SW.path?SW.path:swPath(tile);const r=SWD[k].r;if(r<=0)return[tile];const d=hexDist(tile,r);const out=[];for(let i=0;i<T.length;i++)if(d[i]>=0)out.push(i);return out}
+function swHurt(u,dmg){if(!u||u.hp<=0)return;u.hp-=dmg;floatAt(u.tile,'-'+Math.min(dmg,99),'#ff6a5a');if(u.hp<=0){T[u.tile].unit=null;if(u.cargo.length&&!T[u.tile].loot)T[u.tile].loot='chest';fxAt(u.tile,'sink');snd('sink');U=U.filter(x=>x.hp>0)}S.ver++}
+function swBurn(i){const t=T[i];if(t.bld){t.bld=null;cloudKey=''}if(t.type=='land'&&(t.decor==1||t.decor==2)){t.decor=0;cloudKey=''}}
+const swfx=[];
+function shake(s){S.shake=Math.max(S.shake||0,s)}
+async function fireSW(k,tile){busy=true;SWfiring=k;const area=swArea(k,tile);const sn=S.seen[ME];for(const i of area){sn[i]=1;for(const b of T[i].nb)sn[b]=1}S.ver++;refresh();await focusWait(tile,600);
+  if(k=='nuke'){swfx.push({k,tile,t:now(),dur:4.2});snd('sink');flash();shake(1.2);await sleep(350);
+    for(const i of area){const u=T[i].unit;if(u)swHurt(u,99);swBurn(i);if(T[i].fish)T[i].fish=false;if(T[i].loot)T[i].loot=null;if(T[i].port){const P=T[i].port;P.level=Math.max(1,P.level-2);P.growth=0}}
+    await sleep(3200)}
+  if(k=='tornado'){const path=SW.path||swPath(tile);swfx.push({k,tile,path,t:now(),dur:path.length*.55+.8});for(let j=0;j<path.length;j++){await sleep(550);const i=path[j];snd('fire');const u=T[i].unit;if(u)swHurt(u,7);swBurn(i);for(const b of T[i].nb)if(T[b].bld&&Math.random()<.5)swBurn(b)}await sleep(700)}
+  if(k=='storm'){swfx.push({k,tile,t:now(),dur:3.4,bolts:[]});const F=swfx[swfx.length-1];await sleep(400);
+    for(let n=0;n<10;n++){const i=area[Math.floor(Math.random()*area.length)];F.bolts.push({i,t:now()});snd('boom');flash(.25);const u=T[i].unit;if(u)swHurt(u,5);if(T[i].bld&&Math.random()<.4)swBurn(i);await sleep(240)}await sleep(600)}
+  if(k=='whirl'){S.vortex=S.vortex||[];S.vortex.push({tile,until:S.round+3});swfx.push({k,tile,t:now(),dur:2});await sleep(400);for(const i of area){const u=T[i].unit;if(u){snd('sink');swHurt(u,99);await sleep(250)}}await sleep(900)}
+  if(k=='kraken'){S.kraken={tile,turns:3};fxAt(tile,'sink');snd('sink');shake(.6);await sleep(500);for(const i of area){const u=T[i].unit;if(u&&i!=tile||u&&i==tile){S.fx.push({k:'tent',a:tile,b:i,t:now(),dur:.5});await sleep(500);fxAt(i,'boom');snd('boom');swHurt(u,99)}}await sleep(600)}
+  if(k=='wave'){swfx.push({k,tile,t:now(),dur:2.6});snd('sink');const dist=hexDist(tile,4);for(let r=0;r<=4;r++){await sleep(480);for(const i of area)if(dist[i]==r){const u=T[i].unit;if(u)swHurt(u,6);if(T[i].type=='land'&&T[i].nb.some(b=>T[b].type!='land'))swBurn(i)}shake(.3)}await sleep(500)}
+  if(k=='meteor'){swfx.push({k,tile,t:now(),dur:2.2});await sleep(900);flash();shake(.9);snd('sink');const u=T[tile].unit;if(u)swHurt(u,99);
+    const t=T[tile];if(!t.port&&!t.pent){t.type='land';t.decor=3;t.loot=null;t.fish=false;if(t.isle<0)t.isle=9000+tile;buildStatic();cloudKey=''}fxAt(tile,'boom');await sleep(1200)}
+  if(k=='gold'){swfx.push({k,tile,t:now(),dur:1.6});await sleep(1300);for(const i of area)if(T[i].type!='land'&&!T[i].loot&&!T[i].unit&&Math.random()<.6)T[i].loot='chest';snd('gold')}
+  S.ver++;busy=false;SWfiring=null;SW.tile=null;SW.path=null;checkEnd();refresh()}
+function flash(a=.8){const f=$('#flash');f.style.transition='none';f.style.opacity=a;requestAnimationFrame(()=>{f.style.transition='opacity .9s';f.style.opacity=0})}
+// persistent whirlpools sink ships next to them at the start of each player's turn
+async function vortexTick(){if(!S.vortex)return;S.vortex=S.vortex.filter(v=>S.round<=v.until);for(const v of S.vortex){for(const i of [v.tile,...T[v.tile].nb]){const u=T[i].unit;if(u&&u.owner==S.cur){fxAt(i,'sink');swHurt(u,99)}}}}
+function drawSW(m,a,lp,t){
+  if(S.vortex)for(const v of S.vortex){const F=frameAt(T[v.tile].p,1.002,-t*3);for(let r=0;r<4;r++)ring(a,F,TS,.003*r,.15+r*.25,.24+r*.25,10,C('#e8fbff',.6-r*.12));ring(a,frameAt(T[v.tile].p,1.001,t*2),TS,0,0,.15,10,C('#06223c',.8))}
+  if(SW&&SW.tile!=null&&!SWfiring){const ar=swArea(SW.k,SW.tile),col=SWD[SW.k].c;for(const i of ar){const tl=T[i];top(a,tl,HT[tl.type]+.012,.06,C(col,.3+.12*Math.sin(t*6)));band(a,tl,HT[tl.type]+.014,.04,.14,C(col,.9))}
+    ring(a,frameAt(T[SW.tile].p,HT[T[SW.tile].type]+.016),TS,0,.75,.95,24,C('#ffffff',.95))}
+  for(let n=swfx.length-1;n>=0;n--){const f=swfx[n],k=t-f.t;if(k>f.dur){swfx.splice(n,1);continue}const q=k/f.dur,P=T[f.tile].p,F=frameAt(P,1);
+    if(f.k=='nuke'){const s=TS;const fb=Math.min(1,k/.5);
+      if(k<1.5)blob(lp,F,s,0,.2+fb*.6,0,.6+fb*2.2,C(k<.3?'#fff6d0':'#ffb030'),1);
+      for(let j=0;j<6;j++)blob(k<1.6?lp:m,F,s,Math.sin(j*2.3)*.12,.2+j*.35*Math.min(1,k/1.2),Math.cos(j*2.1)*.12,.35,C(k<1.6?'#ff8a2a':'#6a6a6e'),1);
+      const capH=.2+2.2*Math.min(1,k/1.4);blob(k<1.4?lp:m,F,s,0,capH,0,.9+1.1*Math.min(1,k/1.6),C(k<1.4?'#ff7a1a':'#7a7a80'),.6);if(k>1.3)blob(a,F,s,0,capH+.3,0,1.2+1.3*Math.min(1,k/2),C('#b8b8bc',.4*(1-q)),.5);
+      const sw=k*2.2;ring(a,frameAt(P,1.006),TS,0,sw*2.6,sw*2.6+.5,40,C('#ffffff',Math.max(0,.8-k*.35)));ring(a,frameAt(P,1.004),TS,0,0,Math.min(2.6,k*3)*1.6,24,C('#2a1a10',.35*(1-q)))}
+    if(f.k=='tornado'){const seg=Math.min(f.path.length-1,Math.floor(k/.55)),fr=(k/.55)-seg,a0=T[f.path[seg]].p,a1=T[f.path[Math.min(f.path.length-1,seg+1)]].p,pp=norm(mix(a0,a1,Math.min(1,fr)));
+      const G=frameAt(pp,1,k*9);for(let j=0;j<9;j++){const r=.2+j*.1,y=j*.2,ang=k*12+j;blob(lp,G,TS,Math.cos(ang)*r*.4,y,Math.sin(ang)*r*.4,r,C(j<3?'#fff07a':j<6?'#ff8a1a':'#c8321b'),.7)}
+      blob(a,G,TS,0,2,0,.6,C('#444',.5));for(let j=0;j<4;j++){const ang=k*7+j*1.57;blob(a,G,TS,Math.cos(ang)*.7,.2+j*.15,Math.sin(ang)*.7,.08,C('#ffb030',.9))}}
+    if(f.k=='storm'){for(let j=0;j<7;j++){const ang=j*.9+k*.3;blob(a,F,TS,Math.cos(ang)*1.4,3+Math.sin(j*1.7)*.2,Math.sin(ang)*1.4,1.1,C('#2a2f3a',.75*Math.min(1,k*3)*(1-Math.max(0,q-.8)*5)),.5)}
+      for(const b of f.bolts){const kb=t-b.t;if(kb>.28)continue;const Pb=T[b.i].p,top2=sc(Pb,1+TS*3.2);let prev=top2;const R=rng(b.i*13+Math.floor(b.t*10));
+        for(let s2=1;s2<=7;s2++){const tt=s2/7;const off=s2<7?(R()-.5)*TS*.7:0;const pt=add(mix(top2,sc(Pb,1.005),tt),sc(frameAt(Pb,1).e,off));for(let z=0;z<3;z++)blob(lp,frameAt(norm(mix(prev,pt,z/3)),Math.hypot(...mix(prev,pt,z/3))),TS,0,0,0,.07,C('#fffbe0'),1);prev=pt}
+        ring(a,frameAt(Pb,1.006),TS,0,0,.6,12,C('#fff6a0',.8*(1-kb/.28)))}}
+    if(f.k=='whirl'){for(let r=0;r<5;r++)ring(a,frameAt(P,1.003,k*6+r),TS,0,.2+r*.4*(1-q*.3),.32+r*.4*(1-q*.3),12,C('#dff7ff',.7*(1-q)))}
+    if(f.k=='wave'){const R2=q*4*TILE/TS*1.0;for(let h=0;h<4;h++)ring(a,frameAt(P,1.004+h*.012),TS,0,Math.max(0,R2-.5+h*.08),R2+.1-h*.05,48,C(h==3?'#ffffff':'#2a8fe8',(h==3?.9:.55)*(1-q*.6)))}
+    if(f.k=='meteor'){if(k<.9){const qq=k/.9,start=add(sc(P,1+TS*14),sc(frameAt(P,1).e,TS*8)),pt=mix(start,sc(P,1.01),qq);blob(lp,frameAt(norm(pt),Math.hypot(...pt)),TS,0,0,0,.35,C('#ffcf6a'),1);
+        for(let j=1;j<6;j++){const p2=mix(start,sc(P,1.01),Math.max(0,qq-j*.05));blob(a,frameAt(norm(p2),Math.hypot(...p2)),TS,0,0,0,.3-j*.04,C('#ff7a1a',.7-j*.1),1)}}
+      else{const kk=k-.9;blob(lp,F,TS,0,.3,0,.4+kk*1.2,C(kk<.2?'#fff6d0':'#ff9a2a'),1);ring(a,frameAt(P,1.005),TS,0,kk*3,kk*3+.4,30,C('#ffffff',Math.max(0,.8-kk*.6)))}}
+    if(f.k=='gold'){const R=rng(f.tile);for(let j=0;j<10;j++){const ang=R()*6.28,dd=R()*1.8,fall=Math.max(0,1-(k-j*.06)/1.1);const G=frameAt(P,1,ang);box(m,G,TS,Math.cos(ang)*dd,fall*3,Math.sin(ang)*dd,.28,.22,.22,C('#c98a2a'))}}}}
 
 // ---------- audio ----------
 let AC=null,noiseB=null;
@@ -792,7 +855,9 @@ function refresh(){if(!S)return;
   const ct=$('#contr');const cs=S.contracts&&S.contracts[ME];const evw=S.nextEvent?`<span class="ev">${S.nextEvent.warn}</span>`:'';ct.innerHTML=(cs&&S.cur==ME?cs.map(c=>`<span class="${c.done?'done':''}">${c.done?'✓ ':''}${c.t} <b>+${c.r}</b></span>`).join(''):'')+evw;
   $('#plist').innerHTML=[...Array(S.np).keys()].map(o=>`<i class="${out(o)?'out':''} ${S.cur==o?'cur':''}" style="background:${COLS[o][1]}"></i>`).join('');
   const sh=$('#sheet'),ft=$('#foot'),mine=S.cur==ME&&!busy&&!S.over;let h='';
-  if(sel&&sel.kind=='p'){const P=sel.P;
+  if(SW&&cfg.sw&&mine){const D=SWD[SW.k];h=`<div class="hd"><div class="tl"><b style="color:${D.c}">${D.n}</b><span class="sub">${SW.tile==null?'Tap any hex to aim.':D.d}</span></div><button class="x" data-swx="1">Done</button></div>`+
+      (SW.tile!=null?`<div class="acts"><button class="big sec2" data-swp="1">Pick weapon</button><button class="big launch" data-swl="1">Launch ${D.n.toLowerCase()}</button></div>`:`<div class="acts"><button class="big sec2" data-swp="1">Pick another weapon</button></div>`)}
+  else if(sel&&sel.kind=='p'){const P=sel.P;
     if(P.owner==ME){h=`<div class="hd"><div class="tl"><b>${P.cap?'Capital':'Port'}</b> · level ${P.level}${P.level>=MAXLV?' (max)':''}<span class="sub">+${income(P)} gold per turn${isDay(P.tile)?' · sunlight +1':''}${P.market?' · market +'+P.market:''}</span></div><button class="x" data-x="1">Close</button></div>
       <div class="grow"><span>Growth</span><span class="gb"><i style="width:${Math.min(100,P.growth/needFor(P)*100)}%"></i></span><span>${P.growth}/${needFor(P)}</span>${mine?`<button class="up" data-up="1" ${S.gold[ME]<upCost(P)||P.level>=MAXLV?'disabled':''}>${P.level>=MAXLV?'Max level':'Upgrade · '+upCost(P)+'g'}</button>`:''}</div>`;
       if(mine){const why0=P.built?'Built this turn':unitsOf(ME).length>=fleetCap(ME)?'Fleet full':'';
@@ -811,9 +876,12 @@ function refresh(){if(!S)return;
   else if(mine){const n=readyUnits().length;h=`<div class="note c">${n?`${n} ${n==1?'ship':'ships'} can still act. Tap a ship, a port to build ships, or your island tiles to build there.`:'All ships have acted. Build at a port or end your turn.'}</div>`}
   sh.innerHTML=h;sh.style.display=h?'block':'none';
   let f='';if(mine){f+=`<button class="fb ghost" data-u="1" ${S.undo&&!S.undo.u.acted?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="fb ghost" data-n="1" ${readyUnits().length?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 16c3 2 13 2 16 0l-2 4H6zM12 3v12M12 4l6 9h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Next ship${readyUnits().length?' <i class="cnt">'+readyUnits().length+'</i>':''}</button><button class="fb end" data-e="1">End turn<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
-  else f=`<div class="wait">${S.over?'':COLS[S.cur]?COLS[S.cur][0]+' is taking a turn…':''}</div>`;ft.innerHTML=f;
+  else f=`<div class="wait">${S.over?'':COLS[S.cur]?(SWfiring?SWD[SWfiring].n+' incoming!':COLS[S.cur][0]+' is taking a turn…'):''}</div>`;ft.innerHTML=f;
   const Q2=s=>[...document.querySelectorAll('#sheet '+s+',#foot '+s)];
   Q2('[data-x]').forEach(b=>b.onclick=()=>{sel=null;refresh()});
+  Q2('[data-swx]').forEach(b=>b.onclick=()=>{SW=null;refresh()});Q2('[data-swp]').forEach(b=>b.onclick=swPicker);
+  Q2('[data-swl]').forEach(b=>b.onclick=()=>{if(SW&&SW.tile!=null&&!busy)fireSW(SW.k,SW.tile)});
+  const swb=$('#swb');swb.style.display=cfg.sw&&S.cur==ME&&S.human[ME]&&!S.over?'':'none';swb.classList.toggle('on',!!SW);document.body.classList.toggle('swon',swb.style.display=='');
   Q2('[data-b]').forEach(b=>b.onclick=()=>{const nu=build(sel.P,b.dataset.b);if(nu){snd('ok');floatAt(nu.tile,'New '+UT[nu.type].n.toLowerCase(),'#ffffff');sel=null;afterAction()}});
   Q2('[data-l]').forEach(b=>b.onclick=()=>{if(buildOn(sel.tile,ME,b.dataset.l)){snd('lv');floatAt(sel.tile,BLD[b.dataset.l].n+' built','#ffffff');afterAction()}});
   Q2('[data-up]').forEach(b=>b.onclick=async()=>{if(upgradePort(sel.P)){snd('lv');busy=true;await levelUps(ME);busy=false;afterAction()}});
@@ -838,6 +906,19 @@ function handoff(o){if(S.human.filter(Boolean).length<2)return Promise.resolve()
 function facCards(taken){return `<div class="facs">${Object.entries(FAC).map(([k,f])=>`<button class="facc" data-c="${k}" ${taken.includes(k)?'disabled':''} style="--fc:${f.col}"><b>${f.n}</b><span class="fu">★ ${UT[f.u].n}: ${f.us}</span><span>${f.ss}</span><em>Starts with ${TECH[f.start].n}</em></button>`).join('')}</div>`}
 function pickCaptain(o){return new Promise(r=>{open(`<div class="mt"><h2>${COLS[o][0]}: pick a faction</h2></div>${facCards(S.capt.filter((c,i)=>c&&i!=o))}`);
   card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{applyFaction(o,b.dataset.c);closeM();r()})})}
+const SWICON={nuke:'<circle cx="12" cy="9" r="6" fill="#ff7a1a"/><rect x="10" y="13" width="4" height="7" fill="#9a9aa0"/><ellipse cx="12" cy="21" rx="7" ry="2" fill="#6a6a6e"/>',
+  tornado:'<path d="M5 5h14M7 9h10M9 13h6M10.5 17h3M11.5 20h1" stroke="#ff7a1a" stroke-width="2.4" stroke-linecap="round"/>',
+  storm:'<ellipse cx="12" cy="7" rx="8" ry="4" fill="#5a6070"/><path d="M13 10l-4 6h3l-2 6 6-8h-3l2-4z" fill="#ffe45a"/>',
+  whirl:'<path d="M12 12m-1 0a1 1 0 1 1 2 0a3 3 0 1 1-6 0a5 5 0 1 1 10 0a7 7 0 1 1-14 0" fill="none" stroke="#3ac8ff" stroke-width="2.2" stroke-linecap="round"/>',
+  kraken:'<circle cx="12" cy="9" r="6" fill="#a24fd6"/><path d="M7 14c-2 4 1 6 0 8M10 15c0 4-1 5-1 7M14 15c0 4 1 5 1 7M17 14c2 4-1 6 0 8" stroke="#a24fd6" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="10" cy="8" r="1.3" fill="#fff"/><circle cx="14" cy="8" r="1.3" fill="#fff"/>',
+  wave:'<path d="M2 16c3-8 9-11 14-8-3 0-5 2-4 5 2-2 5-2 8 0v5H2z" fill="#2a8fe8"/><path d="M16 8c-3 0-5 2-4 5" stroke="#fff" stroke-width="1.5" fill="none"/>',
+  meteor:'<path d="M3 3l9 9" stroke="#ff9a2a" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="15" r="5" fill="#c0703a"/><circle cx="14" cy="14" r="1.4" fill="#7a4020"/>',
+  gold:'<rect x="5" y="11" width="14" height="9" rx="1" fill="#8a5a2b"/><rect x="5" y="9" width="14" height="4" rx="1" fill="#f2b632"/><circle cx="7" cy="4" r="1.6" fill="#f2b632"/><circle cx="17" cy="5" r="1.6" fill="#f2b632"/>'};
+function swPicker(){open(`<div class="mt"><h2>Superweapons</h2><span>Testing mode · use as often as you like</span></div>
+  <div class="swg">${Object.entries(SWD).map(([k,D])=>`<button class="swc" data-sw="${k}" style="--sc:${D.c}"><svg viewBox="0 0 24 24">${SWICON[k]}</svg><b>${D.n}</b><span>${D.d}</span></button>`).join('')}</div>
+  <div class="two"><button class="sec" data-b="1">Close</button></div>`);
+  card.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{SW={k:b.dataset.sw,tile:null};sel=null;closeM();refresh()});card.querySelector('[data-b]').onclick=()=>{closeM();refresh()}}
+$('#swb').onclick=()=>{if(S.cur!=ME||busy)return;swPicker()};
 function techTree(pick){const o=ME,cx=170,cy=170,K=Object.keys(TECH);const sel2=pick||K.find(k=>!canResearch(o,k))||K.find(k=>!has(o,k));const pos={};
   BRANCH.forEach((B,i)=>{const a=(-90+72*i)*Math.PI/180,t1=K.find(k=>TECH[k].b==i&&TECH[k].t==1);pos[t1]=[cx+Math.cos(a)*60,cy+Math.sin(a)*60];
     K.filter(k=>TECH[k].b==i&&TECH[k].t==2).forEach((k,j)=>{const a2=a+(j?1:-1)*0.33;pos[k]=[cx+Math.cos(a2)*110,cy+Math.sin(a2)*110];const t3=K.find(x=>TECH[x].req==k);if(t3)pos[t3]=[cx+Math.cos(a2)*156,cy+Math.sin(a2)*156]})});
@@ -885,9 +966,9 @@ function menu(fresh){const playing=S&&!S.over&&!S.opts.demo&&fresh!==true;if(cfg
   <div class="two"><button class="sec" data-t="1">Tutorial</button><button class="sec" data-d="1">Daily planet</button></div>
   <div class="opts">${rowSeg('Players','humans',[1,2,3,4])}${rowSeg('Bots','bots',[0,1,2,3],null,v=>cfg.humans+v<2||cfg.humans+v>4)}
   ${rowSeg('Planet','size',['small','medium','large'],v=>({small:'S',medium:'M',large:'L'})[v])}${rowSeg('Mode','mode',['ffa','teams'],v=>v=='ffa'?'Free for all':'2 v 2',v=>v=='teams'&&cfg.humans+cfg.bots!=4)}
-  ${rowSeg('Bots play','diff',['easy','normal','hard'],cap1)}${rowSeg('Turns','limit',[20,30,0],v=>v?v:'∞')}</div>
+  ${rowSeg('Bots play','diff',['easy','normal','hard'],cap1)}${rowSeg('Turns','limit',[20,30,0],v=>v?v:'∞')}${rowSeg('Superweapons','sw',[0,1],v=>v?'On (testing)':'Off')}</div>
   <div class="two">${playing?'<button class="sec" data-a="r">Resume</button>':'<button class="sec" data-h="1">How to play</button>'}<button class="pri" data-a="n">${playing?'New game':'Set sail'}</button></div>`);
-  card.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;cfg[k]=['bots','limit','humans'].includes(k)?+v:v;menu(!playing)});
+  card.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;cfg[k]=['bots','limit','humans','sw'].includes(k)?+v:v;if(k=='sw'&&!cfg.sw)SW=null;if(S)refresh();menu(!playing)});
   card.querySelector('[data-t]').onclick=()=>{closeM();newGame({tut:true,bots:1,size:'small',mode:'ffa'});renderTut()};
   card.querySelector('[data-d]').onclick=()=>captainMenu(c=>{const d=new Date(),sd=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();cfg.limit=20;newGame({daily:true,seed:sd,humans:1,bots:2,size:'medium',mode:'ffa',capt:c});renderTut()});
   card.querySelector('[data-a="n"]').onclick=()=>{if(cfg.humans>1){closeM();newGame({...cfg});renderTut()}else captainMenu(c=>{newGame({...cfg,capt:c});renderTut()})};
@@ -907,7 +988,7 @@ function results(won){window.__result={won,round:S.round};const rows=[...Array(S
   const cpb=card.querySelector('[data-a="c"]');if(cpb)cpb.onclick=()=>{try{navigator.clipboard.writeText($('#shr').textContent).then(()=>cpb.textContent='Copied!',()=>cpb.textContent='Select the text above to copy')}catch(e){cpb.textContent='Select the text above to copy'}};
   card.querySelector('[data-a="n"]').onclick=()=>{closeM();newGame(S.tut?{tut:true,bots:1,size:'small',mode:'ffa'}:S.daily?S.opts:{...cfg});renderTut()};card.querySelector('[data-a="m"]').onclick=()=>menu(true)}
 $('#mn').onclick=()=>menu();
-window.__T=()=>T;window.__bo=buildOn;window.__a={setSel(x){sel=x},tutCheck,refresh,get S(){return S},get U(){return U},newGame,endTurn,aiTurn,cfg,reach,moveUnit,build,capturable,capture,targets,attack,portsOf,unitsOf};
+window.__T=()=>T;window.__bo=buildOn;window.__a={setSel(x){sel=x},swSet(k,t){SW={k,tile:t,path:k=="tornado"&&t!=null?swPath(t):null};refresh()},get busy(){return busy},closeM,tutCheck,refresh,get S(){return S},get U(){return U},newGame,endTurn,aiTurn,cfg,reach,moveUnit,build,capturable,capture,targets,attack,portsOf,unitsOf};
 newGame({...cfg,demo:true});menu(true);requestAnimationFrame(frame);
 
 }
