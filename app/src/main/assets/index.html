@@ -734,7 +734,7 @@ function render(){let sum=0;const seen=S.seen[ME];for(let i=0;i<T.length;i++)sum
   const X=qrot(Q,[1,0,0]),Y=qrot(Q,[0,1,0]),Z=qrot(Q,[0,0,1]);
   gl.uniformMatrix4fv(loc.vp,false,c.VP);gl.uniformMatrix3fv(loc.r,false,new Float32Array([...X,...Y,...Z]));gl.uniform3fv(loc.L,LIGHT);gl.uniform3fv(loc.eye,c.eye);
   gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(locFl,0);drw(mWorld);drw(mDecor);drw(mDyn);gl.uniform1f(locFl,1);drw(mLamp);gl.uniform1f(locFl,.45);drw(mCloud);gl.uniform1f(locFl,0);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drw(mAlpha);if(mVort.cnt){gl.disable(gl.DEPTH_TEST);drw(mVort);gl.enable(gl.DEPTH_TEST)}if(mGlow.cnt){gl.uniform1f(locFl,1);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);drw(mGlow);gl.uniform1f(locFl,0);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}gl.depthMask(true);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drw(mAlpha);if(mVort.cnt){gl.disable(gl.DEPTH_TEST);gl.uniform1f(locFl,1);drw(mVort);gl.uniform1f(locFl,0);gl.enable(gl.DEPTH_TEST)}if(mGlow.cnt){gl.uniform1f(locFl,1);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);drw(mGlow);gl.uniform1f(locFl,0);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}gl.depthMask(true);
   hx.setTransform(DPR,0,0,DPR,0,0);hx.clearRect(0,0,W,H);hx.textAlign='center';hx.textBaseline='middle';
   for(const u of U){if(u.hp<=0||!canSee(ME,u))continue;const sp=scr(unitPos(u),1+TS*1.9);if(!sp)continue;const ready=u.owner==ME&&S.cur==ME&&!u.acted&&!(u.moved&&!targets(u).length&&!capturable(u));
     hx.font='800 12px Alegreya Sans';const txt=u.hp+'';const w=20;hx.fillStyle=COLS[u.owner][1];hx.beginPath();hx.roundRect(sp[0]-w/2,sp[1]-8,w,16,8);hx.fill();hx.strokeStyle=ready?'#ffffff':'#0009';hx.lineWidth=ready?2:1;hx.stroke();hx.fillStyle='#fff';hx.fillText(txt,sp[0],sp[1]+1);if(u.vet){hx.fillStyle='#ffd23a';hx.font='800 13px Alegreya Sans';hx.fillText('★',sp[0]-16,sp[1]+1)}u.cargo.forEach((k,j)=>{hx.fillStyle=TV[k].c;hx.strokeStyle='#000';hx.lineWidth=1.5;hx.fillRect(sp[0]+13+j*9,sp[1]-5,8,8);hx.strokeRect(sp[0]+13+j*9,sp[1]-5,8,8)})}
@@ -843,14 +843,14 @@ function screenUpAng(tile){const X=qrot(Q,[1,0,0]),Y=qrot(Q,[0,1,0]),Z=qrot(Q,[0
 // ---------- gameplay + timing ----------
 async function fireSW(k,tile){busy=true;SWfiring=k;const area=swArea(k,tile);const sn=S.seen[ME];
   for(const i of area){sn[i]=1;for(const b of T[i].nb)sn[b]=1}S.ver++;refresh();
-  const zc=SWZOOM[k];SWcam={tilt:zc[0],dist:zc[1],lift:zc[2],on:1};swLastCam=SWcam;await focusWait(tile,700);
+  
   const f={k,tile,t0:now(),ang:screenUpAng(tile)+(Math.random()<.5?1:-1)*(.85+Math.random()*.3),seed:Math.floor(Math.random()*1e6),fl:{}};swfx.push(f);
   if(k=='nuke'){f.dur=7.8;snd('fire');await swSleepTo(f,2.2);flash(.95,'#fff6dc');shake(1.4);snd('sink');snd('boom');
     burst(T[tile].p,26,{up:7,out:5,size:.2,life:2.4,shape:'box',col:C('#3b3532')});burst(T[tile].p,22,{up:8,out:4,size:.09,life:1.6,mesh:'lp',cols:FIRE,shrink:1,g:.5});
     for(const i of area){const u=T[i].unit;if(u)swHurt(u,99);swBurn(i);T[i].fish=false;if(T[i].loot)T[i].loot=null;if(T[i].port){const P=T[i].port;P.level=Math.max(1,P.level-2);P.growth=0}}
     await swSleepTo(f,5.6)}
   if(k=='tornado'){f.path=SW.path||swPath(tile);f.step=.62;f.dur=f.path.length*f.step+1.2;f.burn=[];snd('fire');
-    for(let j=0;j<f.path.length;j++){await swSleepTo(f,.35+j*f.step);const i=f.path[j];focus(f.path[Math.min(f.path.length-1,j+1)],.035);f.burn.push({i,t:now()});snd('fire');shake(.25);
+    for(let j=0;j<f.path.length;j++){await swSleepTo(f,.35+j*f.step);const i=f.path[j];f.burn.push({i,t:now()});snd('fire');shake(.25);
       const u=T[i].unit;if(u)swHurt(u,7);if(T[i].bld)burst(T[i].p,10,{up:6,out:2,size:.16,life:1.8,shape:'box',col:C('#5a3a22')});swBurn(i);for(const b of T[i].nb)if(T[b].bld&&Math.random()<.5)swBurn(b)}
     await swSleepTo(f,f.dur-.3)}
   if(k=='storm'){f.dur=4.6;f.bolts=[];await swSleepTo(f,.9);
@@ -949,23 +949,26 @@ function drawStorm(f,m,a,lp,t){const k=t-f.t0,P=T[f.tile].p,F=frameAt(P,1,k*.12)
     const br=[pts[3]];for(let s2=1;s2<5;s2++)br.push(add(br[s2-1],add(sc(sub(bot,top0),.09),add(sc(Fb.e,(Rb()-.3)*TS*.7),sc(Fb.n,(Rb()-.5)*TS*.4)))));tube(lp,br,br.map(()=>TS*.035),3,C('#e8f0ff'));
     glowBall(Fb,TS,0,.2,0,1.6,[.75,.85,1,.8*A],.5);ringS(mGlow,Fb,.3+age*5,.6+age*5,.04,18,[.8,.9,1,.7*A])}}
 
-function vortexFunnel(F,t,Rr,D,inten,ghosts){const NR=12,NA=30,out=[],h=rr=>-D*Math.pow(1-rr/Rr,2.2)+.02,rrs=[];
-  for(let i=0;i<=NR;i++)rrs.push(Math.max(.12,Rr*Math.pow(1-i/NR,1.15)));
-  const rot=rr=>t*(.7+3.2*Math.pow(1-rr/Rr,1.5))*inten;
-  for(let i=0;i<NR;i++){const r0=rrs[i],r1=rrs[i+1],d=1-(r0+r1)/2/Rr;
-    for(let j=0;j<NA;j++){const a0=j/NA*6.2832,a1=(j+1)/NA*6.2832,A=sph(F,r0,a0+rot(r0),h(r0)),B=sph(F,r0,a1+rot(r0),h(r0)),Cc=sph(F,r1,a1+rot(r1),h(r1)),Dd=sph(F,r1,a0+rot(r1),h(r1));
-      const foam=Math.sin(a0*4+Math.log(r0+.25)*8)>.62;let c=grad(CP('#58c4ea','#2a8cc8','#14558f','#082a52','#020812'),Math.pow(d,.8));if(foam)c=cmix(c,C('#ffffff'),.85*(1-d*.8));
-      c=vary(c,j%2?.93:1);c=withA(c,i==0?.35:i==1?.75:1);const ref=sph(F,(r0+r1)/2,(a0+a1)/2,h((r0+r1)/2)+2);const ct=nearest(norm(sph(F,(r0+r1)/2,(a0+a1)/2,0)));if(T[ct].type=='land')continue;out.push([A,B,Cc,c,ref],[A,Cc,Dd,c,ref])}}
+function vortexFunnel(F,t,Rr,D,inten,ghosts){const NR=18,NA=60,out=[],h=rr=>-D*Math.pow(1-rr/Rr,2.2)+.015,rrs=[];
+  for(let i=0;i<=NR;i++)rrs.push(Math.max(.1,Rr*Math.pow(1-i/NR,1.1)));
+  const rot=rr=>t*(.6+2.6*Math.pow(1-rr/Rr,1.6))*inten,deep=CP('#5cc4e8','#3497cf','#1c66a3','#0c3a6c','#041a36','#01060f');
+  const V=[];for(let i=0;i<=NR;i++){const rr=rrs[i],d=1-rr/Rr,row=[];
+    for(let j=0;j<=NA;j++){const a=j/NA*6.2832,s=.5+.5*Math.sin(a*3+Math.log(rr+.2)*5),foam=clamp01((s-.6)/.35)*(1-d*.85),sh=.5+.5*Math.sin(a*3+Math.log(rr+.2)*5+1.2);
+      let c=grad(deep,Math.pow(d,.75));c=cmix(c,C('#eaf8ff'),foam*.85);c=vary(c,.9+.14*sh);c=withA(c,i==0?0:i==1?.55:1);
+      row.push({p:sph(F,rr,a+rot(rr),h(rr)),c,land:T[nearest(norm(sph(F,rr,a,0)))].type=='land'})}V.push(row)}
+  for(let i=0;i<NR;i++)for(let j=0;j<NA;j++){const A=V[i][j],B=V[i][j+1],Cc=V[i+1][j+1],Dd=V[i+1][j];if(A.land||B.land||Cc.land||Dd.land)continue;
+    out.push([A.p,B.p,Cc.p,A.c,B.c,Cc.c],[A.p,Cc.p,Dd.p,A.c,Cc.c,Dd.c])}
   for(const g of ghosts||[]){const p=clamp01((now()-g.t0)/2.6);if(p<=0||p>=1)continue;const rr=Math.max(.15,g.r0*Math.pow(1-p,1.3)),an=g.a0+p*9+rot(rr)*.2,hh=h(Math.min(Rr,rr))+.12;
-    const pos=sph(F,rr,an,hh),Fp=frameU(pos,norm(pos)),G={o:Fp.o,e:Fp.e,u:Fp.u,n:Fp.n},s=TS*1.5*(1-p*.6);const tilt=p*1.2;
+    const pos=sph(F,rr,an,hh),G=frameU(pos,norm(pos)),s=TS*.95*(1-p*.6),tilt=p*1.2;
     const L=(x,y,z)=>LP(G,s,x*Math.cos(tilt)-y*Math.sin(tilt),x*Math.sin(tilt)+y*Math.cos(tilt),z);
-    const hull=[[-.6,0,-.22],[.6,0,-.22],[.6,0,.22],[-.6,0,.22],[-.7,.3,-.3],[.8,.3,-.3],[.8,.3,.3],[-.7,.3,.3]].map(v=>L(...v)),hc=C('#7a4a26'),ref=L(0,.15,0);
-    [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]].forEach(([w,x,y,z])=>{out.push([hull[w],hull[x],hull[y],hc,ref],[hull[w],hull[y],hull[z],hc,ref])});
-    const m1=L(0,.3,0),m2=L(0,1.3,0),s1=L(.05,.45,-.35),s2=L(.05,1.2,-.35),s3=L(.05,.45,.35),s4=L(.05,1.2,.35);out.push([s1,s2,s4,C('#f4efe2'),L(-1,.8,0)],[s1,s4,s3,C('#f4efe2'),L(-1,.8,0)],[m1,m2,L(.05,1.2,.05),g.col,L(-1,.8,0)])}
+    const hull=[[-.6,0,-.22],[.6,0,-.22],[.6,0,.22],[-.6,0,.22],[-.7,.3,-.3],[.8,.3,-.3],[.8,.3,.3],[-.7,.3,.3]].map(v=>L(...v));
+    [[0,1,5,4,.8],[1,2,6,5,.95],[2,3,7,6,.8],[3,0,4,7,.7],[4,5,6,7,1.1]].forEach(([w,x,y,z,k])=>{const hc=vary(C('#7a4a26'),k);out.push([hull[w],hull[x],hull[y],hc,hc,hc],[hull[w],hull[y],hull[z],hc,hc,hc])});
+    const s1=L(.05,.45,-.35),s2=L(.05,1.2,-.35),s3=L(.05,.45,.35),s4=L(.05,1.2,.35),sc1=C('#f4efe2'),m1=L(0,.3,0),m2=L(0,1.3,0);
+    out.push([s1,s2,s4,sc1,sc1,sc1],[s1,s4,s3,sc1,sc1,sc1],[m1,m2,L(.05,1.2,.05),g.col,g.col,g.col])}
   return out}
 function drawWhirl(f,m,a,lp,t,vort){const k=t-f.t0,P=T[f.tile].p,F=frameAt(P,1),gr=easeOut(k/.9),Rr=2.9*gr+.2;
   vort.push(...vortexFunnel(F,t,Rr,4.2*gr,1,f.ghosts));
-  for(let j=0;j<16;j++){const an=j/16*6.2832+t*1.6;blob(a,frameAt(sph(F,Rr+.15,an,0),1),TS,0,.1,0,.32+.12*Math.sin(t*6+j),C('#ffffff',.7*gr),.5)}
+  ringS(a,F,Rr-.05,Rr+.35,.02,60,C('#ffffff',.35*gr));ringS(a,F,Rr+.35,Rr+.8,.02,60,C('#ffffff',.12*gr))
   for(let j=0;j<8;j++){const ph=(t*.9+j*.125)%1,rr=Rr*(1-ph)+.2,an=j*.8+ph*10;const pos=sph(F,rr,an,.25-ph*.2);blob(a,frameAt(norm(pos),Math.hypot(...pos)),TS,0,0,0,.12,C('#ffffff',.6*(1-ph)),1)}}
 
 function tentacle(m,lp,base,top,tg,grow,slam,t,seed,thick=1){const up=norm(base),F=frameAt(up,1,seed),sw=Math.sin(t*2.4+seed),sw2=Math.cos(t*1.9+seed*1.3);
@@ -1031,7 +1034,7 @@ function drawSW(m,a,lp,t){const dt=Math.min(.05,Math.max(0,t-(swLastT||t)));swLa
   // painter-sorted funnel (drawn without depth test so it can sink below the sea surface)
   if(vort.length&&CAM){const X=qrot(Q,[1,0,0]),Y=qrot(Q,[0,1,0]),Z=qrot(Q,[0,0,1]),ey=[dot(X,CAM.eye),dot(Y,CAM.eye),dot(Z,CAM.eye)];
     const d2=v=>{const x=(v[0][0]+v[1][0]+v[2][0])/3-ey[0],y=(v[0][1]+v[1][1]+v[2][1])/3-ey[1],z=(v[0][2]+v[1][2]+v[2][2])/3-ey[2];return x*x+y*y+z*z};
-    vort.forEach(v=>v.d=d2(v));vort.sort((p,q)=>q.d-p.d);for(const v of vort)tri(mVort,v[0],v[1],v[2],v[3],v[4])}
+    vort.forEach(v=>v.d=d2(v));vort.sort((p,q)=>q.d-p.d);const M=mVort;for(const v of vort){const nn=norm(v[0]);for(let k=0;k<3;k++){M.p.push(v[k][0],v[k][1],v[k][2]);M.n.push(nn[0],nn[1],nn[2]);M.c.push(v[3+k][0],v[3+k][1],v[3+k][2],v[3+k][3])}}}
   upl(mGlow);upl(mVort)}
 
 // ---------- audio ----------
