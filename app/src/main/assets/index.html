@@ -111,12 +111,32 @@ table{width:100%;border-collapse:collapse;font-size:16px;margin-top:10px}td,th{t
 .tc b{font-size:12px}.tc span{font-size:11px;color:#f2b632}.card .tc.kn{background:#2e6b3f!important;color:#fff!important}.tc.kn span{color:#b9f0c4}.card .tc.can{border-color:#f2b632!important}.card .tc.sel{outline:2px solid #fff}
 .td{margin-top:8px;font-size:13.5px;line-height:1.35;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}.td b{color:var(--gold)}.td em{color:#ff9a8a;font-style:normal}
 #sheet .uc.uq{border-color:#f2b63288!important}
+
+#top{padding-top:calc(env(safe-area-inset-top) + 8px)!important}
+#tr{display:flex;align-items:center;gap:6px;flex-wrap:nowrap!important}
+.hc{display:flex;align-items:center;gap:5px;height:34px;padding:0 10px 0 6px;border-radius:999px;background:linear-gradient(#1a3550e6,#0c1d2ee6);border:1px solid #ffffff22;box-shadow:0 2px 8px #0006;font-weight:800;font-size:15px;color:#fff;white-space:nowrap}
+.hc svg{width:20px;height:20px;flex:none}.hc b{color:#fff}.hc em{font-style:normal;color:#8fe39b;font-size:13px;margin-left:2px}#vT{font-size:13px}
+.rb{position:relative;display:flex;align-items:center;gap:5px;height:38px;min-height:38px!important;padding:0 11px!important;border-radius:999px!important;background:linear-gradient(#1a3550,#0c1d2e)!important;color:#fff!important;border:1px solid #ffffff2a!important;box-shadow:0 2px 8px #0006;pointer-events:auto}
+.rb svg{width:20px;height:20px}.rb span{font-size:14px}#mn{width:40px;justify-content:center;padding:0!important}
+#abil.rdy{background:linear-gradient(#ffd25e,#e09a1a)!important;color:#2b1b0e!important;border-color:#ffe7a0!important}
+#tbadge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#e0452f;color:#fff;font-size:11px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #0b1b2c}
+#tr2{margin-top:7px!important}#vS{font-weight:700;color:#dfe8f0;text-shadow:0 1px 3px #000}
+.fb{display:flex!important;align-items:center;justify-content:center;gap:6px;border-radius:14px!important}.fb svg{width:19px;height:19px;flex:none}
+.fb.ghost{background:linear-gradient(#1a3550,#0c1d2e)!important;border:1px solid #ffffff22!important}
+.fb.end{background:linear-gradient(#e85a3c,#b8321b)!important;box-shadow:0 4px 14px #c8371e66}
+.cnt{font-style:normal;background:#f2b632;color:#2b1b0e;border-radius:9px;padding:0 6px;font-size:12px}
+#sheet{border-radius:18px!important;box-shadow:0 -6px 30px #000a!important}
+#contr span{border-radius:10px!important;background:linear-gradient(#1a3550e6,#0c1d2ee6)!important}
+.tree{display:block;width:100%;max-width:340px;margin:0 auto}
+.tree .pulse{animation:tp 1.2s ease-in-out infinite}@keyframes tp{50%{stroke-opacity:.35}}
+.tlg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:11px;color:#a9bccb;margin-top:2px}.tlg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.td .tier{font-size:12px;color:#a9bccb}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="Planet"></canvas><canvas id="hud"></canvas>
-<div id="top"><div id="tr"><span class="st">Gold <b id="vG">0</b> <em id="vI"></em></span><span class="st">Fleet <b id="vF">0</b></span><span class="st" id="sun"><canvas id="sunC" style="width:26px;height:26px"></canvas><span id="vT"></span></span><span class="g"></span><button id="abil" style="display:none"></button><button id="mn">Menu</button></div>
+<div id="top"><div id="tr"><span class="hc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f2b632" stroke="#a87412" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="#7a520a" stroke-width="1.8" stroke-linecap="round"/></svg><b id="vG">0</b><em id="vI"></em></span><span class="hc"><svg viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z" fill="#c99a5e"/><path d="M11 3v12" stroke="#e8e2d0" stroke-width="2"/><path d="M12 4l7 9h-7z" fill="#f3ead6"/></svg><b id="vF">0</b></span><span class="hc" id="sun"><canvas id="sunC" style="width:22px;height:22px"></canvas><span id="vT"></span></span><span class="g"></span><button id="abil" class="rb" style="display:none" aria-label="Tech tree"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6" fill="currentColor"/><circle cx="5" cy="17" r="2.6" fill="currentColor"/><circle cx="19" cy="17" r="2.6" fill="currentColor"/><circle cx="12" cy="13" r="2.6" fill="currentColor"/><path d="M12 7.5v3M10 14.5l-3.5 1.5M14 14.5l3.5 1.5" stroke="currentColor" stroke-width="2"/></svg><span>Tech</span><i id="tbadge"></i></button><button id="mn" class="rb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <div id="tr2"><span id="plist"></span><span id="vS"></span></div><div id="contr"></div></div>
 <div id="coach"></div>
 <div id="banner"></div>
@@ -252,21 +272,32 @@ const FAC={
   frost:{n:'Frostborn',col:'#8cc8ff',hull:'#6a4a2a',sail:'#f4f8ff',start:'lumber',u:'longship',sp:'Your ships heal every turn, even after moving.',us:'Burns enemy island buildings',ss:'Ships heal every turn'},
   deep:{n:'Deep Cult',col:'#a24fd6',hull:'#2a1e3a',sail:'#5a3a80',start:'salvage',u:'levi',sp:'Your ships vanish at night, even next to enemies. The Kraken is your ally.',us:'A mighty sea beast (one at a time)',ss:'Invisible at night, Kraken ally'}};
 const TECH={
-  nav:{n:'Navigation',b:'Seafaring',t:1,d:'Unlocks the Frigate.'},
-  ship:{n:'Shipbuilding',b:'Seafaring',t:2,req:'nav',d:'Unlocks the Galleon and the Dock building.'},
-  ironw:{n:'Ironwork',b:'Seafaring',t:3,req:'ship',d:'All your ships get +3 health.'},
-  fish:{n:'Fishing',b:'Commerce',t:1,d:'Fish shoals give your ports +1 more growth each turn.'},
-  trade:{n:'Trade',b:'Commerce',t:2,req:'fish',d:'Every port you own earns +1 gold.'},
-  bank:{n:'Banking',b:'Commerce',t:3,req:'trade',d:'Earn 10% interest on saved gold each turn (up to 5).'},
-  lumber:{n:'Lumber',b:'Forestry',t:1,d:'Unlocks the Lumber camp on forest tiles.'},
-  carp:{n:'Carpentry',b:'Forestry',t:2,req:'lumber',d:'Every ship costs 1 gold less.'},
-  dock:{n:'Dry docks',b:'Forestry',t:3,req:'carp',d:'Ships next to your ports fully repair at the start of your turn.'},
-  quarry:{n:'Quarry',b:'Mining',t:1,d:'Unlocks Mines on mountains and Forts.'},
-  foundry:{n:'Foundry',b:'Mining',t:2,req:'quarry',d:'All your ships get +1 attack.'},
-  explo:{n:'Explosives',b:'Mining',t:3,req:'foundry',d:'Unlocks the Fire ship.'},
-  carto:{n:'Cartography',b:'Exploration',t:1,d:'Reveals every wonder site and legend wreck.'},
-  lights:{n:'Lighthouses',b:'Exploration',t:2,req:'carto',d:'Unlocks the Lighthouse building.'},
-  salvage:{n:'Salvage',b:'Exploration',t:3,req:'lights',d:'Unlocks the Salvager.'}};
+  nav:{n:'Navigation',s:'NAV',b:0,t:1,d:'Unlocks the Frigate.'},
+  ship:{n:'Shipbuilding',s:'SHP',b:0,t:2,req:'nav',d:'Unlocks the Galleon and the Dock building.'},
+  ironw:{n:'Ironwork',s:'IRN',b:0,t:3,req:'ship',d:'All your ships get +3 health.'},
+  rig:{n:'Rigging',s:'RIG',b:0,t:2,req:'nav',d:'Light ships (sloop, brig, raider, outrigger, longship) get +1 move.'},
+  adm:{n:'Admiralty',s:'ADM',b:0,t:3,req:'rig',d:'Your fleet can hold 3 more ships.'},
+  fish:{n:'Fishing',s:'FSH',b:1,t:1,d:'Fish shoals give your ports +1 more growth each turn.'},
+  trade:{n:'Trade',s:'TRD',b:1,t:2,req:'fish',d:'Every port you own earns +1 gold.'},
+  bank:{n:'Banking',s:'BNK',b:1,t:3,req:'trade',d:'Earn 10% interest on saved gold each turn (up to 5).'},
+  smug:{n:'Smuggling',s:'SMG',b:1,t:2,req:'fish',d:'Treasure sells for 50% more gold.'},
+  bounty:{n:'Bounties',s:'BTY',b:1,t:3,req:'smug',d:'Earn 3 gold for every enemy ship you sink.'},
+  lumber:{n:'Lumber',s:'LMB',b:2,t:1,d:'Unlocks the Lumber camp on forest tiles.'},
+  carp:{n:'Carpentry',s:'CRP',b:2,t:2,req:'lumber',d:'Every ship costs 1 gold less.'},
+  dock:{n:'Dry docks',s:'DRY',b:2,t:3,req:'carp',d:'Ships next to your ports fully repair at the start of your turn.'},
+  hull:{n:'Oak hulls',s:'OAK',b:2,t:2,req:'lumber',d:'All your ships get +1 defense.'},
+  vet:{n:'Sea legs',s:'LEG',b:2,t:3,req:'hull',d:'Ships become veterans after a single kill.'},
+  quarry:{n:'Quarry',s:'QRY',b:3,t:1,d:'Unlocks Mines on mountains and Forts.'},
+  foundry:{n:'Foundry',s:'FND',b:3,t:2,req:'quarry',d:'All your ships get +1 attack.'},
+  explo:{n:'Explosives',s:'EXP',b:3,t:3,req:'foundry',d:'Unlocks the Fire ship.'},
+  walls:{n:'Sea walls',s:'WAL',b:3,t:2,req:'quarry',d:'Ships next to your ports defend at double strength.'},
+  batt:{n:'Batteries',s:'BAT',b:3,t:3,req:'walls',d:'Forts reach 2 tiles away.'},
+  carto:{n:'Cartography',s:'MAP',b:4,t:1,d:'Reveals every wonder site and legend wreck.'},
+  lights:{n:'Lighthouses',s:'LGT',b:4,t:2,req:'carto',d:'Unlocks the Lighthouse building.'},
+  salvage:{n:'Salvage',s:'SLV',b:4,t:3,req:'lights',d:'Unlocks the Salvager.'},
+  astro:{n:'Astronomy',s:'AST',b:4,t:2,req:'carto',d:'Night no longer hides enemy ships from you.'},
+  lore:{n:'Wonder lore',s:'LOR',b:4,t:3,req:'astro',d:'Raise wonders in 2 turns instead of 3.'}};
+const BRANCH=[{n:'Seafaring',c:'#3a8fe8'},{n:'Commerce',c:'#f2b632'},{n:'Forestry',c:'#4caf50'},{n:'Mining',c:'#b0855a'},{n:'Exploration',c:'#a46be0'}];
 const UREQ={frigate:'nav',galleon:'ship',fire:'explo',salv:'salvage'};
 const BLD={
   farm:{n:'Farm',cost:4,ter:'meadow',d:'+1 port growth every turn.'},
@@ -333,7 +364,7 @@ const team=o=>S.teams[o];
 const ally=(a,b)=>team(a)==team(b);
 const portsOf=o=>S.ports.map(p=>T[p].port).filter(P=>P.owner==o);
 const unitsOf=o=>U.filter(u=>u.owner==o&&u.hp>0);
-const fleetCap=o=>portsOf(o).reduce((a,P)=>a+1+Math.floor(P.level/3)+(P.cap?2:0),0);
+const fleetCap=o=>portsOf(o).reduce((a,P)=>a+1+Math.floor(P.level/3)+(P.cap?2:0),0)+(S&&S.tech&&has(o,'adm')?3:0);
 const out=o=>!portsOf(o).length;
 const sunDir=()=>{const a=S.round*Math.PI/4+(S.sunOff||0);return norm([Math.cos(a),.25,Math.sin(a)])};
 const isDay=i=>dot(T[i].p,S.sun)>-.04;
@@ -347,7 +378,8 @@ const rngOf=u=>UT[u.type].rng;
 const atkOf=u=>UT[u.type].atk+(has(u.owner,'foundry')&&UT[u.type].atk>0?1:0);
 const visOf=u=>UT[u.type].vis+(wondersOf(u.owner).includes('beacon')?1:0);
 const stormy=i=>S.storm&&S.round<=S.storm.until&&Math.abs(dot(T[i].p,S.storm.ax))<.28;
-const mvOf=u=>Math.max(1,UT[u.type].mv-(stormy(u.tile)?1:0));
+const LIGHTS=['sloop','brig','raider','outrig','longship'];
+const mvOf=u=>Math.max(1,UT[u.type].mv+(has(u.owner,'rig')&&LIGHTS.includes(u.type)?1:0)-(stormy(u.tile)?1:0));
 const wondersOf=o=>S&&S.wonders?S.wonders.filter(w=>w.owner==o).map(w=>w.kind):[];
 const cloaked=o=>false;
 const unitAvail=(o,k)=>{const D=UT[k];if(D.uniq)return facOf(o)==D.uniq;return !UREQ[k]||has(o,UREQ[k])};
@@ -378,7 +410,7 @@ function visSet(o){const k=S.gid+':'+S.ver+':'+team(o);if(visCache.k==k)return v
   for(const t of T){if(t.bld!='light'||!ally(bldOwner(t.id),o)||bldOwner(t.id)<0)continue;const d=hexDist(t.id,3);for(let i=0;i<T.length;i++){if(d[i]>=0)v[i]=1;if(d[i]>=0&&d[i]<=2)near[i]=1}}
   for(const p of S.ports){const P=T[p].port;if(P.owner<0||!ally(P.owner,o))continue;const d=hexDist(p,2);for(let i=0;i<T.length;i++)if(d[i]>=0)v[i]=1;for(const b of T[p].nb){near[b]=1;for(const c of T[b].nb)near[c]=1}}
   visCache={k,v:{v,near}};return visCache.v}
-function canSee(o,u){if(ally(o,u.owner))return true;const V=visSet(o);if(!V.v[u.tile])return false;if(facOf(u.owner)=='deep'&&!isDay(u.tile)&&!T.some(t=>t.bld=='light'&&ally(bldOwner(t.id),o)&&hexDist(t.id,2)[u.tile]>=0))return false;if(cloaked(u.owner))return !!V.near[u.tile];return isDay(u.tile)||V.near[u.tile]}
+function canSee(o,u){if(ally(o,u.owner))return true;const V=visSet(o);if(!V.v[u.tile])return false;if(has(o,'astro')&&facOf(u.owner)!='deep')return true;if(facOf(u.owner)=='deep'&&!isDay(u.tile)&&!T.some(t=>t.bld=='light'&&ally(bldOwner(t.id),o)&&hexDist(t.id,2)[u.tile]>=0))return false;if(cloaked(u.owner))return !!V.near[u.tile];return isDay(u.tile)||V.near[u.tile]}
 function reveal(o){if(!S.seen[o])return;const V=visSet(o);for(let i=0;i<T.length;i++)if(V.v[i])S.seen[o][i]=1}
 
 // ---------- units ----------
@@ -404,9 +436,9 @@ function moveUnit(u,dest,par){const path=[];for(let x=dest;x!=u.tile&&x>=0;x=par
   T[u.tile].unit=null;u.from=u.tile;u.path=[u.tile,...path];u.animT=0;u.tile=dest;T[dest].unit=u;u.moved=true;
   const events=[];for(const x of path){if(T[x].loot=='chest'&&u.cargo.length<cargoOf(u)){u.cargo.push('chest');S.undo.loot.push(x);T[x].loot=null;events.push(['pick',x])}}
   deliver(u,events);if(T[dest].wonder)contractEv(u.owner,'site');S.ver++;reveal(u.owner);return events}
-function deliver(u,events){if(!u.cargo.length)return;for(const b of T[u.tile].nb){const P=T[b].port;if(P&&P.owner==u.owner){let g=0;for(const k of u.cargo){g+=TV[k].v;P.growth+=(k=='legend'?3:1)*(facOf(u.owner)=='wayfind'?2:1)}S.gold[u.owner]+=g;S.stats[u.owner].loot+=g;contractEv(u.owner,'sell');u.cargo=[];events&&events.push(['sell',u.tile,g]);checkLevel(P);return}}}
+function deliver(u,events){if(!u.cargo.length)return;for(const b of T[u.tile].nb){const P=T[b].port;if(P&&P.owner==u.owner){let g=0;for(const k of u.cargo){g+=Math.round(TV[k].v*(has(u.owner,'smug')?1.5:1));P.growth+=(k=='legend'?3:1)*(facOf(u.owner)=='wayfind'?2:1)}S.gold[u.owner]+=g;S.stats[u.owner].loot+=g;contractEv(u.owner,'sell');u.cargo=[];events&&events.push(['sell',u.tile,g]);checkLevel(P);return}}}
 function undoMove(){const s=S.undo;if(!s||s.u.acted||s.u.hp<=0)return false;const u=s.u;T[u.tile].unit=null;u.tile=s.tile;T[u.tile].unit=u;u.moved=false;u.cargo=s.cargo;for(const x of s.loot)T[x].loot='chest';S.gold[u.owner]=s.gold;u.path=null;S.undo=null;S.ver++;return true}
-function forces(a,d,distance){const A={...UT[a.type],atk:atkOf(a)},D={...UT[d.type],atk:atkOf(d)};let bonus=1;for(const b of T[d.tile].nb){const P=T[b].port;if(P&&P.owner==d.owner)bonus=1.5}
+function forces(a,d,distance){const A={...UT[a.type],atk:atkOf(a)},D={...UT[d.type],atk:atkOf(d),def:UT[d.type].def+(has(d.owner,'hull')?1:0)};let bonus=1;for(const b of T[d.tile].nb){const P=T[b].port;if(P&&P.owner==d.owner)bonus=has(d.owner,'walls')?2:1.5}
   const af=A.atk*a.hp/hpMax(a),df=D.def*d.hp/hpMax(d)*bonus,tot=af+df||1;const dmg=Math.round(af/tot*A.atk*4.5);const ret=rngOf(d)>=distance?Math.round(df/tot*D.def*4.5):0;return{dmg,ret}}
 function preview(a,d){if(a.type=='fire')return{dmg:d.type=='ironclad'?0:8,ret:0};const dist=hexDist(a.tile,3)[d.tile];const f=forces(a,d,dist);if(f.dmg>=d.hp)f.ret=0;return f}
 function attack(a,d){const ev=[];let p=preview(a,d);a.acted=true;a.moved=true;S.undo=null;
@@ -414,7 +446,7 @@ function attack(a,d){const ev=[];let p=preview(a,d);a.acted=true;a.moved=true;S.
   ev.push(['hit',d.tile,p.dmg]);
   if(a.type=='raider'&&a.hp>0){if(d.cargo.length&&a.cargo.length<cargoOf(a)){a.cargo.push(d.cargo.pop());ev.push(['steal',a.tile])}else{const g2=Math.min(2,S.gold[d.owner]);S.gold[d.owner]-=g2;S.gold[a.owner]+=g2;if(g2)ev.push(['plunder',a.tile,g2])}}
   if(a.type=='rocket'){const sp=Math.max(1,Math.round(p.dmg/2));for(const e of U)if(e!=d&&e.hp>0&&!ally(e.owner,a.owner)&&adj(e.tile,d.tile)){e.hp-=sp;ev.push(['hit',e.tile,sp]);if(e.hp<=0&&T[e.tile].unit==e){T[e.tile].unit=null;ev.push(['sink',e.tile,e.owner]);S.stats[a.owner].kills++}}}if(a.hp>0&&p.ret&&d.hp>0)ev.push(['hit',a.tile,p.ret]);
-  for(const x of[d,a])if(x.hp<=0&&T[x.tile].unit==x){T[x.tile].unit=null;if(x.cargo.length&&!T[x.tile].loot)T[x.tile].loot=x.cargo.includes('legend')?'legend':x.cargo.includes('wreck')?'wreck':'chest';ev.push(['sink',x.tile,x.owner]);S.stats[x==d?a.owner:d.owner].kills++;const killer=x==d?a:d;if(killer.hp>0){killer.kills=(killer.kills||0)+1;if(killer.kills>=2&&!killer.vet){killer.vet=true;killer.hp+=3;if(S.human[killer.owner])banner(UT[killer.type].n+' is now a veteran!')}}contractEv(killer.owner,'sink');if(x.type=='galleon')contractEv(killer.owner,'sinkGal')}
+  for(const x of[d,a])if(x.hp<=0&&T[x.tile].unit==x){T[x.tile].unit=null;if(x.cargo.length&&!T[x.tile].loot)T[x.tile].loot=x.cargo.includes('legend')?'legend':x.cargo.includes('wreck')?'wreck':'chest';ev.push(['sink',x.tile,x.owner]);S.stats[x==d?a.owner:d.owner].kills++;const killer=x==d?a:d;if(killer.hp>0){killer.kills=(killer.kills||0)+1;if(killer.kills>=(has(killer.owner,'vet')?1:2)&&!killer.vet){killer.vet=true;killer.hp+=3;if(S.human[killer.owner])banner(UT[killer.type].n+' is now a veteran!')}}contractEv(killer.owner,'sink');if(has(killer.owner,'bounty'))S.gold[killer.owner]+=3;if(x.type=='galleon')contractEv(killer.owner,'sinkGal')}
   U=U.filter(u=>u.hp>0);S.ver++;return ev}
 const raidable=u=>u.type=='longship'&&!u.acted?T[u.tile].nb.map(b=>T[b]).find(t=>t.bld&&bldOwner(t.id)>=0&&!ally(bldOwner(t.id),u.owner)):null;
 function raid(u){const t=raidable(u);if(!t)return null;const k=t.bld;t.bld=null;S.gold[u.owner]+=4;u.acted=true;u.moved=true;S.undo=null;S.ver++;cloudKey='';return{t,k}}
@@ -436,13 +468,13 @@ function newGame(opts){const tut=!!opts.tut;const hum=tut?1:(opts.humans||1);con
   COLS=[['Red','#e0452f'],['Blue','#3a7be8'],['Yellow','#efc22b'],['Green','#38b061']];for(let o=0;o<np;o++)if(S.capt[o])applyFaction(o,S.capt[o]);
   W.caps.forEach((c,o)=>{const t=freeSeaNear(c);spawn('brig',o,t)});
   ME=0;for(let o=0;o<np;o++)if(S.human[o]){reveal(o);const d=hexDist(W.caps[o],3);for(let i=0;i<T.length;i++)if(d[i]>=0)S.seen[o][i]=1}buildStatic();sel=null;Q=[1,0,0,0];focus(W.caps[0],1);zoom=tut?1.55:1.45;startTurn()}
-async function fortsFire(o){for(const t of T){if(t.bld!='fort'||bldOwner(t.id)!=o)continue;const e=U.find(x=>x.hp>0&&!ally(x.owner,o)&&adj(x.tile,t.id));if(!e)continue;
+async function fortsFire(o){for(const t of T){if(t.bld!='fort'||bldOwner(t.id)!=o)continue;const fr=has(o,'batt')?hexDist(t.id,2):null;const e=U.find(x=>x.hp>0&&!ally(x.owner,o)&&(fr?fr[x.tile]>0:adj(x.tile,t.id)));if(!e)continue;
     const vis=S.human[o]||S.human[e.owner]||seeTile(e.tile);if(vis&&!FAST){await focusWait(t.id,500);S.fx.push({k:'shot',a:t.id,b:e.tile,t:now(),dur:.45});snd('fire');await sleep(450);fxAt(e.tile,'boom');floatAt(e.tile,'-'+(facOf(o)=='iron'?5:3),'#ff6a5a');snd('boom');await sleep(250)}
     e.hp-=facOf(o)=='iron'?5:3;if(e.hp<=0){T[e.tile].unit=null;if(e.cargo.length&&!T[e.tile].loot)T[e.tile].loot='chest';fxAt(e.tile,'sink');snd('sink');S.stats[o].kills++;U=U.filter(x=>x.hp>0)}S.ver++}}
 async function startTurn(){const o=S.cur;if(S.opts.demo)return;if(out(o)){return nextPlayer()}
   await fortsFire(o);await krakenStrike(o);if(checkEnd())return;
   for(const t of T){const w=t.wonder;if(!w)continue;const u=t.unit;if(u&&u.owner==o&&w.owner!=o){if(w.holder==o)w.prog++;else{w.holder=o;w.prog=1}
-      if(w.prog>=3){w.owner=o;w.prog=0;w.holder=-1;S.ver++;if(seeTile(t.id)||S.human[o]){await focusWait(t.id,500);fxAt(t.id,'cap',COLS[o][1])}banner(COLS[o][0]+' raised the '+WOND[w.kind].n+'!');snd('lv')}}
+      if(w.prog>=(has(o,'lore')?2:3)){w.owner=o;w.prog=0;w.holder=-1;S.ver++;if(seeTile(t.id)||S.human[o]){await focusWait(t.id,500);fxAt(t.id,'cap',COLS[o][1])}banner(COLS[o][0]+' raised the '+WOND[w.kind].n+'!');snd('lv')}}
     else if(w.holder==o&&(!u||u.owner!=o)){w.holder=-1;w.prog=0}}
   if(S.human[o]&&!S.tut){S.contracts[o]=[...CONTR].sort(()=>Math.random()-.5).slice(0,2).map(c=>({...c,done:false}))}
   // income and growth
@@ -494,7 +526,7 @@ function aiBuildType(o){const my=unitsOf(o),cnt=t=>my.filter(u=>u.type==t).lengt
   if(fu&&ok(fu)&&g>=UT[fu].cost&&(fu!='levi'||!cnt('levi'))&&Math.random()<.4)return fu;
   const enemyNear=U.some(e=>!ally(e.owner,o)&&portsOf(o).some(P=>hexDist(P.tile,4)[e.tile]>=0));if(ok('fire')&&enemyNear&&g>=6&&Math.random()<.25)return 'fire';
   if(ok('galleon')&&g>=10&&Math.random()<.3)return 'galleon';if(ok('frigate')&&g>=7&&Math.random()<.5)return 'frigate';return g>=5?'brig':g>=4?'sloop':null}
-const AITECH=['nav','fish','quarry','lumber','ship','trade','foundry','carp','carto','lights','ironw','dock','explo','salvage','bank'];
+const AITECH=['nav','fish','quarry','lumber','ship','rig','trade','foundry','hull','carp','smug','walls','carto','lights','ironw','adm','dock','explo','bounty','vet','batt','astro','salvage','bank','lore'];
 function aiResearch(o){if(S.tut||S.round<3)return;for(const k of AITECH){if(canResearch(o,k))continue;if(S.gold[o]-techCost(o,k)>=7){research(o,k);return}}}
 const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
 async function aiTurn(o){aiResearch(o);
@@ -756,7 +788,7 @@ function refresh(){if(!S)return;
   $('#vG').textContent=S.gold[ME];$('#vI').textContent='+'+totalIncome(ME);$('#vT').textContent=S.tut?'Tutorial':'Turn '+S.round+(cfg.limit?' / '+cfg.limit:'');
   $('#vS').textContent=S.cur==ME&&S.human[S.cur]?(busy?'Working…':(S.human.filter(Boolean).length>1?COLS[ME][0]+' to play':'Your turn')):COLS[S.cur][0]+' is moving…';
   $('#vF').textContent=unitsOf(ME).length+' / '+fleetCap(ME);
-  const ab=$('#abil');if(!S.tut&&S.capt[ME]){ab.style.display='';ab.textContent='Tech';ab.disabled=false;ab.classList.toggle('rdy',Object.keys(TECH).some(k=>!canResearch(ME,k)))}else ab.style.display='none';
+  const ab=$('#abil');if(!S.tut&&S.capt[ME]){ab.style.display='';const nA=Object.keys(TECH).filter(k=>!canResearch(ME,k)).length;$('#tbadge').textContent=nA||'';$('#tbadge').style.display=nA?'':'none';ab.classList.toggle('rdy',nA>0)}else ab.style.display='none';
   const ct=$('#contr');const cs=S.contracts&&S.contracts[ME];const evw=S.nextEvent?`<span class="ev">${S.nextEvent.warn}</span>`:'';ct.innerHTML=(cs&&S.cur==ME?cs.map(c=>`<span class="${c.done?'done':''}">${c.done?'✓ ':''}${c.t} <b>+${c.r}</b></span>`).join(''):'')+evw;
   $('#plist').innerHTML=[...Array(S.np).keys()].map(o=>`<i class="${out(o)?'out':''} ${S.cur==o?'cur':''}" style="background:${COLS[o][1]}"></i>`).join('');
   const sh=$('#sheet'),ft=$('#foot'),mine=S.cur==ME&&!busy&&!S.over;let h='';
@@ -778,7 +810,7 @@ function refresh(){if(!S)return;
       h+=(acts?`<div class="acts">${acts}</div>`:'')+`<div class="note">${tip}</div>`}}
   else if(mine){const n=readyUnits().length;h=`<div class="note c">${n?`${n} ${n==1?'ship':'ships'} can still act. Tap a ship, a port to build ships, or your island tiles to build there.`:'All ships have acted. Build at a port or end your turn.'}</div>`}
   sh.innerHTML=h;sh.style.display=h?'block':'none';
-  let f='';if(mine){f+=`<button class="fb ghost" data-u="1" ${S.undo&&!S.undo.u.acted?'':'disabled'}>Undo</button><button class="fb ghost" data-n="1" ${readyUnits().length?'':'disabled'}>Next ship</button><button class="fb end" data-e="1">End turn</button>`}
+  let f='';if(mine){f+=`<button class="fb ghost" data-u="1" ${S.undo&&!S.undo.u.acted?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="fb ghost" data-n="1" ${readyUnits().length?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 16c3 2 13 2 16 0l-2 4H6zM12 3v12M12 4l6 9h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Next ship${readyUnits().length?' <i class="cnt">'+readyUnits().length+'</i>':''}</button><button class="fb end" data-e="1">End turn<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
   else f=`<div class="wait">${S.over?'':COLS[S.cur]?COLS[S.cur][0]+' is taking a turn…':''}</div>`;ft.innerHTML=f;
   const Q2=s=>[...document.querySelectorAll('#sheet '+s+',#foot '+s)];
   Q2('[data-x]').forEach(b=>b.onclick=()=>{sel=null;refresh()});
@@ -806,13 +838,20 @@ function handoff(o){if(S.human.filter(Boolean).length<2)return Promise.resolve()
 function facCards(taken){return `<div class="facs">${Object.entries(FAC).map(([k,f])=>`<button class="facc" data-c="${k}" ${taken.includes(k)?'disabled':''} style="--fc:${f.col}"><b>${f.n}</b><span class="fu">★ ${UT[f.u].n}: ${f.us}</span><span>${f.ss}</span><em>Starts with ${TECH[f.start].n}</em></button>`).join('')}</div>`}
 function pickCaptain(o){return new Promise(r=>{open(`<div class="mt"><h2>${COLS[o][0]}: pick a faction</h2></div>${facCards(S.capt.filter((c,i)=>c&&i!=o))}`);
   card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{applyFaction(o,b.dataset.c);closeM();r()})})}
-function techTree(pick){const o=ME,br=['Seafaring','Commerce','Forestry','Mining','Exploration'];const sel2=pick||Object.keys(TECH).find(k=>!canResearch(o,k))||Object.keys(TECH).find(k=>!has(o,k));
-  const cell=k=>{const T2=TECH[k],kn=has(o,k),why=canResearch(o,k);return`<button class="tc ${kn?'kn':''} ${!kn&&!why?'can':''} ${k==sel2?'sel':''}" data-tk="${k}"><b>${T2.n}</b><span>${kn?'Known':techCost(o,k)+'g'}</span></button>`};
-  const D=TECH[sel2];const why=sel2?canResearch(o,sel2):'x';
-  open(`<div class="mt"><h2>Tech tree</h2><span>Gold ${S.gold[o]} · costs rise with each port you own</span></div>
-  <div class="tt">${br.map(b=>`<div class="tr"><span class="tb">${b}</span>${Object.keys(TECH).filter(k=>TECH[k].b==b).sort((a,c)=>TECH[a].t-TECH[c].t).map(cell).join('')}</div>`).join('')}</div>
-  ${sel2?`<div class="td"><b>${D.n}</b> · tier ${D.t}<br>${D.d}${D.req&&!has(o,D.req)?'<br><em>Needs '+TECH[D.req].n+' first.</em>':''}</div>`:''}
-  <div class="two"><button class="sec" data-b="1">Close</button>${sel2&&!has(o,sel2)?`<button class="pri" data-rs="1" ${why||S.cur!=o||busy?'disabled':''}>Research · ${techCost(o,sel2)}g</button>`:''}</div>`);
+function techTree(pick){const o=ME,cx=170,cy=170,K=Object.keys(TECH);const sel2=pick||K.find(k=>!canResearch(o,k))||K.find(k=>!has(o,k));const pos={};
+  BRANCH.forEach((B,i)=>{const a=(-90+72*i)*Math.PI/180,t1=K.find(k=>TECH[k].b==i&&TECH[k].t==1);pos[t1]=[cx+Math.cos(a)*60,cy+Math.sin(a)*60];
+    K.filter(k=>TECH[k].b==i&&TECH[k].t==2).forEach((k,j)=>{const a2=a+(j?1:-1)*0.33;pos[k]=[cx+Math.cos(a2)*110,cy+Math.sin(a2)*110];const t3=K.find(x=>TECH[x].req==k);if(t3)pos[t3]=[cx+Math.cos(a2)*156,cy+Math.sin(a2)*156]})});
+  let lines='',nodes='';const fc=COLS[o][1];
+  for(const k of K){const D=TECH[k],B=BRANCH[D.b],[x,y]=pos[k],[px,py]=D.req?pos[D.req]:[cx,cy],kn=has(o,k);lines+=`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="${kn?B.c:'#ffffff'}" stroke-opacity="${kn?1:.18}" stroke-width="${kn?4:3}" stroke-linecap="round"/>`}
+  for(const k of K){const D=TECH[k],B=BRANCH[D.b],[x,y]=pos[k],kn=has(o,k),why=canResearch(o,k),open2=!D.req||has(o,D.req),r=D.t==1?18:16;
+    const fill=kn?B.c:open2?B.c+'33':'#0d1c2b',stroke=kn?'#ffffff':!why?'#f2b632':open2?B.c:'#3a4a5a';
+    nodes+=`<g data-tk="${k}" style="cursor:pointer">${k==sel2?`<circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="#fff" stroke-width="2"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${!why&&!kn?3:2}" ${!why&&!kn?'class="pulse"':''}/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${kn?'#0b1b2c':open2?'#ffffff':'#6d7f90'}">${D.s}</text></g>`}
+  const D=TECH[sel2],why=sel2?canResearch(o,sel2):'x',B=sel2?BRANCH[D.b]:null;
+  open(`<div class="mt"><h2>Tech tree</h2><span>Gold <b style="color:var(--gold)">${S.gold[o]}</b> · costs rise with each port you own</span></div>
+  <svg class="tree" viewBox="0 0 340 340"><circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="#ffffff10"/><circle cx="${cx}" cy="${cy}" r="104" fill="none" stroke="#ffffff10"/>${lines}<circle cx="${cx}" cy="${cy}" r="26" fill="${fc}" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">${(FAC[facOf(o)]||{n:'You'}).n.split(' ')[0]}</text>${nodes}</svg>
+  <div class="tlg">${BRANCH.map(b=>`<span><i style="background:${b.c}"></i>${b.n}</span>`).join('')}</div>
+  ${sel2?`<div class="td" style="border-left:4px solid ${B.c}"><b>${D.n}</b> <span class="tier">${B.n} · tier ${D.t}</span><br>${D.d}${D.req&&!has(o,D.req)?'<br><em>Needs '+TECH[D.req].n+' first.</em>':''}</div>`:''}
+  <div class="two"><button class="sec" data-b="1">Close</button>${sel2&&!has(o,sel2)?`<button class="pri" data-rs="1" ${why||S.cur!=o||busy?'disabled':''}>Research ${techCost(o,sel2)}g</button>`:''}</div>`);
   card.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>techTree(b.dataset.tk));card.querySelector('[data-b]').onclick=()=>{closeM();refresh()};
   const rb=card.querySelector('[data-rs]');if(rb)rb.onclick=()=>{if(research(o,sel2)){snd('lv');banner(TECH[sel2].n+' learned!');closeM();afterAction()}}}
 $('#abil').onclick=()=>techTree();
