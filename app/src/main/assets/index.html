@@ -238,6 +238,17 @@ button{border-radius:3px!important;letter-spacing:.02em}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .tile{position:relative}.tile .spots{position:absolute;top:3px;right:3px;min-width:16px;height:16px;padding:0 3px;border-radius:2px;background:#ffd23a;color:#111;font:800 11px/16px var(--fc);font-style:normal}.cmdh .cic svg{width:100%;height:100%}#sheet p.why{margin:6px 0 2px;color:var(--mu);font-size:13px}
+#coach.land,#coach{background:#15181bf2!important;color:#eef0f2!important;border:1px solid #ffffff1f;border-left:4px solid var(--acc);border-radius:3px!important;padding:9px 12px 10px!important;box-shadow:0 8px 28px #000a!important;top:calc(env(safe-area-inset-top) + 76px)!important}
+#coach .cs{display:flex;align-items:center;gap:10px;font:700 11px var(--fc);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)!important}#coach .cs span{white-space:nowrap}
+#coach .cp{flex:1;height:3px;background:#ffffff1a;display:block}#coach .cp i{display:block;height:100%;background:var(--acc)}
+#coach p{color:#eef0f2}#coach .cd{font:700 17px/1.25 var(--fc);margin:5px 0 3px!important;color:#fff}#coach .cw{font-size:13.5px!important;line-height:1.38!important;color:#b9bfc6!important;margin:0 0 8px!important}
+#coach .cw i{font:700 10.5px var(--fc);letter-spacing:.08em;text-transform:uppercase;color:#15181b;background:#b9bfc6;padding:1px 5px;margin-right:5px;border-radius:2px;font-style:normal}#coach .cw b{color:#fff}
+#coach .cb button{background:var(--acc)!important;color:#111!important;border-radius:3px!important;font:700 14px var(--fc);text-transform:uppercase;letter-spacing:.05em;padding:0 16px}#coach .cb .skip{background:transparent!important;color:#b9bfc6!important;border:1px solid #ffffff33!important;margin-left:auto}
+@keyframes tuthl{0%,100%{box-shadow:0 0 0 2px #ff6b1a,0 0 0 5px #ff6b1a55}50%{box-shadow:0 0 0 3px #ffd23a,0 0 14px 8px #ff6b1a88}}
+.tuthl{animation:tuthl 1s ease-in-out infinite!important;position:relative;z-index:2;outline:none!important}
+.tutpick{display:block;width:100%;text-align:left;margin:0 0 8px;padding:11px 12px!important;background:#1d2125!important;border:1px solid #ffffff22!important;border-left:4px solid var(--acc)!important;border-radius:3px!important;color:#eef0f2!important;min-height:0!important;height:auto!important}
+.tutpick b{display:block;font:700 17px var(--fc);text-transform:uppercase;letter-spacing:.04em}.tutpick span{display:block;font-size:13px;color:#b9bfc6;margin-top:2px;line-height:1.3;text-transform:none;letter-spacing:0;font-weight:400}
+#coach{z-index:7!important}#coach.low{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 64px)!important}
 </style>
 </head>
 <body>
@@ -349,7 +360,7 @@ function camera(){const zf=clamp((zoom-.8)/3.2,0,1),asp=W/H,tanY=Math.tan(20*Mat
   const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,eye),-dot(u,eye),dot(f,eye),1];
   const n=.03,fa=12,k=1/tanY,P=[k/asp,0,0,0,0,k,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
   CAM={eye,f,r,u,tanY,tanX,VP:Mmul(P,V),sd:Math.hypot(...sub(eye,[0,0,1]))};return CAM}
-function toScreen(w){const c=CAM,d=sub(w,c.eye),z=dot(d,c.f);if(z<=.03)return null;return[W/2+dot(d,c.r)/(z*c.tanX)*W/2,H/2-dot(d,c.u)/(z*c.tanY)*H/2]}
+function toScreen(w){const c=CAM,d=sub(w,c.eye),z=dot(d,c.f);if(z<=.03)return null;return[W/2+dot(d,c.r)/(z*c.tanX)*W/2,H/2-(dot(d,c.u)/(z*c.tanY)+VOY)*H/2]}
 const LIGHT=norm([-.45,.65,.6]);
 
 
@@ -564,16 +575,16 @@ function checkLevel(P){while(P.level<MAXLV&&P.growth>=needFor(P)){P.growth-=need
 
 // ---------- turns ----------
 function newGame(opts){const tut=!!opts.tut;const hum=tut?1:(opts.humans||1);const np=tut?2:Math.min(4,hum+opts.bots);const seed=opts.seed!=null?opts.seed:(Math.random()*1e9)|0;U=[];uid=1;
-  const size=tut?'small':opts.size;const world=tut?'ocean':(opts.world||'ocean');let W=null;for(let k=0;k<5&&!W;k++)W=(world=='ocean'?genWorld:world=='land'?genCmd:genLand)(seed+k*31,size,np,tut,world=='land'?.7:.56);
-  S={tut:tut?{step:0,done:false}:null,opts,np,round:1,cur:0,gold:[...Array(np)].map(()=>world=='land'?20:5),seen:[...Array(np)].map(()=>null),teams:[...Array(np)].map((_,i)=>opts.mode=='teams'&&np==4?(i<2?0:1):i),
+  const size=tut?'small':opts.size;const world=tut?(opts.tutW||'ocean'):(opts.world||'ocean');let W=null;for(let k=0;k<5&&!W;k++)W=(world=='ocean'?genWorld:world=='land'?genCmd:genLand)(seed+k*31,size,np,tut,world=='land'?.7:.56);
+  S={tut:tut?{step:0,done:false,land:world=='land'}:null,opts,np,round:1,cur:0,gold:[...Array(np)].map(()=>world=='land'?20:5),seen:[...Array(np)].map(()=>null),teams:[...Array(np)].map((_,i)=>opts.mode=='teams'&&np==4?(i<2?0:1):i),
     human:[...Array(np)].map((_,i)=>i<hum),ports:W.ports,caps:W.caps,ver:0,undo:null,pendingLv:[],stats:[...Array(np)].map(()=>({kills:0,ports:0,loot:0})),over:false,fx:[],sun:null,gid:Math.random(),
-    capt:(()=>{const pool=Object.keys(FAC).filter(k=>!!FAC[k].cmd==(world=='land')).sort(()=>Math.random()-.5);const a=[...Array(np)].map((_,i)=>i==0&&opts.capt&&FAC[opts.capt]&&!!FAC[opts.capt].cmd==(world=='land')?opts.capt:null);if(tut)a[0]='corsair';for(let i=0;i<np;i++)if(!a[i]&&(i>=hum||tut))a[i]=pool.find(k=>!a.includes(k));return a})(),tech:[...Array(np)].map(()=>({})),abil:[...Array(np)].map(()=>2),fullSail:[...Array(np)].map(()=>-1),cloakT:[...Array(np)].map(()=>-1),turnNo:0,
+    capt:(()=>{const pool=Object.keys(FAC).filter(k=>!!FAC[k].cmd==(world=='land')).sort(()=>Math.random()-.5);const a=[...Array(np)].map((_,i)=>i==0&&opts.capt&&FAC[opts.capt]&&!!FAC[opts.capt].cmd==(world=='land')?opts.capt:null);if(tut)a[0]=world=='land'?'coalition':'corsair';for(let i=0;i<np;i++)if(!a[i]&&(i>=hum||tut))a[i]=pool.find(k=>!a.includes(k));return a})(),tech:[...Array(np)].map(()=>({})),abil:[...Array(np)].map(()=>2),fullSail:[...Array(np)].map(()=>-1),cloakT:[...Array(np)].map(()=>-1),turnNo:0,
     contracts:[...Array(np)].map(()=>null),wonders:[],kraken:null,storm:null,nextEvent:null,daily:!!opts.daily,seed,world,goal:tut?'conquest':world=='land'&&opts.goal=='wonders'?'conquest':(opts.goal||'conquest'),mods:tut||opts.daily?[]:opts.mods=='random'?rollMods():Array.isArray(opts.mods)?opts.mods:[],pieces:[...Array(np)].map(()=>0),xmark:null,names:[...Array(np)].map(()=>null),pendingPerk:[],winner:null,up:[...Array(np)].map(()=>({})),swc:[...Array(np)].map(()=>0),swRdy:[...Array(np)].map(()=>0)};
-  if(tut)S.capt[0]=null;
+  if(tut&&world!='land')S.capt[0]=null;
   for(let o=0;o<np;o++)if(S.human[o])S.seen[o]=new Uint8Array(T.length);{const c=T[W.caps[0]].p;S.sunOff=Math.atan2(c[2],c[0])-Math.PI/4-.5}S.sun=sunDir();
   const ks=Object.keys(WOND);let wi=0;for(const t of T)if(t.pent&&!t.port&&world!='land'){t.wonder={kind:ks[wi++%3],owner:-1,holder:-1,prog:0};S.wonders.push({tile:t.id,get kind(){return T[this.tile].wonder.kind},get owner(){return T[this.tile].wonder.owner}})}
   COLS=[['Red','#e0452f'],['Blue','#3a7be8'],['Yellow','#efc22b'],['Green','#38b061']];for(let o=0;o<np;o++)if(S.capt[o])applyFaction(o,S.capt[o]);
-  W.caps.forEach((c,o)=>{if(world=='land'){cmdSetup(o,c);return}const ts=freeNear(c,false);if(ts>=0)spawn('brig',o,ts);if(world!='ocean'){const tl=freeNear(c,true);if(tl>=0)spawn('jeep',o,tl)}});applyMods();if(S.goal=='legend')placePieces();
+  W.caps.forEach((c,o)=>{if(world=='land'){cmdSetup(o,c);return}const ts=freeNear(c,false);if(ts>=0)spawn('brig',o,ts);if(world!='ocean'){const tl=freeNear(c,true);if(tl>=0)spawn('jeep',o,tl)}});if(tut&&world=='land'&&!tutLandSetup(W)&&(opts.tries||0)<12)return newGame({...opts,seed:seed+101,tries:(opts.tries||0)+1});applyMods();if(S.goal=='legend')placePieces();
   ME=0;for(let o=0;o<np;o++)if(S.human[o]){reveal(o);const d=hexDist(W.caps[o],3);for(let i=0;i<T.length;i++)if(d[i]>=0)S.seen[o][i]=1}buildStatic();sel=null;Q=[1,0,0,0];focus(W.caps[0],1);zoom=tut?1.55:1.45;startTurn()}
 async function fortsFire(o){for(const t of T){if(t.bld!='fort'||bldOwner(t.id)!=o)continue;const fr=has(o,'batt')?hexDist(t.id,2):null;const e=U.find(x=>x.hp>0&&!ally(x.owner,o)&&(fr?fr[x.tile]>0:adj(x.tile,t.id)));if(!e)continue;
     const vis=S.human[o]||S.human[e.owner]||seeTile(e.tile);if(vis&&!FAST){await focusWait(t.id,500);S.fx.push({k:'shot',a:t.id,b:e.tile,t:now(),dur:.45});snd('fire');await sleep(450);fxAt(e.tile,'boom');floatAt(e.tile,'-'+(facOf(o)=='iron'?5:3),'#ff6a5a');snd('boom');await sleep(250)}
@@ -591,7 +602,7 @@ async function startTurn(){const o=S.cur;if(S.opts.demo)return;if(out(o)){return
   if(o>0)S.gold[o]+=AIP[cfg.diff].gold*(S.tut?0:1)*(S.round%2);
   for(const u of unitsOf(o)){u.moved=false;u.acted=false;if(perk(u,'medic'))u.hp=Math.min(hpMax(u),u.hp+3)}if(checkGoals(o))return;
   S.undo=null;S.ver++;
-  if(S.human[o]){ME=o;S.ver++;if(S.human.filter(Boolean).length>1){const cp=CMD()?basesOf(o).find(b=>b.type=='cy')||basesOf(o)[0]:portsOf(o).find(P=>P.cap)||portsOf(o)[0];if(cp)focus(cp.tile,1)}await handoff(o);if(S.human.filter(Boolean).length>1&&!S.names[o])await askName(o);if(!S.capt[o]&&!S.tut)await pickCaptain(o);if(!S.briefed&&!S.tut){S.briefed=1;await (CMD()?cmdBrief():briefing())}if(S.np>1)banner(S.round==1?'Your turn':'Turn '+S.round);await levelUps(o);await perkPicks(o);busy=false;refresh();if(S.tut)tutCheck()}
+  if(S.human[o]){ME=o;S.ver++;if(S.human.filter(Boolean).length>1){const cp=CMD()?basesOf(o).find(b=>b.type=='cy')||basesOf(o)[0]:portsOf(o).find(P=>P.cap)||portsOf(o)[0];if(cp)focus(cp.tile,1)}await handoff(o);if(S.human.filter(Boolean).length>1&&!S.names[o])await askName(o);if(!S.capt[o]&&!S.tut)await pickCaptain(o);if(!S.briefed&&!S.tut){S.briefed=1;await (CMD()?(S.tut?null:cmdBrief()):briefing())}if(S.np>1)banner(S.round==1?'Your turn':'Turn '+S.round);await levelUps(o);await perkPicks(o);busy=false;refresh();if(S.tut)tutCheck()}
   else{busy=true;refresh();await aiTurn(o);if(!S.over)endTurn()}}
 function endTurn(){const o=S.cur;PLC=null;TRAY=null;PICK=null;
   for(const u of unitsOf(o)){if(facOf(o)=='frost'&&(u.moved||u.acted))u.hp=Math.min(hpMax(u),u.hp+2);if(!u.moved&&!u.acted){const nearPort=T[u.tile].nb.some(b=>T[b].port&&T[b].port.owner==o);u.hp=Math.min(hpMax(u),u.hp+(nearPort?4:2))}}
@@ -997,7 +1008,7 @@ function swTarget(o){let best=null,bs=0;for(const e of U){if(e.hp<=0||ally(e.own
     for(const x of U)if(x.hp>0&&d[x.tile]>=0)s+=(ally(x.owner,o)?-30:1)*(isB(x)?UT[x.type].cost:UT[x.type].cost*.6);if(s>bs){bs=s;best=e.tile}}return best}
 
 // ---------- bots ----------
-async function cmdAi(o){const E=[...Array(S.np).keys()].filter(x=>!ally(x,o)&&!out(x));
+async function cmdAi(o){if(S.tut)return;const E=[...Array(S.np).keys()].filter(x=>!ally(x,o)&&!out(x));
   if(swReady(o)){const tg=swTarget(o);if(tg!=null){await focusWait(tg,500);await fireReal(o,tg)}}
   for(const u of unitsOf(o).filter(u=>u.type=='mcv'))if(mcvOK(u)&&!T[u.tile].nb.some(b=>T[b].unit&&isB(T[b].unit)))deployMCV(u);
   const army=armyOf(o).filter(u=>u.type!='mcv');
@@ -1050,6 +1061,7 @@ async function cmdAiUnit(u,attack){const o=u.owner;
   if(u.type=='engineer'){const t2=engTargets(u)[0];if(t2){engCapture(u,t2);return}}
   tg=bestAttack(u);if(tg)await doAttack(u,tg)}
 
+let VOY=0,TUTOY=0;
 // ---------- static world ----------
 const now=()=>performance.now()/1000;
 const ICS=(()=>{const V=ICV.map(v=>v.slice()),F=[],mid={};const m=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(mid[k]==null){mid[k]=V.length;V.push(norm(add(V[a],V[b])))}return mid[k]};
@@ -1220,6 +1232,7 @@ function render(){let sum=0;const seen=S.seen[ME];for(let i=0;i<T.length;i++)sum
   for(const p of S.ports){if(!S.seen[ME][p])continue;const P=T[p].port;const sp=scr(T[p].p,HT.land+TS*2.3);if(!sp)continue;hx.font='700 11px Roboto Condensed,Arial Narrow,sans-serif';const lb=(P.cap?'Capital ':'')+'Lv '+P.level;
     hx.fillStyle='#000a';const w=hx.measureText(lb).width+10;hx.beginPath();hx.roundRect(sp[0]-w/2,sp[1]-7,w,14,7);hx.fill();hx.fillStyle=P.owner>=0?COLS[P.owner][1]:'#e8e2d0';hx.fillText(lb,sp[0],sp[1]+1)}
   if(typeof resMarks=='function')resMarks();
+  if(typeof tutMarks=='function')tutMarks();
   FLT=FLT.filter(f=>now()-f.t<1.3);for(const f of FLT){const q=(now()-f.t)/1.3,sp=scr(T[f.tile].p,1.1);if(!sp)continue;hx.globalAlpha=1-q;hx.font='800 16px Roboto Condensed,Arial Narrow,sans-serif';hx.lineWidth=4;hx.strokeStyle='#000';hx.fillStyle=f.col;hx.strokeText(f.s,sp[0],sp[1]-q*28);hx.fillText(f.s,sp[0],sp[1]-q*28);hx.globalAlpha=1}}
 function scr(p,h){const w=qrot(Q,p);if(dot(w,sub(CAM.eye,w))<.02)return null;return toScreen(sc(w,h))}
 
@@ -1235,7 +1248,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
 cv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.vel&&performance.now()-drag.lt<90&&drag.vel.w>.4)spin={ax:drag.vel.ax,w:Math.min(drag.vel.w,9)};if(drag&&drag.moved<10&&performance.now()-drag.t<500)tap(drag.sx,drag.sy);drag=null});
 cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*(e.deltaY>0?.9:1.1),.8,4)},{passive:false});
-function pick(sx,sy){if(!CAM)return -1;const c=CAM;const x=(sx/W)*2-1,y=-((sy/H)*2-1);const d=norm(add(c.f,add(sc(c.r,x*c.tanX),sc(c.u,y*c.tanY))));
+function pick(sx,sy){if(!CAM)return -1;const c=CAM;const x=(sx/W)*2-1,y=-((sy/H)*2-1)-VOY;const d=norm(add(c.f,add(sc(c.r,x*c.tanX),sc(c.u,y*c.tanY))));
   const b=dot(c.eye,d),cc=dot(c.eye,c.eye)-1.03*1.03,disc=b*b-cc;if(disc<0)return -1;const hit=add(c.eye,sc(d,-b-Math.sqrt(disc)));return nearest(qrot(qconj(Q),norm(hit)))}
 function unitAtScreen(sx,sy){let best=null,bd=30;for(const u of U){if(u.hp<=0||!canSee(ME,u))continue;const sp=scr(T[u.tile].p,1+TS*.5);if(!sp)continue;const d=Math.hypot(sp[0]-sx,sp[1]-sy);if(d<bd){bd=d;best=u}}return best}
 function portAt(i){if(i<0)return null;if(T[i].port)return T[i].port;if(T[i].type=='land'){for(const b of T[i].nb)if(T[b].port)return T[b].port;const p=S.ports.find(x=>T[x].isle==T[i].isle);return p!=null?T[p].port:null}return null}
@@ -1268,12 +1281,12 @@ function swHurt(u,dmg,quiet){if(!u||u.hp<=0)return;if(CMD()&&isB(u))dmg=Math.min
 function swBurn(i){const t=T[i];if(t.bld){t.bld=null;cloudKey=''}if(t.type=='land'&&(t.decor==1||t.decor==2)){t.decor=0;cloudKey=''}}
 // ===== superweapon visuals: cinematic low-poly effects =====
 let SWcam=null,swLastCam=null,swLastT=0,swW=0;
-function camera(){const zf=clamp((zoom-.8)/3.2,0,1),asp=W/H,tanY=Math.tan(20*Math.PI/180),tanX=tanY*asp,w=ease(swW),sc0=SWcam||swLastCam;
+function camera(){VOY+=((typeof TUTOY=='number'?TUTOY:0)-VOY)*.12;if(Math.abs(VOY)<1e-4)VOY=0;const zf=clamp((zoom-.8)/3.2,0,1),asp=W/H,tanY=Math.tan(20*Math.PI/180),tanX=tanY*asp,w=ease(swW),sc0=SWcam||swLastCam;
   const dmax=1/Math.sin(Math.atan(Math.min(tanY,tanX)*.9));const dist=mixN(dmax+(.62-dmax)*Math.pow(zf,.6),sc0?sc0.dist:1,w);
   const tilt=mixN(.85*zf,sc0?sc0.tilt:0,w),tg=[0,0,mixN(zf*.98,1+(sc0?sc0.lift:0)*TS,w)],dir=[0,-Math.sin(tilt),Math.cos(tilt)],eye=add(tg,sc(dir,dist));
   const f=norm(sub(tg,eye)),r=norm(cross(f,[0,1,0])),u=cross(r,f);
   const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,eye),-dot(u,eye),dot(f,eye),1];
-  const n=.01,fa=12,k=1/tanY,P=[k/asp,0,0,0,0,k,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
+  const n=.01,fa=12,k=1/tanY,P=[k/asp,0,0,0,0,k,0,0,0,-VOY,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];
   CAM={eye,f,r,u,tanY,tanX,VP:Mmul(P,V),sd:Math.hypot(...sub(eye,[0,0,1]))};return CAM}
 const mixN=(a,b,q)=>a+(b-a)*q;const swfx=[],PT=[],mGlow=mk(),mVort=mk(),mHole=mk();
 const clamp01=q=>q<0?0:q>1?1:q, ease=q=>{q=clamp01(q);return q*q*(3-2*q)}, easeOut=q=>1-Math.pow(1-clamp01(q),3);
@@ -1693,7 +1706,7 @@ function refresh(){if(!S)return;
   $('#vG').textContent=S.gold[ME];$('#vI').textContent='+'+totalIncome(ME);$('#vT').textContent=S.tut?'Tutorial':'Turn '+S.round+(cfg.limit?' / '+cfg.limit:'');
   $('#vS').textContent=S.cur==ME&&S.human[S.cur]?(busy?'Working…':(S.human.filter(Boolean).length>1?COLS[ME][0]+' to play':'Your turn')):COLS[S.cur][0]+' is moving…';
   $('#vF').textContent=CMD()?armyOf(ME).length+' / '+cmdCap(ME):unitsOf(ME).length+' / '+fleetCap(ME);
-  const ab=$('#abil');if(!S.tut&&S.capt[ME]){ab.style.display='';const nA=CMD()?Object.keys(UPG).filter(k=>!upgWhy(ME,k)).length:Object.keys(TECH).filter(k=>!canResearch(ME,k)).length;$('#tbadge').textContent=nA||'';$('#tbadge').style.display=nA?'':'none';ab.classList.toggle('rdy',nA>0)}else ab.style.display='none';
+  const ab=$('#abil');if((!S.tut||S.tut.land)&&S.capt[ME]){ab.style.display='';const nA=CMD()?Object.keys(UPG).filter(k=>!upgWhy(ME,k)).length:Object.keys(TECH).filter(k=>!canResearch(ME,k)).length;$('#tbadge').textContent=nA||'';$('#tbadge').style.display=nA?'':'none';ab.classList.toggle('rdy',nA>0)}else ab.style.display='none';
   const ct=$('#contr');const cs=S.contracts&&S.contracts[ME];const evw=S.nextEvent?`<span class="ev">${S.nextEvent.warn}</span>`:'';ct.innerHTML=(cs&&S.cur==ME?cs.map(c=>`<span class="${c.done?'done':''}">${c.done?'✓ ':''}${(S.world=='ocean'?c.t:c.t.replace('a ship','a unit').replace('a port','a city'))} <b>+${c.r}</b></span>`).join(''):'')+evw;
   $('#plist').innerHTML=[...Array(S.np).keys()].map(o=>`<i class="${out(o)?'out':''} ${S.cur==o?'cur':''}" style="background:${COLS[o][1]}"></i>`).join('');goalChip();
   const sh=$('#sheet'),ft=$('#foot'),mine=S.cur==ME&&!busy&&!S.over;let h='';
@@ -1794,12 +1807,15 @@ const TUT=[
   {t:'Watch the sun icon: daylight sweeps around the planet. Ships on the night side are hidden from enemies unless right next to them. Ports in sunlight earn +1 gold.',btn:'Got it'},
   {t:'Blue is coming. Select a ship and tap an enemy inside a red ring to attack. Attackers hit harder, and defenders hit back if they survive.',ok:()=>S.stats[ME].kills>0||U.some(u=>u.owner==1&&u.hp<UT[u.type].hp)},
   {t:'Win by capturing every enemy port. Mix ship types: frigates shoot from 2 tiles, fire ships ram, galleons carry loot. Good luck!',btn:'Finish tutorial'}];
-function tutHighlight(){const s=TUT[S.tut.step];return s&&s.hl?s.hl():[]}
-function tutCheck(){if(!S.tut||S.tut.done)return;let s=TUT[S.tut.step];while(s&&s.ok&&s.ok()){S.tut.step++;s=TUT[S.tut.step];snd('ok')}if(!s){S.tut.done=true}renderTut()}
-function renderTut(){const c=$('#coach');if(!S.tut||S.tut.done){c.style.display='none';return}const s=TUT[S.tut.step];c.style.display='block';
-  c.innerHTML=`<div class="cs">Step ${S.tut.step+1} of ${TUT.length}</div><p>${s.t}</p><div class="cb">${s.btn?`<button data-g="1">${s.btn}</button>`:''}<button class="skip" data-s="1">Skip tutorial</button></div>`;
-  c.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.tut.step++;if(S.tut.step>=TUT.length)S.tut.done=true;tutCheck();renderTut()});
-  c.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.tut.done=true;S.tut.step=8;renderTut()})}
+const tutSteps=()=>S&&S.tut&&S.tut.land?TUTL:TUT;
+function tutHighlight(){const s=tutSteps()[S.tut.step];return s&&s.hl?s.hl():[]}
+function tutEnter(){const s=tutSteps()[S.tut.step];if(s&&s.enter&&S.tut.entered!==S.tut.step){S.tut.entered=S.tut.step;s.enter()}}
+function tutCheck(){if(!S.tut||S.tut.done||S.over)return;tutEnter();const L=tutSteps();let s=L[S.tut.step],adv=false;while(s&&s.ok&&s.ok()){S.tut.step++;s=L[S.tut.step];adv=true;snd('ok');tutEnter()}if(!s){S.tut.done=true}if(adv||!$('#coach').innerHTML||$('#coach').dataset.st!=S.tut.step)renderTut()}
+function renderTut(){const c=$('#coach');if(!S||!S.tut||S.tut.done||S.over){c.style.display='none';c.innerHTML='';tutUI();return}const L=tutSteps(),s=L[S.tut.step];c.style.display='block';c.dataset.st=S.tut.step;c.classList.toggle('land',!!S.tut.land);
+  const body=s.d?`<p class="cd">${s.d}</p><p class="cw"><i>Why</i> ${s.w}</p>`:`<p>${s.t}</p>`;
+  c.innerHTML=`<div class="cs"><span>Tutorial · ${S.tut.step+1}/${L.length}</span><i class="cp"><i style="width:${Math.round(100*(S.tut.step+1)/L.length)}%"></i></i></div>${body}<div class="cb">${s.btn?`<button data-g="1">${s.btn}</button>`:''}<button class="skip" data-s="1">Skip tutorial</button></div>`;
+  c.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.tut.step++;snd('ok');if(S.tut.step>=L.length)S.tut.done=true;else{tutEnter();tutCheck()}renderTut();refresh()});
+  c.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.tut.done=true;renderTut()});tutUI()}
 // ---------- menus ----------
 const modal=$('#modal'),card=$('#card');
 function open(h){card.innerHTML=h;modal.classList.add('on')}
@@ -1815,7 +1831,7 @@ function menu(fresh){const playing=S&&!S.over&&!S.opts.demo&&fresh!==true;if(cfg
   ${rowSeg('Goal','goal',['conquest','treasure','wonders','legend'],v=>({conquest:'War',treasure:cfg.world=='land'?'Credits':'Gold',wonders:'Wonder',legend:'Legend'})[v],v=>v=='wonders'&&cfg.world=='land')}${rowSeg('Rules','mods',['off','random'],v=>v=='off'?'Standard':'Random twist')}${rowSeg('Bots play','diff',['easy','normal','hard'],cap1)}${rowSeg('Turns','limit',[20,30,0],v=>v?v:'∞')}${rowSeg('Weapons','sw',[0,1],v=>v?'Test mode':'Off')}</div>
   <div class="two">${playing?'<button class="sec" data-a="r">Resume</button>':'<button class="sec" data-h="1">How to play</button>'}<button class="pri" data-a="n">${playing?'New game':'Set sail'}</button></div>`);
   card.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;cfg[k]=['bots','limit','humans','sw'].includes(k)?+v:v;if(k=='sw'&&!cfg.sw)SW=null;if(S)refresh();menu(!playing)});
-  {const rb=card.querySelector('[data-rv]');if(rb)rb.onclick=()=>rivals(fresh)}card.querySelector('[data-t]').onclick=()=>{closeM();newGame({tut:true,bots:1,size:'small',mode:'ffa'});renderTut()};
+  {const rb=card.querySelector('[data-rv]');if(rb)rb.onclick=()=>rivals(fresh)}card.querySelector('[data-t]').onclick=()=>tutMenu();
   card.querySelector('[data-d]').onclick=()=>captainMenu(c=>{const d=new Date(),sd=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();cfg.limit=20;newGame({daily:true,seed:sd,humans:1,bots:2,size:'medium',mode:'ffa',capt:c});renderTut()});
   card.querySelector('[data-a="n"]').onclick=()=>{if(cfg.humans>1){closeM();newGame({...cfg});renderTut()}else captainMenu(c=>{newGame({...cfg,capt:c});renderTut()})};
   const r=card.querySelector('[data-a="r"]');if(r)r.onclick=closeM;const hb=card.querySelector('[data-h]');if(hb)hb.onclick=howTo}
@@ -1828,11 +1844,11 @@ function howTo(){open(`<div class="mt"><h2>How to play</h2></div><div class="how
   <p><b>Win.</b> Hold a pentagon site 3 turns to raise a wonder. Watch for the Kraken, storms and gold rushes every 4 turns. Take every enemy port, or lead on score at the turn limit.</p></div>
   <div class="two"><button class="pri" data-b="1">Got it</button></div>`);card.querySelector('[data-b]').onclick=()=>menu(true)}
 function results(won){window.__result={won,round:S.round};const rows=[...Array(S.np).keys()].sort((a,b)=>score(b)-score(a));const multi=S.human.filter(Boolean).length>1;const top=rows[0];
-  open(`<div class="mt"><h2>${multi?((S.human[S.winner??top]?S.names[S.winner??top]:null)||COLS[S.winner??top][0])+' wins!':won?'Victory!':'Defeated'}</h2><span>${won?'Your flag flies over the seas.':'Your ports have fallen.'} ${S.round} turns.</span></div>
+  open(`<div class="mt"><h2>${multi?((S.human[S.winner??top]?S.names[S.winner??top]:null)||COLS[S.winner??top][0])+' wins!':won?'Victory!':'Defeated'}</h2><span>${S.tut&&S.tut.land&&won?'Tutorial complete. You know everything you need: try a real match on a Land world.':CMD()?(won?'The enemy base is rubble.':'Your base has fallen.'):won?'Your flag flies over the seas.':'Your ports have fallen.'} ${S.round} turns.</span></div>
   <table><tr><th>Captain</th><th>Score</th><th>Ports</th><th>Sunk</th></tr>${rows.map(o=>`<tr><td><i class="chip" style="background:${COLS[o][1]}"></i>${S.human[o]?(S.names[o]||(multi?COLS[o][0]:'You')):COLS[o][0]}</td><td>${score(o)}</td><td>${portsOf(o).length}</td><td>${S.stats[o].kills}</td></tr>`).join('')}</table>
   ${S.daily?`<div class="share" id="shr">Armada daily ${S.seed}: ${won?'won':'lost'} in ${S.round} turns · score ${score(0)} · ${portsOf(0).length} ports · ${S.stats[0].kills} sunk</div><div class="two"><button class="sec" data-a="c">Copy result</button></div>`:''}<div class="two"><button class="sec" data-a="m">Menu</button><button class="pri" data-a="n">Play again</button></div>`);
   const cpb=card.querySelector('[data-a="c"]');if(cpb)cpb.onclick=()=>{try{navigator.clipboard.writeText($('#shr').textContent).then(()=>cpb.textContent='Copied!',()=>cpb.textContent='Select the text above to copy')}catch(e){cpb.textContent='Select the text above to copy'}};
-  card.querySelector('[data-a="n"]').onclick=()=>{closeM();newGame(S.tut?{tut:true,bots:1,size:'small',mode:'ffa'}:S.daily?S.opts:{...cfg});renderTut()};card.querySelector('[data-a="m"]').onclick=()=>menu(true)}
+  card.querySelector('[data-a="n"]').onclick=()=>{closeM();newGame(S.tut?{tut:true,tutW:S.opts.tutW,bots:1,size:'small',mode:'ffa'}:S.daily?S.opts:{...cfg});renderTut()};card.querySelector('[data-a="m"]').onclick=()=>menu(true)}
 $('#mn').onclick=()=>menu();
 window.__T=()=>T;window.__UT=UT;window.__bo=buildOn;window.__a={setSel(x){sel=x},swSet(k,t){SW={k,tile:t,path:k=="tornado"&&t!=null?swPath(t):null};refresh()},get busy(){return busy},closeM,tutCheck,refresh,get S(){return S},get U(){return U},newGame,endTurn,aiTurn,cfg,reach,moveUnit,build,capturable,capture,targets,attack,portsOf,unitsOf};
 newGame({...cfg,demo:true});menu(true);requestAnimationFrame(frame);
@@ -2058,6 +2074,88 @@ function resMarks(){if(!CMD()||!S)return;const seen=S.seen[ME],my=S.cur==ME&&!S.
     hx.fillStyle=dk;hx.beginPath();hx.arc(sp[0],sp[1],r+2,0,6.283);hx.fill();hx.fillStyle=can?'#ffffff':'#ffffff55';hx.beginPath();hx.arc(sp[0],sp[1],r+2,0,6.283);hx.lineWidth=2;hx.strokeStyle=can?'#fff':'#0008';hx.stroke();
     hx.fillStyle=c;resGlyph(t.ore.k,sp[0],sp[1],r);
     hx.font='800 12px Roboto Condensed,Arial Narrow,sans-serif';const lb='+'+v;const w=hx.measureText(lb).width+8,x0=sp[0]+r+1;hx.fillStyle=can?'#ffd23a':'#000c';hx.beginPath();hx.roundRect(x0,sp[1]-8,w,16,3);hx.fill();hx.fillStyle=can?'#111':'#ffd23a';hx.textAlign='left';hx.fillText(lb,x0+4,sp[1]+1);hx.textAlign='center';hx.globalAlpha=1}}
+
+// ---------- Land tutorial: a short guided match that teaches the whole Command game ----------
+// Each step: d = what to do (short, bold), w = why it matters, hl = map tiles to flash, ui = screen element to flash,
+// ok = finished when true, btn = finished by tapping the button, enter = runs once when the step starts.
+const tutMy=k=>U.find(u=>u.owner==ME&&u.type==k&&u.hp>0);
+const tutCnt=k=>U.filter(u=>u.owner==ME&&u.type==k&&u.hp>0).length;
+const tutTank=()=>tutMy('tank')||unitsOf(ME)[0];
+const tutGemMine=()=>{const g=S.tut.gem;return g!=null&&T[g].unit&&T[g].unit.type=='mine'&&T[g].unit.owner==ME};
+const tutNextTo=i=>{const t=T[i];if(t.unit&&t.unit.owner==ME&&!isB(t.unit))return true;return t.nb.some(b=>{const x=T[b].unit;return x&&x.owner==ME&&!isB(x)})};
+const tutFoe=()=>U.find(u=>u.id===S.tut.raider&&u.hp>0);
+const TUTL=[
+  {d:'Tap your Construction Yard.',w:'It builds all your structures. Your goal: destroy every enemy building. If you lose all of yours, you lose.',
+    hl:()=>[tutMy('cy').tile],enter:()=>focus(tutMy('cy').tile,.6),ok:()=>sel&&sel.kind=='u'&&sel.u.type=='cy'&&sel.u.owner==ME},
+  {d:'Check the top bar.',w:'<b>Coins</b>: your credits and what you earn each turn. <b>Bolt bar</b>: power used out of power made. <b>Soldier</b>: army size out of your limit. <b>T</b>: the turn number.',
+    ui:()=>'#tr',btn:'Got it'},
+  {d:'Tap the flashing ore marker.',w:'Ore, gem and oil tiles are your income. A bright marker means you can build a mine there right now.',
+    enter:()=>{sel=null;focus(S.tut.ore,.6)},hl:()=>[S.tut.ore],ok:()=>sel&&sel.kind=='l'&&sel.tile==S.tut.ore||tutCnt('mine')>0},
+  {d:'Tap Build mine.',w:'You pay once and the mine earns +2 every turn after that. Mines don\'t use up your yard\'s build for the turn, so build every one you can afford.',
+    ui:()=>'[data-bm]',hl:()=>[S.tut.ore],ok:()=>tutCnt('mine')>0},
+  {d:'Tap Build.',w:'The Build tray shows everything your base can make, what it costs, and what is still locked.',
+    enter:()=>{sel=null},ui:()=>'#foot [data-build]',ok:()=>TRAY!=null||hasB(ME,'barracks')},
+  {d:'Pick Barracks, tap Place, then tap a flashing tile.',w:'Barracks train infantry. Each Construction Yard places one structure per turn, within 2 tiles of your base.',
+    ui:()=>PLC?null:PICK=='barracks'?'[data-go="barracks"]':TRAY?(TRAY=='base'?'[data-pk="barracks"]':'[data-tab="base"]'):'#foot [data-build]',
+    hl:()=>PLC=='barracks'?placeTiles(ME,'barracks'):[],ok:()=>hasB(ME,'barracks')},
+  {d:'Tap End turn.',w:'Your yard has built for this turn. At the start of every turn you get paid, and buildings and units are ready again.',
+    enter:()=>{TRAY=null;PICK=null;sel=null},ui:()=>'#foot [data-e]',ok:()=>S.round>=2&&S.cur==ME},
+  {d:'Train a Rifle squad: Build › Infantry › Rifle squad › Build.',w:'Units appear next to the barracks. Rifles are cheap and good against infantry. Each barracks trains one unit per turn.',
+    enter:()=>{S.tut.rif=tutCnt('rifle')},
+    ui:()=>!TRAY?'#foot [data-build]':TRAY!='inf'?'[data-tab="inf"]':PICK!='rifle'?'[data-pk="rifle"]':'[data-go="rifle"]',ok:()=>tutCnt('rifle')>S.tut.rif},
+  {d:'Tap your Tank, then tap outlined tiles to drive next to the purple gem marker.',w:'Gems pay +3, but they are outside your base zone. You can build a mine next to any of your units. If you run out of moves, tap End turn and keep driving.',
+    enter:()=>{TRAY=null;PICK=null;sel=null;focus(S.tut.gem,.6)},hl:()=>[tutTank().tile,S.tut.gem],ui:()=>S.cur==ME&&tutTank().moved?'#foot [data-e]':null,ok:()=>tutNextTo(S.tut.gem)||tutGemMine()},
+  {d:'Tap the gem marker, then Build mine.',w:'This is how you grow: send units out to resources and claim them. Each mine you own makes the next one cost 1 more.',
+    enter:()=>{sel=null},hl:()=>[S.tut.gem],ui:()=>'[data-bm],[data-bmh],[data-bmn]',ok:()=>tutGemMine()},
+  {d:'Meet the Undo and Next buttons.',w:'<b>Undo</b> (the arrow) takes back your last move if the unit hasn\'t attacked. <b>Next</b> jumps to a unit that can still act, so you don\'t forget anyone.',
+    ui:()=>'#foot [data-u],#foot [data-n]',btn:'Got it'},
+  {d:'Enemy raider! Tap your Tank, then tap the enemy in the red ring.',w:'Whoever attacks first hits hardest, and a defender that survives hits back. Unit cards show <b>Strong vs</b> and <b>Weak vs</b>: tanks are strong against vehicles. If your tank already acted, tap End turn first.',
+    enter:()=>{const tk=tutTank();const d=pathDist([tk.tile],true,5);let x=-1;for(const r of [2,3,1,4]){const ts=T.filter(t=>d[t.id]==r&&dom(t.id,true)&&!t.unit&&!t.ore);if(ts.length){x=ts[0].id;break}}if(x<0){S.tut.raider=-1;return}const r=spawn('buggy',1,x);r.hp=5;S.tut.raider=r.id;for(const b of [x,...T[x].nb])S.seen[ME][b]=1;sel=null;focus(x,.6);fxAt(x,'boom','#ff6b1a')},
+    hl:()=>{const f=tutFoe();return f?[tutTank().tile,f.tile]:[]},ui:()=>S.cur==ME&&tutTank().acted?'#foot [data-e]':null,ok:()=>!tutFoe()},
+  {d:'Tap the Tech button.',w:'The tech tree shows what every building unlocks and which upgrades you can research. Locked items say what they need.',
+    enter:()=>{sel=null},ui:()=>'#abil',ok:()=>!!S.tut.techSeen},
+  {d:'Drag and pinch to look around, then close it with ✕.',w:'Research upgrades here when you have spare credits. They boost your economy, army or defenses for the rest of the match.',
+    ui:()=>'#tech [data-tx]',ok:()=>!$('#tech').classList.contains('on')},
+  {d:'Watch your power.',w:'Every building uses power. If you use more than you make, defenses shut off and your superweapon stops charging. Build Power Plants to keep up.',
+    ui:()=>'#pwr',btn:'Got it'},
+  {d:'Know your late-game tools.',w:'<b>Engineers</b> capture enemy buildings and mines. <b>Pillboxes and turrets</b> fire on their own each turn. The <b>Tech Center</b> unlocks your superweapon: it charges for 6 turns, and everyone sees the countdown.',
+    btn:'Got it'},
+  {d:'Final mission: destroy the enemy base (flashing).',w:'You got 20 bonus credits. Build a War Factory, train more troops, and attack together. Tanks and rockets hit buildings hardest. Destroying every enemy building wins the match.',
+    enter:()=>{S.gold[ME]+=20;for(const b of basesOf(1))for(const x of [b.tile,...T[b.tile].nb])S.seen[ME][x]=1;const c=basesOf(1)[0];if(c)focus(c.tile,.8);sel=null;banner('Final mission')},
+    hl:()=>basesOf(1).map(b=>b.tile),ok:()=>false}];
+
+// world for the land tutorial: one ore tile in your zone, gems a short drive away, and a small damaged enemy base nearby
+function tutLandSetup(W){const c=W.caps[0];
+  const m=U.find(u=>u.owner==0&&u.type=='mine');if(m){S.tut.ore=m.tile;T[m.tile].unit=null;U=U.filter(u=>u!==m)}
+  if(S.tut.ore==null){const d=hexDist(c,2);const t=T.find(t=>d[t.id]>=1&&dom(t.id,true)&&!t.unit);if(!t)return false;t.ore={k:'ore'};t.decor=0;S.tut.ore=t.id}
+  for(const u of U.filter(u=>u.owner==1)){T[u.tile].unit=null}U=U.filter(u=>u.owner!=1);
+  const tk=U.find(u=>u.owner==0&&u.type=='tank');const pd=pathDist([c],true);const dc=hexDist(c,9);
+  const tp=tk?pathDist([tk.tile],true):pd;const gc=T.filter(t=>dc[t.id]>=3&&tp[t.id]>=3&&!t.unit&&!t.ore&&dom(t.id,true));gc.sort((a,b)=>Math.abs(tp[a.id]-3.5)-Math.abs(tp[b.id]-3.5)+(dc[b.id]-dc[a.id])*.1);const gem=gc[0];if(!gem)return false;gem.ore={k:'gem'};gem.decor=0;S.tut.gem=gem.id;
+  const eb=T.filter(t=>dc[t.id]>=6&&dc[t.id]<=7&&pd[t.id]>0&&pd[t.id]<=9&&dom(t.id,true)&&!t.unit&&!t.ore&&t.nb.filter(b=>dom(b,true)&&!T[b].unit&&!T[b].ore).length>=2)[0];
+  if(!eb)return false;const at=eb.id;const cy=spawn('cy',1,at);T[at].decor=0;const pt=T[at].nb.find(b=>dom(b,true)&&!T[b].unit&&!T[b].ore);if(pt!=null){T[pt].decor=0;spawn('power',1,pt)}
+  for(const b of basesOf(1))b.hp=Math.ceil(hpMax(b)*.45);
+  S.gold[0]=20;return true}
+
+// map-tile and screen-element highlights
+let tutBusy=false;
+function tutUI(){const on=S&&S.tut&&!S.tut.done&&!S.over&&!$('#tech').classList.contains('on');TUTOY=on?-.3:0;document.querySelectorAll('.tuthl').forEach(e=>e.classList.remove('tuthl'));const tc=$('#coach');if(tc)tc.classList.toggle('low',$('#tech').classList.contains('on'));if(!S||!S.tut||S.tut.done||S.over)return;const s=tutSteps()[S.tut.step];if(!s||!s.ui)return;const q=s.ui();if(!q)return;
+  document.querySelectorAll(q).forEach(e=>{if(e.offsetParent!==null||e.id=='tr')e.classList.add('tuthl')})}
+const _refreshTut=refresh;refresh=function(){_refreshTut.apply(this,arguments);if(S&&S.tut&&!S.tut.done&&!tutBusy){tutBusy=true;try{tutCheck()}finally{tutBusy=false}}tutUI()};
+
+// the tutorial picker
+function tutMenu(){open(`<h2>Tutorial</h2><p class="sub">Learn by playing a short guided match. You can skip at any time.</p>
+  <button class="tutpick" data-tw="land"><b>Land war</b><span>Base building, mines, power, units, combat, tech. Start here. About 10 minutes.</span></button>
+  <button class="tutpick" data-tw="ocean"><b>Ocean fleets</b><span>Ports, ships, treasure and night. About 5 minutes.</span></button>
+  <button class="sec" data-tb="1">Back</button>`);
+  card.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{closeM();newGame({tut:true,tutW:b.dataset.tw,bots:1,size:'small',mode:'ffa'});renderTut()});
+  card.querySelector('[data-tb]').onclick=()=>{closeM();menu(true)}}
+
+// a bouncing arrow over every flashing map tile, so "tap here" is never ambiguous
+function tutMarks(){if(!S||!S.tut||S.tut.done||S.over||busy&&S.cur!=ME)return;const h=tutHighlight();if(!h.length)return;const b=Math.abs(Math.sin(now()*4))*8;
+  for(const x of h.slice(0,12)){if(x==null||!T[x])continue;const sp=scr(T[x].p,HT[T[x].type]+TS*(T[x].unit?2.4:1.9));if(!sp)continue;const X=sp[0],Y=sp[1]-b-14;
+    hx.fillStyle='#ff6b1a';hx.strokeStyle='#111';hx.lineWidth=2.5;hx.beginPath();hx.moveTo(X-11,Y-12);hx.lineTo(X+11,Y-12);hx.lineTo(X+11,Y-2);hx.lineTo(X+18,Y-2);hx.lineTo(X,Y+14);hx.lineTo(X-18,Y-2);hx.lineTo(X-11,Y-2);hx.closePath();hx.stroke();hx.fill()}}
+const _cmdTechT=cmdTech;cmdTech=function(){const r=_cmdTechT.apply(this,arguments);if(S&&S.tut&&!S.tut.done){S.tut.techSeen=1;tutCheck()}return r};
+const _finT=finish;finish=function(){const r=_finT.apply(this,arguments);renderTut();return r};
 
 }
 </script>
