@@ -237,6 +237,7 @@ button{border-radius:3px!important;letter-spacing:.02em}
 .brl span{font-size:13.5px;line-height:1.35;color:#c9d0d6}.brl em{font-style:normal;font-family:var(--fc);font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tx)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tile{position:relative}.tile .spots{position:absolute;top:3px;right:3px;min-width:16px;height:16px;padding:0 3px;border-radius:2px;background:#ffd23a;color:#111;font:800 11px/16px var(--fc);font-style:normal}.cmdh .cic svg{width:100%;height:100%}#sheet p.why{margin:6px 0 2px;color:var(--mu);font-size:13px}
 </style>
 </head>
 <body>
@@ -470,7 +471,7 @@ const ally=(a,b)=>team(a)==team(b);
 const portsOf=o=>S.ports.map(p=>T[p].port).filter(P=>P.owner==o);
 const unitsOf=o=>U.filter(u=>u.owner==o&&u.hp>0&&!UT[u.type].bld);
 const fleetCap=o=>CMD()?cmdCap(o):portsOf(o).reduce((a,P)=>a+1+Math.floor(P.level/3)+(P.cap?2:0),0)+(S&&S.tech&&has(o,'adm')?3:0);
-const out=o=>CMD()?!U.some(u=>u.owner==o&&u.hp>0&&(UT[u.type].bld||u.type=='mcv')):!portsOf(o).length;
+const out=o=>CMD()?!U.some(u=>u.owner==o&&u.hp>0&&(UT[u.type].bld&&u.type!='mine'||u.type=='mcv')):!portsOf(o).length;
 const sunDir=()=>{const a=S.round*Math.PI/4+(S.sunOff||0);return norm([Math.cos(a),.25,Math.sin(a)])};
 const isDay=i=>dot(T[i].p,S.sun)>-.04;
 const capOf=o=>S.capt?S.capt[o]:null;
@@ -840,7 +841,7 @@ function placeLandSites(caps,R){const N=T.length,far=new Uint8Array(N);for(const
   for(const t of c){if(k>=nc)break;if(T.some(x=>x.camp&&hexDist(x.id,3)[t.id]>=0)||t.nb.some(b=>T[b].port))continue;t.camp={hp:12,max:12};t.decor=0;t.isle=-1;k++}}
 
 // ===================== COMMAND MODE (Land worlds) =====================
-// Red Alert style, turn based: a starting base, power, ore fields, harvesters that work on their own,
+// Red Alert style, turn based: a starting base, power, mines built right on resource tiles,
 // production buildings, defenses, upgrades and a faction superweapon that charges over several turns.
 const CMD=()=>!!(S&&S.world=='land');
 const isB=u=>!!UT[u.type].bld;
@@ -853,9 +854,8 @@ const cntB=(o,k)=>U.filter(u=>u.owner==o&&u.hp>0&&u.type==k).length;
 Object.assign(UT,{
   rifle:{n:'Rifle squad',hp:6,atk:2,def:1,mv:2,rng:1,vis:2,cargo:0,cost:3,land:1,inf:1,cmd:1,arm:'inf',vs:{inf:1.6,veh:.5,bld:.6},from:'barracks',req:[],d:'Cheap infantry. Great against other infantry, weak against armor.'},
   rockets:{n:'Rocket squad',hp:6,atk:3,def:1,mv:2,rng:2,vis:2,cargo:0,cost:5,land:1,inf:1,cmd:1,arm:'inf',vs:{inf:.5,veh:1.6,bld:1},from:'barracks',req:[],d:'Anti-tank infantry with a 2-tile reach. Weak against other infantry.'},
-  engineer:{n:'Engineer',hp:4,atk:0,def:1,mv:2,rng:1,vis:2,cargo:0,cost:6,land:1,inf:1,cmd:1,arm:'inf',vs:{},from:'barracks',req:['radar'],d:'Steps next to an enemy building or oil derrick and takes it over. Used up when it does.'},
+  engineer:{n:'Engineer',hp:4,atk:0,def:1,mv:2,rng:1,vis:2,cargo:0,cost:6,land:1,inf:1,cmd:1,arm:'inf',vs:{},from:'barracks',req:['radar'],d:'Steps next to an enemy building or mine and takes it over. Used up when it does.'},
   ranger:{n:'Ranger',hp:6,atk:3,def:1,mv:2,rng:3,vis:3,cargo:0,cost:6,land:1,inf:1,cmd:1,arm:'inf',vs:{inf:1.6,veh:.3,bld:.4},from:'barracks',req:['radar'],uniq:'frontier',d:'Long-range sniper. Picks off infantry 3 tiles away.'},
-  harv:{n:'Harvester',hp:14,atk:0,def:2,mv:2,rng:1,vis:2,cargo:0,cost:8,land:1,cmd:1,arm:'veh',vs:{},from:'factory',req:['refinery'],d:'Drives to ore on its own, fills up, and brings it to your refinery for credits. Protect it.'},
   htank:{n:'Heavy tank',hp:18,atk:4,def:4,mv:1,rng:1,vis:2,cargo:0,cost:14,land:1,cmd:1,arm:'veh',vs:{inf:.8,veh:1.3,bld:1.2},from:'factory',req:['techc'],d:'Slow, tough, hits hard. The backbone of a late push.'},
   mcv:{n:'Mobile base',hp:16,atk:0,def:2,mv:1,rng:1,vis:2,cargo:0,cost:25,land:1,cmd:1,arm:'veh',vs:{},from:'factory',req:['radar'],d:'Drive it to open ground and deploy it as a second Construction Yard.'},
   paladin:{n:'Paladin',hp:9,atk:3,def:1,mv:1,rng:3,vis:2,cargo:0,cost:11,land:1,cmd:1,arm:'veh',vs:{inf:1.4,veh:.9,bld:1.6},from:'factory',req:['radar'],uniq:'coalition',d:'Coalition artillery that shells targets 3 tiles away. Wrecks buildings.'},
@@ -864,9 +864,9 @@ Object.assign(UT,{
   // buildings: immobile units. pow: power made (+) or used (-).
   cy:{n:'Construction Yard',hp:32,atk:0,def:3,mv:0,rng:0,vis:2,cargo:0,cost:30,land:1,cmd:1,bld:1,arm:'bld',vs:{},pow:0,req:[],d:'Builds one structure per turn within 2 tiles of your base. Lose them all and you can\'t build.'},
   power:{n:'Power plant',hp:14,atk:0,def:1,mv:0,rng:0,vis:2,cargo:0,cost:8,land:1,cmd:1,bld:1,arm:'bld',vs:{},pow:10,from:'cy',req:[],d:'Makes 10 power. Without enough power, defenses and radar shut down.'},
-  refinery:{n:'Refinery',hp:20,atk:0,def:2,mv:0,rng:0,vis:2,cargo:0,cost:12,land:1,cmd:1,bld:1,arm:'bld',vs:{},pow:-4,from:'cy',req:['power'],d:'Harvesters unload ore here for credits. Comes with a free harvester.'},
+  mine:{n:'Mine',hp:10,atk:0,def:2,mv:0,rng:0,vis:2,cargo:0,cost:5,land:1,cmd:1,bld:1,arm:'bld',vs:{},pow:-1,from:'cy',req:[],d:'Goes on a glowing resource tile, in your base zone or next to one of your units. Pays every turn. Each mine you own makes the next cost 1 more.'},
   barracks:{n:'Barracks',hp:16,atk:0,def:2,mv:0,rng:0,vis:2,cargo:0,cost:8,land:1,cmd:1,bld:1,arm:'bld',vs:{},pow:-2,from:'cy',req:['power'],d:'Trains one infantry squad per turn.'},
-  factory:{n:'War factory',hp:24,atk:0,def:3,mv:0,rng:0,vis:2,cargo:0,cost:14,land:1,cmd:1,bld:1,arm:'bld',vs:{},pow:-5,from:'cy',req:['refinery'],d:'Builds one vehicle per turn.'},
+  factory:{n:'War factory',hp:24,atk:0,def:3,mv:0,rng:0,vis:2,cargo:0,cost:14,land:1,cmd:1,bld:1,arm:'bld',vs:{},pow:-5,from:'cy',req:['power'],d:'Builds one vehicle per turn.'},
   pillbox:{n:'Pillbox',hp:14,atk:3,def:3,mv:0,rng:2,vis:2,cargo:0,cost:6,land:1,cmd:1,bld:1,arm:'bld',vs:{inf:1.6,veh:.6,bld:.5},pow:-2,from:'cy',req:['barracks'],d:'Defense. Shoots enemy infantry within 2 tiles at the start of your turn.'},
   radar:{n:'Radar dome',hp:16,atk:0,def:2,mv:0,rng:0,vis:6,cargo:0,cost:12,land:1,cmd:1,bld:1,arm:'bld',vs:{},pow:-6,from:'cy',req:['factory'],d:'Sees 6 tiles around it and unlocks advanced units and buildings.'},
   turret:{n:'Gun turret',hp:18,atk:4,def:3,mv:0,rng:2,vis:3,cargo:0,cost:10,land:1,cmd:1,bld:1,arm:'bld',vs:{inf:.7,veh:1.5,bld:.5},pow:-4,from:'cy',req:['radar'],d:'Defense. Shoots enemy vehicles within 2 tiles at the start of your turn.'},
@@ -877,21 +877,21 @@ Object.assign(UT,{
 Object.assign(UT.jeep,{cmd:1,arm:'veh',vs:{inf:1.4,veh:.6,bld:.5},from:'factory',req:[],atk:2});
 Object.assign(UT.tank,{cmd:1,arm:'veh',vs:{inf:1,veh:1.2,bld:1},from:'factory',req:[],cost:7});
 Object.assign(UT.artillery,{cmd:1,arm:'veh',vs:{inf:1.4,veh:.8,bld:1.5},from:'factory',req:['radar']});
-const BLDLIST=['power','refinery','barracks','factory','pillbox','radar','turret','apower','techc','sw'];
-const INFLIST=['rifle','rockets','engineer','ranger'];const VEHLIST=['jeep','buggy','tank','harv','artillery','paladin','htank','mammoth','mcv'];
+const BLDLIST=['mine','power','barracks','factory','pillbox','radar','turret','apower','techc','sw'];
+const INFLIST=['rifle','rockets','engineer','ranger'];const VEHLIST=['jeep','buggy','tank','artillery','paladin','htank','mammoth','mcv'];
 const SWK={coalition:{k:'storm',n:'Weather control'},union:{k:'nuke',n:'Missile silo'},syndicate:{k:'tornado',n:'Firestorm uplink'},frontier:{k:'meteor',n:'Orbital drop'}};
 const swkOf=o=>SWK[facOf(o)]||Object.values(SWK)[o%4];
 Object.assign(FAC,{
   coalition:{cmd:1,n:'Coalition',col:'#3a7be8',hull:'#5b6470',sail:'#f2f1ea',u:'paladin',us:'3-tile artillery',sp:'Defenses reach 1 tile further. Radar and defenses cost 2 less.',ss:'Defense and long-range firepower.',sw:'coalition'},
   union:{cmd:1,n:'Red Union',col:'#e0452f',hull:'#5b4a40',sail:'#f2f1ea',u:'mammoth',us:'self-repairing super tank',sp:'All vehicles get +2 health.',ss:'Heavy armor that grinds forward.',sw:'union'},
-  syndicate:{cmd:1,n:'Syndicate',col:'#efc22b',hull:'#4a4038',sail:'#f2f1ea',u:'buggy',us:'4-move raider that steals credits',sp:'Infantry cost 1 less. Harvesters move +1 and carry 4 more.',ss:'Speed, raids and a fast economy.',sw:'syndicate'},
+  syndicate:{cmd:1,n:'Syndicate',col:'#efc22b',hull:'#4a4038',sail:'#f2f1ea',u:'buggy',us:'4-move raider that steals credits',sp:'Infantry cost 1 less. Mines cost 2 less.',ss:'Speed, raids and a fast economy.',sw:'syndicate'},
   frontier:{cmd:1,n:'Frontier Pact',col:'#38b061',hull:'#4a5a40',sail:'#f2f1ea',u:'ranger',us:'3-tile sniper squad',sp:'Build 3 tiles from your base. Structures cost 15% less.',ss:'Sprawling bases and sharpshooters.',sw:'frontier'}});
 
 // ---------- upgrades (researched from the tech screen) ----------
 const UPG={
-  purify:{n:'Ore purifier',tab:'eco',cost:10,req:['refinery'],d:'Ore and gems are worth 50% more.'},
+  drills:{n:'Deep drills',tab:'eco',cost:10,req:['radar'],d:'Every mine makes 1 more credit each turn.'},
   grid:{n:'Power grid',tab:'eco',cost:10,req:['radar'],d:'Power plants make 30% more power.'},
-  fastharv:{n:'Turbo harvesters',tab:'eco',cost:8,req:['factory'],d:'Harvesters move 1 tile further.'},
+  supply:{n:'Supply lines',tab:'eco',cost:8,req:['barracks'],d:'Army limit +3. Mines cost 1 less.'},
   armor:{n:'Composite armor',tab:'army',cost:14,req:['factory','radar'],d:'Vehicles get +3 health.'},
   train:{n:'Veteran training',tab:'army',cost:10,req:['barracks','radar'],d:'Infantry get +1 attack.'},
   optics:{n:'Field optics',tab:'army',cost:8,req:['radar'],d:'Every unit sees 1 tile further.'},
@@ -907,41 +907,49 @@ const cmdHp=u=>{if(!CMD())return 0;const D=UT[u.type];return D.arm=='veh'?(facOf
 const cmdAtk=u=>CMD()&&UT[u.type].inf&&upg(u.owner,'train')?1:0;
 const cmdRng=u=>CMD()&&isB(u)&&UT[u.type].atk>0?(facOf(u.owner)=='coalition'?1:0)+(upg(u.owner,'barrels')?1:0):0;
 const cmdVis=u=>{if(!CMD())return 0;let v=upg(u.owner,'optics')?1:0;if(u.type=='radar'&&lowPower(u.owner))v-=4;return v};
-const cmdMv=u=>CMD()&&u.type=='harv'?(facOf(u.owner)=='syndicate'?1:0)+(upg(u.owner,'fastharv')?1:0):0;
+const cmdMv=u=>0;
 const cmdDef=u=>CMD()&&isB(u)&&upg(u.owner,'concrete')?2:0;
 const vsMul=(a,d)=>{const v=UT[a.type].vs;if(!CMD()||!v)return 1;const m=v[UT[d.type].arm||'veh'];return m==null?1:m};
-function cmdCost(o,k){let c=UT[k].cost;const f=facOf(o);if(f=='coalition'&&['pillbox','turret','radar'].includes(k))c-=2;if(f=='syndicate'&&UT[k].inf)c-=1;if(f=='frontier'&&UT[k].bld)c=Math.round(c*.85);return Math.max(1,c)}
+function cmdCost(o,k){let c=UT[k].cost;const f=facOf(o);if(f=='coalition'&&['pillbox','turret','radar'].includes(k))c-=2;if(f=='syndicate'&&UT[k].inf)c-=1;if(f=='frontier'&&UT[k].bld)c=Math.round(c*.85);if(k=='mine'){c+=cntB(o,'mine');if(f=='syndicate')c-=2;if(upg(o,'supply'))c-=1}return Math.max(1,c)}
 const buildR=o=>facOf(o)=='frontier'?3:2;
 function pw(o){let p=0,u=0;for(const b of basesOf(o)){const v=UT[b.type].pow||0;if(v>0)p+=v;else u-=v}if(upg(o,'grid'))p=Math.round(p*1.3);return{p,u}}
 const lowPower=o=>{const x=pw(o);return x.u>x.p};
-const harvCap=u=>12+(facOf(u.owner)=='syndicate'?4:0);
-const cmdCap=o=>6+2*cntB(o,'cy')+3*(cntB(o,'barracks')+cntB(o,'factory'));
-const armyOf=o=>unitsOf(o).filter(u=>u.type!='harv');
+// resources: one mine per tile, paid every turn
+const RESV={ore:2,gem:3,oil:3},RESN={ore:'Ore field',gem:'Gem field',oil:'Oil well'};
+const mineVal=(i,o)=>RESV[T[i].ore.k]+(upg(o,'drills')?1:0);
+const cmdInc=o=>{let n=2*cntB(o,'cy');for(const b of basesOf(o))if(b.type=='mine'&&T[b.tile].ore)n+=mineVal(b.tile,o);return n};
+const cmdCap=o=>6+2*cntB(o,'cy')+3*(cntB(o,'barracks')+cntB(o,'factory'))+(upg(o,'supply')?3:0);
+const armyOf=o=>unitsOf(o);
 
 // ---------- world ----------
 function genCmd(seed,size,np,tut,frac){const W=genLand(seed,size,np,tut,frac);if(!W)return null;const R=rng(seed+77);
   for(const p of W.ports){const t=T[p];t.port=null}
   for(const c of W.caps){const d=hexDist(c,2);for(let i=0;i<T.length;i++)if(d[i]>=0&&T[i].type=='land'){const t=T[i];if(d[i]<=1&&t.decor==3)t.decor=0;t.camp=null;t.ruin=false;t.oil=false;t.loot=null;t.volc=false}}
-  for(const t of T)if(t.oil&&R()<.6){t.bld='derrick';t.dOwner=-1}
+  for(const t of T)if(t.oil){t.oil=false;if(t.bld=='derrick')t.bld=null;if(R()<.7&&t.type=='land'&&!t.port){t.ore={k:'oil'};if(t.decor)t.decor=0}}
   const free=t=>t.type=='land'&&t.decor!=3&&!t.ore&&!t.camp&&!t.ruin&&!t.oil&&!t.loot&&!t.port&&!t.pent;
-  const grow=(start,n,kind)=>{const q=[start],got=[];while(q.length&&got.length<n){const i=q.splice(Math.floor(R()*q.length),1)[0];const t=T[i];if(!free(t)||W.caps.includes(i))continue;t.ore={k:kind,a:kind=='gem'?20:30};if(t.decor)t.decor=0;got.push(i);for(const b of t.nb)if(free(T[b]))q.push(b)}return got.length};
+  const grow=(start,n,kind)=>{const q=[start],got=[];while(q.length&&got.length<n){const i=q.splice(Math.floor(R()*q.length),1)[0];const t=T[i];if(!free(t)||W.caps.includes(i))continue;t.ore={k:kind};if(t.decor)t.decor=0;got.push(i);for(const b of t.nb)if(free(T[b]))q.push(b)}return got.length};
   // every base gets ore nearby, but how much (and whether gems) is luck of the draw
-  for(const c of W.caps){const d=hexDist(c,4);const ring=T.filter(t=>d[t.id]>=2&&d[t.id]<=3&&free(t));if(ring.length)grow(ring[Math.floor(R()*ring.length)].id,3+Math.floor(R()*5),'ore');
-    if(R()<.4){const r2=T.filter(t=>d[t.id]>=3&&d[t.id]<=4&&free(t));if(r2.length)grow(r2[Math.floor(R()*r2.length)].id,2+Math.floor(R()*2),'gem')}}
+  // every base gets ore inside its zone, but how much, and what lies just beyond, is luck of the draw
+  for(const c of W.caps){const d=hexDist(c,5);const ring=T.filter(t=>d[t.id]==2&&free(t));if(ring.length)grow(ring[Math.floor(R()*ring.length)].id,2+Math.floor(R()*3),'ore');
+    const r2=T.filter(t=>d[t.id]>=3&&d[t.id]<=5&&free(t));const extra=Math.floor(R()*2.6);for(let k=0;k<extra&&r2.length;k++)grow(r2[Math.floor(R()*r2.length)].id,1+Math.floor(R()*3),R()<.4?'gem':'ore')}
   const far=new Uint8Array(T.length);for(const c of W.caps){const d=hexDist(c,3);for(let i=0;i<T.length;i++)if(d[i]>=0)far[i]=1}
-  const nf=Math.round(T.length/40);for(let k=0;k<nf;k++){const c=T.filter(t=>free(t)&&!far[t.id]);if(!c.length)break;grow(c[Math.floor(R()*c.length)].id,3+Math.floor(R()*6),R()<.22?'gem':'ore')}
+  const nf=Math.round(T.length/70);for(let k=0;k<nf;k++){const c=T.filter(t=>free(t)&&!far[t.id]);if(!c.length)break;grow(c[Math.floor(R()*c.length)].id,1+Math.floor(R()*3),R()<.3?'gem':'ore')}
   return{ports:[],caps:W.caps}}
 function cmdSetup(o,c){const t=T[c];t.decor=0;spawn('cy',o,c);const nb=t.nb.filter(b=>T[b].type=='land'&&T[b].decor!=3&&!T[b].unit&&!T[b].ore).sort(()=>Math.random()-.5);
-  const put=(k)=>{const i=nb.shift();if(i==null)return null;T[i].decor=0;return spawn(k,o,i)};put('power');const rf=put('refinery');
+  const put=(k)=>{const i=nb.shift();if(i==null)return null;T[i].decor=0;return spawn(k,o,i)};put('power');
   for(const b of basesOf(o)){b.moved=b.acted=false}
   const fn=(land)=>{for(const b of basesOf(o))for(const x of T[b.tile].nb)if(dom(x,true)&&!T[x].unit)return x;const d=hexDist(c,3);return T.findIndex(x=>d[x.id]>=2&&dom(x.id,true)&&!x.unit)};
-  const sp=k=>{const x=fn();if(x!=null&&x>=0){const u=spawn(k,o,x);u.load=0;u.val=0}};if(rf)sp('harv');sp('rifle');sp('rifle');sp('tank')}
+  const sp=k=>{const x=fn();if(x!=null&&x>=0)spawn(k,o,x)};sp('rifle');sp('rifle');sp('tank');
+  const d2=hexDist(c,2),ore=T.filter(x=>d2[x.id]>0&&x.ore&&!x.unit).sort((a,b)=>d2[a.id]-d2[b.id]);if(ore.length){const m=spawn('mine',o,ore[0].id);m.moved=m.acted=true}}
 
 // ---------- building, producing ----------
-function canPlace(o,k,i){const t=T[i];if(!t||t.type!='land'||t.decor==3||t.unit||t.ore||t.camp||t.ruin||t.bld||t.port||t.ice||t.volc)return false;
+// mines: on a resource tile, inside your zone or next to (or under) one of your units
+const mineFree=(o,i)=>{const t=T[i];if(!t||!t.ore||t.type!='land')return false;const x=t.unit;if(x&&(x.owner!=o||isB(x)||!t.nb.some(b=>dom(b,true)&&!T[b].unit)))return false;return true};
+const mineReach=(o,i)=>{const t=T[i];if(t.unit&&t.unit.owner==o)return true;if(t.nb.some(b=>{const x=T[b].unit;return x&&x.owner==o&&x.hp>0}))return true;const r=buildR(o);return basesOf(o).some(b=>hexDist(b.tile,r)[i]>=0)};
+function canPlace(o,k,i){if(k=='mine')return mineFree(o,i)&&mineReach(o,i);const t=T[i];if(!t||t.type!='land'||t.decor==3||t.unit||t.ore||t.camp||t.ruin||t.bld||t.port||t.ice||t.volc)return false;
   if(k=='cy')return true;const r=buildR(o);return basesOf(o).some(b=>hexDist(b.tile,r)[i]>=0)}
 function placeTiles(o,k){const out=[];for(let i=0;i<T.length;i++)if(canPlace(o,k,i))out.push(i);return out}
-function producerOf(o,k){const from=UT[k].from;return basesOf(o).filter(b=>b.type==from&&!b.built)}
+function producerOf(o,k){const from=UT[k].from;return basesOf(o).filter(b=>b.type==from&&(k=='mine'||!b.built))}
 function cmdWhy(o,k){const D=UT[k];if(!D)return 'Unknown';if(D.uniq&&D.uniq!=facOf(o))return 'Another faction\'s unit';
   const miss=(D.req||[]).filter(r=>!hasB(o,r));if(miss.length)return 'Needs '+miss.map(r=>UT[r].n).join(' + ');
   if(!hasB(o,D.from))return 'Needs a '+UT[D.from].n;
@@ -949,13 +957,14 @@ function cmdWhy(o,k){const D=UT[k];if(!D)return 'Unknown';if(D.uniq&&D.uniq!=fac
   if(k=='sw'&&hasB(o,'sw'))return 'Only one superweapon';
   if(!D.bld&&k!='harv'&&armyOf(o).length>=cmdCap(o))return 'Army is full ('+cmdCap(o)+'). Build more barracks or factories';
   if(!D.bld&&!producerOf(o,k).some(b=>T[b.tile].nb.some(x=>dom(x,true)&&!T[x].unit)))return 'No free space next to the '+UT[D.from].n.toLowerCase();
-  if(D.bld&&!placeTiles(o,k).length)return 'No open ground to build on';
+  if(D.bld&&!placeTiles(o,k).length)return k=='mine'?'No resource tile in reach. Move a unit next to one':'No open ground to build on';
   if(S.gold[o]<cmdCost(o,k))return 'Need '+cmdCost(o,k)+' credits';return null}
 function cmdProduce(o,k,tile){if(cmdWhy(o,k))return null;const D=UT[k],pr=producerOf(o,k);let u;
-  if(D.bld){if(tile==null||!canPlace(o,k,tile))return null;const p=pr.find(b=>true);p.built=1;T[tile].decor=0;u=spawn(k,o,tile);
-    if(k=='refinery'){const x=T[tile].nb.find(b=>dom(b,true)&&!T[b].unit);if(x!=null){const h=spawn('harv',o,x);h.load=0;h.val=0;h.moved=h.acted=true}}
+  if(D.bld){if(tile==null||!canPlace(o,k,tile))return null;const p=pr.find(b=>true);if(k!='mine')p.built=1;
+    const on=T[tile].unit;if(on){const x=T[tile].nb.find(b=>dom(b,true)&&!T[b].unit);T[tile].unit=null;on.tile=x;T[x].unit=on;on.path=null}
+    T[tile].decor=0;u=spawn(k,o,tile);
     if(k=='sw'){S.swc[o]=0;banner(COLS[o][0]+' built a '+swkOf(o).n+'!')}}
-  else{const p=pr.find(b=>T[b.tile].nb.some(x=>dom(x,true)&&!T[x].unit));p.built=1;const x=T[p.tile].nb.find(b=>dom(b,true)&&!T[b].unit);u=spawn(k,o,x);if(k=='harv'){u.load=0;u.val=0}}
+  else{const p=pr.find(b=>T[b.tile].nb.some(x=>dom(x,true)&&!T[x].unit));p.built=1;const x=T[p.tile].nb.find(b=>dom(b,true)&&!T[b].unit);u=spawn(k,o,x)}
   S.gold[o]-=cmdCost(o,k);u.moved=true;u.acted=true;S.undo=null;S.ver++;reveal(o);return u}
 function sellB(b){if(!isB(b)||b.type=='cy'&&cntB(b.owner,'cy')<=1)return false;S.gold[b.owner]+=Math.floor(cmdCost(b.owner,b.type)/2);T[b.tile].unit=null;b.hp=0;U=U.filter(u=>u.hp>0);fxAt(b.tile,'boom');S.ver++;return true}
 const repairWhy=b=>b.hp>=hpMax(b)?'Not damaged':b.rep?'Already repaired this turn':S.gold[b.owner]<3?'Need 3 credits':null;
@@ -968,31 +977,17 @@ function engCapture(u,tg){if(tg.b){const old=tg.b.owner;tg.b.owner=u.owner;if(tg
 const mcvOK=u=>u.type=='mcv'&&!u.acted&&T[u.tile].type=='land'&&T[u.tile].decor!=3&&!T[u.tile].ore;
 function deployMCV(u){if(!mcvOK(u))return false;const t=u.tile,o=u.owner;T[t].unit=null;u.hp=0;U=U.filter(x=>x.hp>0);const c=spawn('cy',o,t);c.moved=c.acted=true;fxAt(t,'cap',COLS[o][1]);S.ver++;return true}
 
-// ---------- turn start: power, defenses, harvesters, income, superweapon ----------
+// ---------- turn start: power, defenses, income, superweapon ----------
 async function cmdStart(o){const pwr=pw(o),low=pwr.u>pwr.p;
+  if(U.some(b=>b.type=='mine'&&b.hp>0&&out(b.owner))){for(const b of U)if(b.type=='mine'&&b.hp>0&&out(b.owner)){T[b.tile].unit=null;b.hp=0}U=U.filter(u=>u.hp>0);S.ver++}
   for(const b of basesOf(o)){b.built=0;b.rep=0;b.moved=false;b.acted=false;if(upg(o,'repairs'))b.hp=Math.min(hpMax(b),b.hp+3)}
   for(const u of unitsOf(o))if(u.type=='mammoth')u.hp=Math.min(hpMax(u),u.hp+2);
   if(low&&S.human[o])banner('Low power! Defenses and radar are offline.');
   if(!low)for(const b of basesOf(o)){if(UT[b.type].atk<=0||S.over)continue;const tg=bestDefTarget(b);if(tg){await doAttack(b,tg);if(checkEnd())return}}
   for(const b of basesOf(o))b.acted=true;
-  let inc=2*cntB(o,'cy');for(const t of T)if(t.bld=='derrick'&&t.dOwner==o)inc+=3;S.gold[o]+=inc;
-  await harvestAll(o);
-  if(hasB(o,'sw')){if(!low){S.swc[o]=Math.min(6,(S.swc[o]||0)+1);if(S.swc[o]==6&&S.human[o]&&!S.swRdy[o]){S.swRdy[o]=1;banner(swkOf(o).n+' is ready to fire!');snd('lv')}}}
-  if(S.round%4==0&&o==0)for(const t of T)if(t.ore&&t.ore.a<(t.ore.k=='gem'?20:30))t.ore.a+=3}
-function bestDefTarget(b){let best=null,bs=-1;const d=hexDist(b.tile,rngOf(b));for(const e of U){if(e.hp<=0||ally(e.owner,b.owner)||d[e.tile]<=0||!canSee(b.owner,e))continue;const p=preview(b,e);const s=p.dmg*(p.dmg>=e.hp?3:1)+(e.type=='harv'?2:0);if(s>bs){bs=s;best=e}}return best}
-async function harvestAll(o){for(const h of unitsOf(o).filter(u=>u.type=='harv')){if(S.over||h.hp<=0)continue;h.load=h.load||0;h.val=h.val||0;await harvOne(h)}}
-async function harvOne(h){const o=h.owner,cap=harvCap(h),refs=basesOf(o).filter(b=>b.type=='refinery');
-  const atRef=refs.find(r=>adj(r.tile,h.tile));
-  if(atRef&&h.load>0){unload(h);return}
-  const t=T[h.tile];if(t.ore&&h.load<cap){dig(h);return}
-  let goals=new Set();if(h.load>=cap*.75||!T.some(x=>x.ore))for(const r of refs)for(const b of T[r.tile].nb)goals.add(b);
-  if(!goals.size){for(const x of T)if(x.ore&&(!x.unit||x.unit==h))goals.add(x.id)}
-  if(!goals.size)return;const gd=pathDist(goals,true);const Rr=reach(h);let best=h.tile,bd=gd[h.tile]<0?999:gd[h.tile];
-  for(let i=0;i<T.length;i++)if(Rr.D[i]>0){const d=gd[i]<0?999:gd[i];if(d<bd){bd=d;best=i}}
-  if(best!=h.tile){const vis=seeTile(best)||seeTile(h.tile);h.stepT=vis&&!FAST?.2:.001;const ev=moveUnit(h,best,Rr.par);S.undo=null;if(vis&&!FAST)await animWait(h);playEvents(ev,o)}
-  const r2=refs.find(r=>adj(r.tile,h.tile));if(r2&&h.load>=cap*.75)unload(h);else if(T[h.tile].ore&&h.load<cap)dig(h)}
-function dig(h){const t=T[h.tile],cap=harvCap(h),take=Math.min(6,t.ore.a,cap-h.load);if(take<=0)return;h.load+=take;h.val+=take*(t.ore.k=='gem'?2:1);t.ore.a-=take;if(t.ore.a<=0)t.ore=null;if(h.owner==ME&&seeTile(h.tile)&&!FAST)floatAt(h.tile,'+'+take+' ore','#e8c560');S.ver++}
-function unload(h){const cr=Math.round(h.val*(upg(h.owner,'purify')?1.5:1));S.gold[h.owner]+=cr;h.load=0;h.val=0;if(seeTile(h.tile)&&!FAST){floatAt(h.tile,'+'+cr+' credits','#ffd23a');if(h.owner==ME)snd('gold')}S.ver++}
+  S.gold[o]+=cmdInc(o);if(!FAST)for(const b of basesOf(o))if(b.type=='mine'&&T[b.tile].ore&&seeTile(b.tile))floatAt(b.tile,'+'+mineVal(b.tile,o),'#ffd23a');
+  if(hasB(o,'sw')){if(!low){S.swc[o]=Math.min(6,(S.swc[o]||0)+1);if(S.swc[o]==6&&S.human[o]&&!S.swRdy[o]){S.swRdy[o]=1;banner(swkOf(o).n+' is ready to fire!');snd('lv')}}}}
+function bestDefTarget(b){let best=null,bs=-1;const d=hexDist(b.tile,rngOf(b));for(const e of U){if(e.hp<=0||ally(e.owner,b.owner)||d[e.tile]<=0||!canSee(b.owner,e))continue;const p=preview(b,e);const s=p.dmg*(p.dmg>=e.hp?3:1)+(e.type=='mine'?1:0);if(s>bs){bs=s;best=e}}return best}
 
 // ---------- superweapon ----------
 const swReady=o=>hasB(o,'sw')&&(S.swc[o]||0)>=6;
@@ -1010,27 +1005,28 @@ async function cmdAi(o){const E=[...Array(S.np).keys()].filter(x=>!ally(x,o)&&!o
   for(const u of army.sort((a,b)=>UT[b.type].rng-UT[a.type].rng)){if(u.hp<=0||S.over)continue;await cmdAiUnit(u,attack)}
   if(S.over)return;
   // research one upgrade when rich
-  if(S.gold[o]>=30){const ks=Object.keys(UPG).filter(k=>!upgWhy(o,k));if(ks.length)researchU(o,ks[Math.floor(Math.random()*ks.length)])}
+  if(S.gold[o]>=22){const ks=Object.keys(UPG).filter(k=>!upgWhy(o,k));if(ks.length)researchU(o,ks[Math.floor(Math.random()*ks.length)])}
+  // mines: claim the best resource tiles in reach (gems and oil first)
+  for(let g=0;g<3;g++){const ts=placeTiles(o,'mine').filter(i=>!T[i].unit);if(!ts.length||cmdWhy(o,'mine')||S.gold[o]<cmdCost(o,'mine')+(cntB(o,'mine')>=3?6:0))break;ts.sort((a,b)=>RESV[T[b].ore.k]-RESV[T[a].ore.k]+Math.random()*.5-.25);const m=cmdProduce(o,'mine',ts[0]);if(m&&seeTile(ts[0])&&!FAST){fxAt(ts[0],'cap',COLS[o][1]);await sleep(200)}}
   // structure
   const bk=aiPickB(o);if(bk&&!cmdWhy(o,bk)){const ti=aiPlace(o,bk);if(ti!=null){const nb=cmdProduce(o,bk,ti);if(nb&&seeTile(ti)){await focusWait(ti,400);fxAt(ti,'cap',COLS[o][1]);await sleep(300)}}}
   // units
   const reserve=bk&&cmdWhy(o,bk)&&/credits/.test(cmdWhy(o,bk)||'')?Math.min(cmdCost(o,bk),S.gold[o]-4):0;
   for(let guard=0;guard<6;guard++){const k=aiPickU(o);if(!k)break;if(S.gold[o]-cmdCost(o,k)<reserve&&armyOf(o).length>=3)break;const u=cmdProduce(o,k);if(!u)break;if(seeTile(u.tile)){floatAt(u.tile,'New '+UT[k].n.toLowerCase(),'#ffffff');await sleep(120)}}
   await sleep(120)}
-function aiPickB(o){const p=pw(o),g=S.gold[o],r=S.round,refs=cntB(o,'refinery'),def=cntB(o,'pillbox')+cntB(o,'turret');
+function aiPickB(o){const p=pw(o),g=S.gold[o],r=S.round,def=cntB(o,'pillbox')+cntB(o,'turret');
   const threat=U.some(e=>e.hp>0&&!ally(e.owner,o)&&!isB(e)&&basesOf(o).some(b=>hexDist(b.tile,4)[e.tile]>=0));
   if(p.p-p.u<4)return hasB(o,'radar')&&g>=14?'apower':'power';
-  if(!refs)return 'refinery';if(!hasB(o,'barracks'))return 'barracks';if(threat&&def<2)return hasB(o,'radar')?'turret':'pillbox';
-  if(!hasB(o,'factory'))return 'factory';if(refs<2&&r>=4)return 'refinery';if(!hasB(o,'radar')&&r>=6)return 'radar';
+  if(!hasB(o,'barracks'))return 'barracks';if(threat&&def<2)return hasB(o,'radar')?'turret':'pillbox';
+  if(!hasB(o,'factory'))return 'factory';if(!hasB(o,'radar')&&r>=6)return 'radar';
   if(threat&&def<4)return hasB(o,'radar')?'turret':'pillbox';if(!hasB(o,'techc')&&r>=9)return 'techc';if(hasB(o,'techc')&&!hasB(o,'sw')&&r>=11)return 'sw';
   if(cntB(o,'factory')<2&&r>=12&&g>=20)return 'factory';if(def<Math.floor(r/5))return hasB(o,'radar')?'turret':'pillbox';return null}
 function aiPlace(o,k){const ts=placeTiles(o,k);if(!ts.length)return null;const myCy=basesOf(o).find(b=>b.type=='cy')||basesOf(o)[0];
   const foes=U.filter(e=>e.hp>0&&!ally(e.owner,o)&&isB(e)).map(e=>e.tile);const ores=T.filter(t=>t.ore).map(t=>t.id);
   const dist=(a,list)=>{let m=99;for(const b of list){const d=angBetween(T[a].p,T[b].p);if(d<m)m=d}return m};
-  let best=null,bs=-1e9;for(const i of ts){let s=Math.random()*.02;if(k=='refinery')s-=dist(i,ores)*3;else if(k=='pillbox'||k=='turret')s-=(foes.length?dist(i,foes):0)*2+(dist(i,[myCy.tile])>TILE*2.5?1:0);else s-=dist(i,[myCy.tile]);
+  let best=null,bs=-1e9;for(const i of ts){let s=Math.random()*.02;if(k=='pillbox'||k=='turret')s-=(foes.length?dist(i,foes):0)*2+(dist(i,[myCy.tile])>TILE*2.5?1:0);else s-=dist(i,[myCy.tile]);
     if(T[i].nb.filter(b=>dom(b,true)&&!T[b].unit).length<2)s-=.5;if(s>bs){bs=s;best=i}}return best}
 function aiPickU(o){const g=S.gold[o],ok=k=>!cmdWhy(o,k),my=unitsOf(o),c=k=>my.filter(u=>u.type==k).length;
-  const harvWant=Math.min(4,cntB(o,'refinery')*2);if(c('harv')<harvWant&&ok('harv'))return 'harv';
   const foes=U.filter(e=>e.hp>0&&!ally(e.owner,o)&&!isB(e)),fv=foes.filter(e=>UT[e.type].arm=='veh').length,fi=foes.length-fv;
   const veh=[];const uq=FAC[facOf(o)]&&FAC[facOf(o)].u;if(uq&&ok(uq)&&Math.random()<.45)veh.push(uq);if(ok('htank')&&Math.random()<.5)veh.push('htank');if(ok('artillery')&&Math.random()<.3)veh.push('artillery');
   if(!c('jeep')&&!c('buggy')&&ok('jeep'))veh.push('jeep');if(ok('tank'))veh.push('tank');
@@ -1041,9 +1037,10 @@ async function cmdAiUnit(u,attack){const o=u.owner;
   let tg=bestAttack(u);if(tg){await doAttack(u,tg);return}
   const goals=new Set(),base=basesOf(o);const near=U.filter(e=>e.hp>0&&!ally(e.owner,o)&&!isB(e)&&base.some(b=>hexDist(b.tile,5)[e.tile]>=0));
   if(near.length)for(const e of near)for(const b of T[e.tile].nb)goals.add(b);
+  else if((u.type=='jeep'||u.type=='buggy'||u.type=='rifle')&&!attack&&S.round<14&&T.some(t=>t.ore&&!t.unit&&!mineReach(o,t.id))&&Math.random()<.7){for(const t of T)if(t.ore&&!t.unit&&!mineReach(o,t.id))for(const b of t.nb)goals.add(b)}
   else if(u.type=='engineer'){for(const e of U)if(e.hp>0&&isB(e)&&!ally(e.owner,o))for(const b of T[e.tile].nb)goals.add(b);for(const t of T)if(t.bld=='derrick'&&t.dOwner!=o)for(const b of t.nb)goals.add(b)}
   else if(attack||u.type=='jeep'||u.type=='buggy'){for(const e of U)if(e.hp>0&&!ally(e.owner,o)&&(canSee(o,e)||isB(e)&&S.round>8))for(const b of T[e.tile].nb)goals.add(b);
-    if(u.type=='jeep'||u.type=='buggy'){for(const t of T)if(t.ruin)goals.add(t.id);const hv=U.filter(e=>e.type=='harv'&&!ally(e.owner,o)&&canSee(o,e));if(hv.length){goals.clear();for(const e of hv)for(const b of T[e.tile].nb)goals.add(b)}}
+    if(u.type=='jeep'||u.type=='buggy'){for(const t of T)if(t.ruin)goals.add(t.id);const hv=U.filter(e=>e.type=='mine'&&!ally(e.owner,o)&&canSee(o,e));if(hv.length){goals.clear();for(const e of hv)for(const b of T[e.tile].nb)goals.add(b)}}
     if(!goals.size){const E=U.filter(e=>e.hp>0&&isB(e)&&!ally(e.owner,o));for(const e of E)for(const b of T[e.tile].nb)goals.add(b)}}
   else{const cy=base.find(b=>b.type=='cy')||base[0];if(cy){const d=hexDist(cy.tile,3);for(let i=0;i<T.length;i++)if(d[i]==2||d[i]==3)goals.add(i)}}
   if(!goals.size)return;const gd=pathDist(goals,true);const Rr=reach(u);let best=u.tile,bd=gd[u.tile]<0?999:gd[u.tile];
@@ -1222,6 +1219,7 @@ function render(){let sum=0;const seen=S.seen[ME];for(let i=0;i<T.length;i++)sum
     hx.font='800 12px Roboto Condensed,Arial Narrow,sans-serif';const txt=u.hp+'';const w=20;hx.fillStyle=COLS[u.owner][1];hx.beginPath();hx.roundRect(sp[0]-w/2,sp[1]-8,w,16,8);hx.fill();hx.strokeStyle=ready?'#ffffff':'#0009';hx.lineWidth=ready?2:1;hx.stroke();hx.fillStyle='#fff';hx.fillText(txt,sp[0],sp[1]+1);if(u.vet){hx.fillStyle='#ffd23a';hx.font='800 13px Roboto Condensed,Arial Narrow,sans-serif';{const n=(u.perks||[]).length||1;hx.fillText('★'.repeat(n),sp[0]-12-5*n,sp[1]+1)}}u.cargo.forEach((k,j)=>{hx.fillStyle=TV[k].c;hx.strokeStyle='#000';hx.lineWidth=1.5;hx.fillRect(sp[0]+13+j*9,sp[1]-5,8,8);hx.strokeRect(sp[0]+13+j*9,sp[1]-5,8,8)})}
   for(const p of S.ports){if(!S.seen[ME][p])continue;const P=T[p].port;const sp=scr(T[p].p,HT.land+TS*2.3);if(!sp)continue;hx.font='700 11px Roboto Condensed,Arial Narrow,sans-serif';const lb=(P.cap?'Capital ':'')+'Lv '+P.level;
     hx.fillStyle='#000a';const w=hx.measureText(lb).width+10;hx.beginPath();hx.roundRect(sp[0]-w/2,sp[1]-7,w,14,7);hx.fill();hx.fillStyle=P.owner>=0?COLS[P.owner][1]:'#e8e2d0';hx.fillText(lb,sp[0],sp[1]+1)}
+  if(typeof resMarks=='function')resMarks();
   FLT=FLT.filter(f=>now()-f.t<1.3);for(const f of FLT){const q=(now()-f.t)/1.3,sp=scr(T[f.tile].p,1.1);if(!sp)continue;hx.globalAlpha=1-q;hx.font='800 16px Roboto Condensed,Arial Narrow,sans-serif';hx.lineWidth=4;hx.strokeStyle='#000';hx.fillStyle=f.col;hx.strokeText(f.s,sp[0],sp[1]-q*28);hx.fillText(f.s,sp[0],sp[1]-q*28);hx.globalAlpha=1}}
 function scr(p,h){const w=qrot(Q,p);if(dot(w,sub(CAM.eye,w))<.02)return null;return toScreen(sc(w,h))}
 
@@ -1605,7 +1603,7 @@ const MAT={con:'#a7a59c',con2:'#8d8b83',steel:'#6f7680',dark:'#2b2e33',olive:'#6
 function flag(m,F,s,x,z,h,col,t,seed){box(m,F,s,x,0,z,.025,h,.025,C(MAT.dark));const w=.03*Math.sin(t*3+seed);box(m,F,s,x+.09,h-.13+w,z,.17,.11,.012,col)}
 function pad(m,tl,col){top(m,tl,HT.land+.0025,.05,vary(C(col||MAT.con),1));}
 function bMesh(m,a,lp,u,t){const tl=T[u.tile],F=frameAt(tl.p,HT.land+.003,(u.tile*1.7)%6.28),s=TS*1.32,tc=C(COLS[u.owner][1]),k=u.type,low=lowPower(u.owner);
-  const con=C(MAT.con),con2=C(MAT.con2),steel=C(MAT.steel),dk=C(MAT.dark);pad(m,tl,k=='sw'||k=='techc'?'#8f9198':MAT.con);
+  const con=C(MAT.con),con2=C(MAT.con2),steel=C(MAT.steel),dk=C(MAT.dark);if(k!='mine')pad(m,tl,k=='sw'||k=='techc'?'#8f9198':MAT.con);
   const light=(x,y,z,c)=>{if(!low)box(lp,F,s,x,y,z,.04,.04,.04,C(c||'#ffe08a'))};
   if(k=='cy'){box(m,F,s,-.12,0,0,.62,.26,.5,con);box(m,F,s,-.12,.26,0,.64,.05,.52,tc);box(m,F,s,.3,0,-.18,.22,.42,.22,con2);box(m,F,s,.3,.42,-.18,.24,.04,.24,tc);
     for(let i=0;i<4;i++)box(m,F,s,-.4+i*.18,.0,.27,.09,.06,.02,C(i%2?MAT.haz:MAT.dark));
@@ -1614,9 +1612,14 @@ function bMesh(m,a,lp,u,t){const tl=T[u.tile],F=frameAt(tl.p,HT.land+.003,(u.til
   if(k=='power'||k=='apower'){const n=k=='apower'?3:2;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.36,z=-.08;tube(m,[LP(F,s,x,0,z),LP(F,s,x,.25,z),LP(F,s,x,.46,z)],[s*.17,s*.12,s*.14],8,i=>C(i?'#e9e6de':'#d6d2c8'));
       for(let j=0;j<3;j++){const ph=(t*.45+j/3+i*.37)%1;blob(a,F,s,x+ph*.08,.5+ph*.55,z,.09+ph*.16,C('#f4f4f4',(low?.15:.5)*(1-ph)),1)}}
     box(m,F,s,0,0,.3,.5,.14,.16,con2);box(m,F,s,0,.14,.3,.52,.03,.18,tc);if(k=='apower')blob(lp,F,s,0,.2,.3,.06,C(low?'#555':'#8af0ff'),1);light(.2,.08,.39)}
-  if(k=='refinery'){for(const[x,z]of[[-.28,-.22],[-.28,.12]]){tube(m,[LP(F,s,x,0,z),LP(F,s,x,.42,z)],[s*.15,s*.15],8,C('#c9b27a'));blob(m,F,s,x,.42,z,.15,C('#b49c64'),.35)}
-    box(m,F,s,.12,0,-.05,.4,.24,.42,con);box(m,F,s,.12,.24,-.05,.42,.04,.44,tc);tube(m,[LP(F,s,.3,.05,.28),LP(F,s,.1,.24,.1)],[s*.04,s*.04],4,steel);
-    for(let i=0;i<5;i++)blob(m,F,s,.34+(i%3)*.06,.02,.3+(i>2?.06:0),.06,C('#e8b830'),.7);light(.33,.12,-.05)}
+  if(k=='mine'){const ok=T[u.tile].ore&&T[u.tile].ore.k;
+    if(ok=='oil'){box(m,F,s,-.05,0,0,.7,.06,.26,con2);const rock=.16*Math.sin(t*2.2+u.tile);box(m,F,s,-.05,0,0,.06,.36,.06,steel);box(m,F,s,-.05,.34,0,.06,.04,.2,dk);
+      const G={o:LP(F,s,-.05,.38,0),e:add(sc(F.e,Math.cos(rock)),sc(F.u,Math.sin(rock))),u:add(sc(F.u,Math.cos(rock)),sc(F.e,-Math.sin(rock))),n:F.n};box(m,G,s,0,0,0,.66,.06,.08,tc);box(m,G,s,.33,-.1,0,.08,.16,.1,dk);
+      box(m,F,s,-.36,0,0,.12,.2,.2,steel);blob(m,F,s,.3,.02,.2,.08,C('#151517'),.5);light(-.36,.2,0,'#ff9a3c')}
+    else{const gem=ok=='gem';for(const x of[-.16,.16])box(m,F,s,x,0,0,.04,.62,.04,steel);box(m,F,s,0,.6,0,.4,.05,.08,steel);for(let i=0;i<3;i++)box(m,F,s,0,.15+i*.15,0,.34,.025,.03,steel);
+      const ang=t*1.4+u.tile;const G={o:LP(F,s,0,.68,0),e:add(sc(F.e,Math.cos(ang)),sc(F.u,Math.sin(ang))),u:add(sc(F.u,Math.cos(ang)),sc(F.e,-Math.sin(ang))),n:F.n};box(m,G,s,0,0,0,.2,.03,.03,dk);box(m,G,s,0,0,0,.03,.2,.03,dk);
+      box(m,F,s,.3,0,-.2,.26,.18,.22,con);box(m,F,s,.3,.18,-.2,.28,.03,.24,tc);box(m,F,s,-.32,0,.26,.2,.08,.12,dk);
+      for(let i=0;i<4;i++)blob(m,F,s,-.36+(i%2)*.08,.08,.22+(i>1?.07:0),.05,C(gem?'#b07cff':'#f0c030'),.7);flag(m,F,s,.42,.18,.55,tc,t,u.tile);light(.18,.1,-.2)}}
   if(k=='barracks'){for(const z of[-.18,.18])tube(m,[LP(F,s,-.32,0,z),LP(F,s,.25,0,z)],[s*.17,s*.17],8,C(MAT.olive));box(m,F,s,.27,0,-.18,.02,.14,.16,tc);box(m,F,s,.27,0,.18,.02,.14,.16,tc);
     for(let i=0;i<5;i++)blob(m,F,s,.42,.03,-.3+i*.15,.07,C('#bfae84'),.6);flag(m,F,s,-.42,0,.6,tc,t,u.tile)}
   if(k=='factory'){box(m,F,s,-.05,0,0,.78,.3,.56,con);tube(m,[LP(F,s,-.44,.3,0),LP(F,s,.34,.3,0)],[s*.3,s*.3],3,steel,Math.PI/2);box(m,F,s,.35,0,0,.02,.24,.34,dk);
@@ -1660,12 +1663,13 @@ function heavyMesh(m,a,lp,u,t){const p=unitPos(u),d=unitDir(u);const f=d?tangent
   if(k=='mcv'){tracks(1,.14,.26);box(m,F,s,-.05,.12,0,.86,.24,.46,body);box(m,F,s,.38,.36,0,.2,.16,.4,C(MAT.con));box(m,F,s,.45,.42,0,.08,.08,.36,C(MAT.glass));
     box(m,F,s,-.2,.36,0,.6,.06,.06,C(MAT.haz));blob(m,F,s,.1,.4,-.15,.1,C('#e6e4de'),.4)}
   if(u.perks&&u.perks.length)box(m,F,s,-.1,.5,0,.08,.03,.08,C('#ffd23a'))}
-function oreMesh(m,lp,tl,t){const o=tl.ore,R=rng(tl.id*5+2),F=frameAt(tl.p,HT.land+.002,R()*6.28),s=TS*1.1,gem=o.k=='gem',full=o.a/(gem?20:30);
+function oreMesh(m,lp,tl,t){const o=tl.ore,R=rng(tl.id*5+2),F=frameAt(tl.p,HT.land+.002,R()*6.28),s=TS*1.1,gem=o.k=='gem',built=tl.unit&&isB(tl.unit);
+  if(o.k=='oil'){top(m,tl,HT.land+.0022,.06,vary(C('#4b4640'),.97+R()*.06));if(!built)oilMesh(m,lp,tl,t);return}
   top(m,tl,HT.land+.0022,.06,vary(C(gem?'#5b5674':'#8f7d48'),.97+R()*.06));
-  const cols=gem?['#7a5cff','#c06af0','#5fa8ff']:['#f0c030','#e8a81e','#ffd86a'];const n=Math.max(2,Math.round(8*full));
-  for(let i=0;i<n;i++){const a2=R()*6.28,d=R()*.62,x=Math.cos(a2)*d,z=Math.sin(a2)*d,h=.12+R()*.22;const G=frameU(LP(F,s,x,0,z),norm(add(F.u,add(sc(F.e,(R()-.5)*.7),sc(F.n,(R()-.5)*.7)))));
-    cone(m,G,s,0,0,0,.07+R()*.05,h*1.4,4,C(cols[i%3]),C(cols[(i+1)%3]),R()*3)}
-  if(gem)blob(lp,F,s,0,.05,0,.05,C('#b49cff'),1)}
+  const cols=gem?['#7a5cff','#c06af0','#5fa8ff']:['#f0c030','#e8a81e','#ffd86a'];const n=built?4:9;
+  for(let i=0;i<n;i++){const a2=R()*6.28,d=built?.6+R()*.12:.15+R()*.55,x=Math.cos(a2)*d,z=Math.sin(a2)*d,h=.14+R()*.24;const G=frameU(LP(F,s,x,0,z),norm(add(F.u,add(sc(F.e,(R()-.5)*.7),sc(F.n,(R()-.5)*.7)))));
+    cone(m,G,s,0,0,0,.08+R()*.05,h*1.5,4,C(cols[i%3]),C(cols[(i+1)%3]),R()*3)}
+  if(gem&&!built)blob(lp,F,s,0,.05,0,.05,C('#b49cff'),1)}
 
 // ---------- audio ----------
 let AC=null,noiseB=null;
@@ -1877,7 +1881,7 @@ const IC={
   cy:'<rect x="5" y="27" width="25" height="15" fill="M"/><rect x="31" y="19" width="12" height="23" fill="M"/><rect x="5" y="24" width="25" height="3" fill="A"/><path d="M37 19V6H14v8" stroke="M" stroke-width="2.6" fill="none"/><rect x="11" y="14" width="6" height="5" fill="M"/>',
   power:'<path d="M5 43l3-25h10l3 25z" fill="M"/><path d="M23 43l3-21h10l3 21z" fill="M"/><path d="M33 2l-7 11h5l-3 8 9-12h-5l3-7z" fill="A"/>',
   apower:'<path d="M2 43l3-19h8l3 19zM16 43l3-27h9l3 27zM31 43l3-19h8l3 19z" fill="M"/><path d="M27 1l-6 8h4l-2 6 7-9h-4l2-5z" fill="A"/>',
-  refinery:'<rect x="4" y="13" width="10" height="30" rx="5" fill="M"/><rect x="16" y="18" width="10" height="25" rx="5" fill="M"/><rect x="28" y="26" width="16" height="17" fill="M"/><rect x="28" y="23" width="16" height="3" fill="A"/><path d="M31 21l5-7 5 7z" fill="#e8b830"/>',
+  mine:'<path d="M10 44L18 8h12l8 36" fill="none" stroke="M" stroke-width="3.2" stroke-linejoin="round"/><path d="M14 26h20M12 35h24" stroke="M" stroke-width="2.6"/><circle cx="24" cy="10" r="5" fill="none" stroke="A" stroke-width="3"/><path d="M4 44h40" stroke="M" stroke-width="3"/><path d="M20 44l4-7 4 7z" fill="#f0c030"/>',
   barracks:'<path d="M3 42a10 10 0 0 1 20 0z" fill="M"/><path d="M21 42a10 10 0 0 1 20 0z" fill="M"/><path d="M42 6v24" stroke="M" stroke-width="2.4"/><path d="M42 6H31v8h11z" fill="A"/>',
   factory:'<path d="M3 43V21l21-11 21 11v22z" fill="M"/><rect x="14" y="27" width="20" height="16" fill="#25282c"/><path d="M14 31h20M14 35h20M14 39h20" stroke="#e8b830" stroke-width="1.6"/><path d="M3 21l21-11 21 11" stroke="A" stroke-width="3" fill="none"/>',
   pillbox:'<path d="M5 41a19 17 0 0 1 38 0z" fill="M"/><rect x="13" y="29" width="22" height="3.5" fill="#25282c"/><circle cx="24" cy="21" r="3.5" fill="A"/>',
@@ -1898,9 +1902,9 @@ const IC={
   artillery:'<rect x="9" y="25" width="24" height="6" fill="M"/><path d="M22 26L44 9l2 3-21 18z" fill="M"/><circle cx="21" cy="34" r="7" fill="#25282c" stroke="M" stroke-width="2"/><rect x="2" y="30" width="14" height="3" fill="M"/><rect x="9" y="25" width="24" height="2.5" fill="A"/>',
   paladin:'<rect x="3" y="32" width="38" height="9" rx="4.5" fill="#25282c" stroke="M" stroke-width="2"/><rect x="5" y="24" width="34" height="8" fill="M"/><rect x="9" y="17" width="16" height="8" fill="M"/><path d="M20 20L45 6l1.5 3L22 24z" fill="M"/><rect x="5" y="24" width="34" height="2.5" fill="A"/>',
   mcv:'<rect x="2" y="32" width="44" height="9" rx="4.5" fill="#25282c" stroke="M" stroke-width="2"/><rect x="4" y="22" width="30" height="10" fill="M"/><rect x="34" y="16" width="11" height="16" fill="M"/><path d="M8 22V12h20" stroke="#e8b830" stroke-width="2.6" fill="none"/><rect x="4" y="22" width="30" height="3" fill="A"/>',
-  purify:'<path d="M24 4l10 14-10 26-10-26z" fill="#f0c030"/><path d="M14 18h20" stroke="#25282c" stroke-width="1.5"/><path d="M38 30v12M32 36h12" stroke="A" stroke-width="3.5"/>',
+  drills:'<path d="M24 4l10 14-10 26-10-26z" fill="#f0c030"/><path d="M14 18h20" stroke="#25282c" stroke-width="1.5"/><path d="M38 30v12M32 36h12" stroke="A" stroke-width="3.5"/>',
   grid:'<path d="M27 3L12 26h10l-4 19 17-25H25l4-17z" fill="M"/><path d="M4 40h8M36 40h8" stroke="A" stroke-width="3"/>',
-  fastharv:'<rect x="12" y="30" width="34" height="9" rx="4.5" fill="#25282c" stroke="M" stroke-width="2"/><path d="M14 30V19h18l4 11z" fill="#c9a33a"/><path d="M2 20h8M4 26h8M2 32h8" stroke="A" stroke-width="2.6"/>',
+  supply:'<rect x="4" y="20" width="26" height="18" rx="2" fill="M"/><path d="M30 25h8l6 7v6H30z" fill="M"/><circle cx="12" cy="40" r="4" fill="#25282c" stroke="M" stroke-width="2"/><circle cx="36" cy="40" r="4" fill="#25282c" stroke="M" stroke-width="2"/><path d="M17 8v10M12 13h10" stroke="A" stroke-width="3.4"/>',
   armor:'<path d="M24 3l17 6v13c0 11-8 18-17 22C15 40 7 33 7 22V9z" fill="M"/><path d="M24 10l10 4v8c0 7-5 11-10 14z" fill="A"/>',
   train:'<path d="M8 30l16-10 16 10v7L24 27 8 37z" fill="M"/><path d="M8 18l16-10 16 10v7L24 15 8 25z" fill="A"/>',
   optics:'<circle cx="15" cy="26" r="9" fill="none" stroke="M" stroke-width="4"/><circle cx="33" cy="26" r="9" fill="none" stroke="M" stroke-width="4"/><path d="M22 24h4" stroke="M" stroke-width="4"/><circle cx="15" cy="26" r="3" fill="A"/><circle cx="33" cy="26" r="3" fill="A"/>',
@@ -1913,7 +1917,7 @@ const ST={atk:'<path d="M12 2v6M12 16v6M2 12h6M16 12h6"/><circle cx="12" cy="12"
 const sti=k=>`<svg viewBox="0 0 24 24" class="sti">${ST[k]}</svg>`;
 const ARMN={inf:'infantry',veh:'vehicles',bld:'buildings'};
 function vsLine(k){const v=UT[k].vs||{};const st=Object.keys(v).filter(a=>v[a]>=1.3).map(a=>ARMN[a]),wk=Object.keys(v).filter(a=>v[a]<=.7).map(a=>ARMN[a]);
-  if(!UT[k].atk)return '<div class="vs"><span class="nt">Doesn\'t attack</span></div>';return `<div class="vs">${st.length?`<span class="good">Strong vs ${st.join(', ')}</span>`:''}${wk.length?`<span class="bad">Weak vs ${wk.join(', ')}</span>`:''}</div>`}
+  if(!UT[k].atk)return UT[k].bld?'':'<div class="vs"><span class="nt">Doesn\'t attack</span></div>';return `<div class="vs">${st.length?`<span class="good">Strong vs ${st.join(', ')}</span>`:''}${wk.length?`<span class="bad">Weak vs ${wk.join(', ')}</span>`:''}</div>`}
 function statRow(k,u){const D=UT[k],o=u?u.owner:ME;const fake=u||{type:k,owner:o,hp:D.hp,perks:[]};
   const parts=[];if(D.atk)parts.push(`<span>${sti('atk')}${atkOf(fake)}</span>`);parts.push(`<span>${sti('def')}${D.def+cmdDef(fake)}</span>`);
   if(!D.bld)parts.push(`<span>${sti('mv')}${mvOf(fake)}</span>`);if(D.atk)parts.push(`<span>${sti('rng')}${rngOf(fake)}</span>`);if(D.bld&&D.pow)parts.push(`<span class="${D.pow>0?'good':'bad'}">${sti('pw')}${D.pow>0?'+':''}${D.pow}</span>`);
@@ -1924,7 +1928,7 @@ const nameOf=(k,o)=>k=='sw'?(swkOf(o??ME)||{n:'Superweapon'}).n:UT[k].n;
 const descOf=(k,o)=>k=='sw'?`Charges for 6 powered turns, then hits anywhere you choose: ${({storm:'a lightning storm',nuke:'a nuclear missile',tornado:'a fire tornado',meteor:'a meteor strike'})[(swkOf(o??ME)||{}).k]||'a strike'}. Everyone is warned when it is built.`:UT[k].d;
 // ---- the bottom tray ----
 function cmdSheet(mine){
-  if(PLC&&mine)return `<div class="cmdh"><div class="cic">${ico(PLC,COLS[ME][1])}</div><div class="ctl"><b>Place ${nameOf(PLC)}</b><span>Tap a highlighted tile near your base.</span></div><button class="x" data-cpx="1">Cancel</button></div>`;
+  if(PLC&&mine)return `<div class="cmdh"><div class="cic">${ico(PLC,COLS[ME][1])}</div><div class="ctl"><b>Place ${nameOf(PLC)}</b><span>${PLC=='mine'?'Tap a glowing resource tile.':'Tap a highlighted tile near your base.'}</span></div><button class="x" data-cpx="1">Cancel</button></div>`;
   if(sel&&sel.kind=='u'&&sel.u.hp>0)return unitCard(sel.u,mine);
   if(sel&&sel.kind=='l')return tileCard(sel.tile);
   if(TRAY&&mine)return trayHtml();return ''}
@@ -1932,11 +1936,11 @@ function trayHtml(){const o=ME,tabs=[['base','Base','cy'],['inf','Infantry','bar
   const ready=t=>producerOf(o,t=='base'?'power':t=='inf'?'rifle':'tank').length>0;
   let h=`<div class="tabs">${tabs.map(([k,n,p])=>`<button data-tab="${k}" class="${TRAY==k?'on':''}">${n}${hasB(o,p)&&ready(k)?'<i class="dot"></i>':''}</button>`).join('')}<button class="x" data-trx="1" aria-label="Close">${'✕'}</button></div><div class="tiles">`;
   for(const k of listFor(TRAY,o)){const why=cmdWhy(o,k),lock=why&&/^Needs|^Another/.test(why),poor=why&&/credits/.test(why),busyP=why&&!lock&&!poor;
-    h+=`<button class="tile ${PICK==k?'pk':''} ${lock?'lk':poor?'pr':busyP?'bz':''}" data-pk="${k}">${ico(lock?'lock':k,COLS[o][1],lock?'#6d757c':undefined)}<span class="tn">${nameOf(k).replace('Construction ','').replace(' squad','')}</span><span class="tp">${lock?'Locked':cmdCost(o,k)}</span></button>`}
+    h+=`<button class="tile ${PICK==k?'pk':''} ${lock?'lk':poor?'pr':busyP?'bz':''}" data-pk="${k}">${ico(lock?'lock':k,COLS[o][1],lock?'#6d757c':undefined)}<span class="tn">${nameOf(k).replace('Construction ','').replace(' squad','')}</span><span class="tp">${lock?'Locked':cmdCost(o,k)}</span>${k=='mine'?`<i class="spots">${placeTiles(o,'mine').length}</i>`:''}</button>`}
   h+='</div>';
   if(PICK&&tabOf(PICK)==TRAY){const k=PICK,why=cmdWhy(o,k);h+=`<div class="pick"><div class="pt"><b>${nameOf(k)}</b>${statRow(k)}</div>${vsLine(k)}<p>${descOf(k)}</p>
     ${why?`<div class="why">${why}</div>`:`<button class="pri" data-go="${k}">${UT[k].bld?'Place':'Build'} <span class="cr">${cmdCost(o,k)}</span></button>`}</div>`}
-  else h+=`<div class="hint">${TRAY=='base'?'Structures go within '+buildR(o)+' tiles of your base. One per turn per Construction Yard.':TRAY=='inf'?'Each barracks trains one squad per turn.':'Each war factory builds one vehicle per turn.'}</div>`;
+  else h+=`<div class="hint">${TRAY=='base'?'Mines go on glowing resource tiles, as many as you can afford. Other structures: one per turn, within '+buildR(o)+' tiles of your base.':TRAY=='inf'?'Each barracks trains one squad per turn.':'Each war factory builds one vehicle per turn.'}</div>`;
   return h}
 function unitCard(u,mine){const D=UT[u.type],my=u.owner==ME,o=u.owner;let acts='',tip='';
   const hpP=Math.max(0,u.hp/hpMax(u));let extra='';
@@ -1944,7 +1948,9 @@ function unitCard(u,mine){const D=UT[u.type],my=u.owner==ME,o=u.owner;let acts='
     if(my&&mine){if(D.from=='cy'||u.type=='cy'){}const tab=u.type=='cy'?'base':u.type=='barracks'?'inf':u.type=='factory'?'veh':null;if(tab)acts+=`<button class="sec" data-tab="${tab}">${u.built?'Used this turn':'Build here'}</button>`;
       if(u.type=='sw'&&swReady(o))acts+=`<button class="pri" data-fire="1">Fire ${nameOf('sw',o)}</button>`;
       const rw=repairWhy(u);acts+=`<button class="sec" data-rep="1" ${rw?'disabled':''}>Repair <span class="cr">3</span></button>`;if(u.type!='cy'||cntB(o,'cy')>1)acts+=`<button class="sec dang" data-sell="1">Sell <span class="cr">+${Math.floor(cmdCost(o,u.type)/2)}</span></button>`}}
-  else if(my&&mine){if(u.type=='harv')tip=`Carrying ${u.load||0}/${harvCap(u)} ore. Works on its own at the start of each turn. You can still drive it yourself.`;
+  if(u.type=='mine'&&T[u.tile].ore)tip=`${RESN[T[u.tile].ore.k]}. Pays <b>+${mineVal(u.tile,o)}</b> credits to ${my?'you':COLS[o][0]} every turn.${my?'':' Destroy it, or capture it with an engineer.'}`;
+  else if(my&&mine){const mh=canPlace(o,'mine',u.tile),mn=!mh&&u.tile!=null&&T[u.tile].nb.some(b=>canPlace(o,'mine',b)),mw=cmdWhy(o,'mine');
+    if((mh||mn)&&!/^Needs/.test(mw||''))acts+=`<button class="pri" ${mh?'data-bmh="1"':'data-bmn="1"'} ${mw&&/credits/.test(mw)?'disabled':''}>${mh?'Build mine here':'Build mine next to it'} <span class="cr">${cmdCost(o,'mine')}</span></button>`;
     if(engTargets(u).length)acts+=`<button class="pri" data-eng="1">Capture ${engTargets(u)[0].b?nameOf(engTargets(u)[0].b.type,engTargets(u)[0].b.owner):'oil derrick'}</button>`;
     if(mcvOK(u))acts+=`<button class="pri" data-mcv="1">Deploy base here</button>`;if(campAt(u))acts+=`<button class="sec" data-camp="1">Attack bandit camp</button>`;
     if(!tip)tip=u.acted?'Done for this turn.':targets(u).length?'Tap an enemy outlined in red to attack.':!u.moved?'Tap an outlined tile to move.':'Moved. It can still attack if an enemy is in range.'}
@@ -1952,8 +1958,9 @@ function unitCard(u,mine){const D=UT[u.type],my=u.owner==ME,o=u.owner;let acts='
     <div class="hpl"><i style="width:${hpP*100}%;background:${hpP>.5?'#5ccb6c':hpP>.25?'#f2c230':'#ff4a3d'}"></i><span>${u.hp}/${hpMax(u)}</span></div>${statRow(u.type,u)}${vsLine(u.type)}${extra}
     ${tip?`<p class="tip">${tip}</p>`:`<p class="tip">${descOf(u.type,o)}</p>`}${acts?`<div class="acts">${acts}</div>`:''}`}
 function tileCard(i){const t=T[i];let n=TERN[terOf(t)]||'Ground',d='Open ground.';
-  if(t.ore){n=t.ore.k=='gem'?'Gem field':'Ore field';d=`${t.ore.a} left. Harvesters collect it automatically. ${t.ore.k=='gem'?'Gems are worth double.':''}`}
-  else if(t.bld=='derrick'){const ow=t.dOwner;n='Oil derrick';d=(ow>=0?(ow==ME?'Yours':COLS[ow][0]+"'s")+'. ':'Neutral. ')+'+3 credits every turn to whoever owns it. Capture it with an engineer.'}
+  if(t.ore){n=RESN[t.ore.k];const v=mineVal(i,ME),ok=S.cur==ME&&canPlace(ME,'mine',i),w=cmdWhy(ME,'mine');d=`Build a mine here for <b>+${v}</b> credits every turn.`;
+    const btn=ok?`<div class="acts"><button class="pri" data-bm="${i}" ${w&&/credits/.test(w)?'disabled':''}>Build mine <span class="cr">${cmdCost(ME,'mine')}</span></button></div>`:`<p class="why">${S.cur!=ME?'Wait for your turn.':'Too far away. Move any unit next to it, or build your base closer.'}</p>`;
+    return `<div class="cmdh"><div class="cic">${resIco(t.ore.k)}</div><div class="ctl"><b>${n}</b><span>${d}</span></div><button class="x" data-x="1">✕</button></div>${btn}`}
   else if(t.camp){n='Bandit camp';d=`${t.camp.hp}/${t.camp.max} health. Shoots units next to it. Destroy it for 12 credits.`}
   else if(t.ruin){n='Ancient ruins';d='Drive any unit onto it to explore.'}
   else if(t.type!='land')n=t.lake?'Lake':'Sea',d='Land units can\'t cross water.';
@@ -1968,24 +1975,28 @@ function cmdBind(){const Q2=s=>[...document.querySelectorAll('#sheet '+s+',#foot
   Q2('[data-trx]').forEach(b=>b.onclick=()=>{TRAY=null;PICK=null;refresh()});
   Q2('[data-pk]').forEach(b=>b.onclick=()=>{PICK=b.dataset.pk;snd('sel');refresh()});
   Q2('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;if(UT[k].bld){PLC=k;TRAY=null;PICK=null;snd('sel');refresh();return}const u=cmdProduce(ME,k);if(u){snd('ok');floatAt(u.tile,'New '+UT[k].n.toLowerCase(),'#ffffff');refresh()}});
+  const bm=i=>{const nu=cmdProduce(ME,'mine',i);if(nu){sel=null;snd('lv');fxAt(i,'cap',COLS[ME][1]);floatAt(i,'Mine built · +'+mineVal(i,ME)+' a turn','#ffffff');refresh()}};
+  Q2('[data-bm]').forEach(b=>b.onclick=()=>bm(+b.dataset.bm));
+  Q2('[data-bmh]').forEach(b=>b.onclick=()=>bm(sel.u.tile));
+  Q2('[data-bmn]').forEach(b=>b.onclick=()=>{const ts=T[sel.u.tile].nb.filter(x=>canPlace(ME,'mine',x));if(ts.length==1)return bm(ts[0]);PLC='mine';sel=null;TRAY=null;snd('sel');refresh()});
   Q2('[data-cpx]').forEach(b=>b.onclick=()=>{PLC=null;TRAY='base';refresh()});
   Q2('[data-rep]').forEach(b=>b.onclick=()=>{if(repairB(sel.u)){snd('ok');floatAt(sel.u.tile,'Repaired','#9fe59b');refresh()}});
   Q2('[data-sell]').forEach(b=>b.onclick=()=>{if(b.textContent.startsWith('Sure')){if(sellB(sel.u)){snd('gold');sel=null;refresh()}}else b.innerHTML='Sure? Sell'});
   Q2('[data-eng]').forEach(b=>b.onclick=()=>{const u=sel.u,tg=engTargets(u)[0];if(!tg)return;engCapture(u,tg);snd('lv');banner('Captured!');sel=null;afterAction()});
   Q2('[data-mcv]').forEach(b=>b.onclick=()=>{if(deployMCV(sel.u)){snd('lv');sel=null;afterAction()}});
   Q2('[data-fire]').forEach(b=>b.onclick=()=>{SW={k:swkOf(ME).k,tile:null,real:true};sel=null;refresh()})}
-function cmdHud(){const o=ME,p=pw(o),low=p.u>p.p;{let inc=2*cntB(o,'cy');for(const t of T)if(t.bld=='derrick'&&t.dOwner==o)inc+=3;$('#vI').textContent='+'+inc;$('#vT').textContent='T'+S.round+(cfg.limit?'/'+cfg.limit:'');$('#sun').querySelector('canvas').style.display='none'}const el=$('#pwr');el.style.display='';el.classList.toggle('low',low);
+function cmdHud(){const o=ME,p=pw(o),low=p.u>p.p;{const inc=cmdInc(o);$('#vI').textContent='+'+inc;$('#vT').textContent='T'+S.round+(cfg.limit?'/'+cfg.limit:'');$('#sun').querySelector('canvas').style.display='none'}const el=$('#pwr');el.style.display='';el.classList.toggle('low',low);
   $('#pwv').textContent=p.p-p.u>=0?'+'+(p.p-p.u):(p.p-p.u)+'';$('#pwb').style.width=Math.min(100,p.p?p.u/p.p*100:100)+'%';
   const swb=$('#swb');const has=hasB(o,'sw');swb.style.display=has&&S.cur==ME&&!S.over?'':cfg.sw&&S.cur==ME?'':'none';
   if(has){swb.classList.toggle('rdy',swReady(o));swb.dataset.c=(S.swc[o]||0)+'/6'}else swb.dataset.c='';
-  const foes=[...Array(S.np).keys()].filter(x=>!ally(x,o)&&!out(x));const gch=$('#gch');if(S.goal=='conquest'){gch.innerHTML=`Destroy all enemy structures · <b>${foes.length}</b> left`;gch.style.display=''}
+  const foes=[...Array(S.np).keys()].filter(x=>!ally(x,o)&&!out(x));const gch=$('#gch');if(S.goal=='conquest'){gch.innerHTML=`Destroy enemy bases · <b>${U.filter(u=>u.hp>0&&isB(u)&&u.type!='mine'&&!ally(u.owner,o)).length}</b> buildings left`;gch.style.display=''}
   const ens=[...Array(S.np).keys()].filter(x=>x!=o&&hasB(x,'sw'));$('#vS').innerHTML+=ens.map(x=>` <span class="swt" style="--c:${COLS[x][1]}">${nameOf('sw',x)} ${S.swc[x]||0}/6</span>`).join('')}
 // ---- placement highlight (drawn by the renderer) ----
 function drawPlace(a,t){if(!PLC||!S||S.cur!=ME)return;const pul=.5+.5*Math.sin(t*5);for(const i of placeTiles(ME,PLC)){const tl=T[i];top(a,tl,HT.land+.006,.1,C('#ff6b1a',.22+.18*pul));band(a,tl,HT.land+.008,.06,.14,C('#ff6b1a',.9))}}
 // ---- tech / field manual: pan + zoom graph ----
-const TT={base:{cols:[['cy'],['power'],['refinery','barracks'],['factory','pillbox'],['radar'],['turret','apower','techc'],['sw']]},
-  army:{cols:[['barracks','factory'],['rifle','rockets','jeep','buggy','tank','harv'],['radar'],['engineer','ranger','artillery','paladin','mcv'],['techc'],['htank','mammoth']]},
-  upg:{rows:[['eco','Economy',['purify','fastharv','grid']],['army','Army',['optics','train','armor']],['def','Defense',['concrete','repairs','barrels']]]}};
+const TT={base:{cols:[['cy'],['power'],['mine','barracks'],['factory','pillbox'],['radar'],['turret','apower','techc'],['sw']]},
+  army:{cols:[['barracks','factory'],['rifle','rockets','jeep','buggy','tank'],['radar'],['engineer','ranger','artillery','paladin','mcv'],['techc'],['htank','mammoth']]},
+  upg:{rows:[['eco','Economy',['drills','supply','grid']],['army','Army',['optics','train','armor']],['def','Defense',['concrete','repairs','barrels']]]}};
 let TV2={tab:'base',x:0,y:0,z:1,sel:null};
 function cmdTech(tab){TV2.tab=tab||TV2.tab;TV2.sel=null;const el=$('#tech');el.classList.add('on');renderTech(true)}
 function nodeState(k){const o=ME;if(UPG[k])return upg(o,k)?'done':upgWhy(o,k)&&/^Needs/.test(upgWhy(o,k))?'lock':'ok';if(UT[k].bld)return hasB(o,k)?'done':(UT[k].req||[]).every(r=>hasB(o,r))?'ok':'lock';
@@ -2025,13 +2036,28 @@ function renderTech(fit){const el=$('#tech'),{N,E}=techLayout();const pos=k=>N.f
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)last=null;if(moved<8){const g2=e.target.closest&&e.target.closest('[data-nk]');if(g2){TV2.sel=g2.dataset.nk;snd('sel');renderTech(false)}}};vw.onpointerup=up;vw.onpointercancel=up}
 function applyTV(){const g=$('#tg');if(g)g.setAttribute('transform',`translate(${TV2.x},${TV2.y}) scale(${TV2.z})`)}
 function cmdBrief(){return new Promise(r=>{const f=FAC[facOf(ME)]||{};open(`<div class="mt"><h2>Mission briefing</h2><span>${f.n||''} · ${f.ss||''}</span></div>
-  <div class="brl"><div><b>1</b><span><em>Win:</em> ${S.goal=='conquest'?'destroy every enemy structure.':GOALS[S.goal].d+' Destroying every enemy structure also wins.'}</span></div>
-  <div><b>2</b><span><em>Credits:</em> harvesters fill up at ore fields and drive back to your refinery on their own. Gems are worth double.</span></div>
+  <div class="brl"><div><b>1</b><span><em>Win:</em> ${S.goal=='conquest'?'destroy every enemy building (mines don\'t count).':GOALS[S.goal].d+' Destroying every enemy building also wins.'}</span></div>
+  <div><b>2</b><span><em>Credits:</em> build mines on the glowing ore, gem and oil tiles, inside your base zone or next to any of your units. Every mine pays each turn.</span></div>
   <div><b>3</b><span><em>Power:</em> power plants run everything. If use goes over supply, defenses and radar shut down.</span></div>
   <div><b>4</b><span><em>Build:</em> tap Build. Your Construction Yard places one structure a turn, and each barracks and factory makes one unit.</span></div>
   <div><b>5</b><span><em>Learn:</em> tap anything on the map, or open Tech, to see what it does, what it beats and what it needs.</span></div></div>
   ${S.mods.length?`<div class="brf"><b>Planet rules</b><span>${S.mods.map(k=>MODS[k].n+': '+MODS[k].d).join(' ')}</span></div>`:''}
   <div class="two"><button class="pri" data-ok="1">Deploy</button></div>`);card.querySelector('[data-ok]').onclick=()=>{closeM();r()}})}
+
+// ---- resource markers: every unclaimed resource tile shows what it pays; bright when you can build there now ----
+const RESC={ore:['#f0c030','#7a5a10'],gem:['#b07cff','#3e2470'],oil:['#ff9a3c','#1d1f22']};
+function resIco(k){const c=RESC[k][0];return `<svg viewBox="0 0 48 48">${k=='ore'?`<path d="M8 36l8-16 10 4 8-10 6 22z" fill="${c}"/><path d="M16 20l10 4 8-10" fill="none" stroke="#fff6" stroke-width="2"/>`:k=='gem'?`<path d="M24 6l14 12-14 24-14-24z" fill="${c}"/><path d="M10 18h28M24 6v36" stroke="#fff6" stroke-width="2"/>`:`<path d="M24 6c8 12 13 18 13 25a13 13 0 0 1-26 0c0-7 5-13 13-25z" fill="#2a2c30" stroke="${c}" stroke-width="3"/>`}</svg>`}
+function resGlyph(k,x,y,r){hx.beginPath();if(k=='ore'){hx.moveTo(x-r*.7,y+r*.45);hx.lineTo(x-r*.35,y-r*.25);hx.lineTo(x+.05*r,y-r*.05);hx.lineTo(x+r*.35,y-r*.5);hx.lineTo(x+r*.7,y+r*.45)}
+  else if(k=='gem'){hx.moveTo(x,y-r*.62);hx.lineTo(x+r*.55,y-r*.12);hx.lineTo(x,y+r*.62);hx.lineTo(x-r*.55,y-r*.12)}
+  else{hx.moveTo(x,y-r*.62);hx.bezierCurveTo(x+r*.62,y+r*.05,x+r*.45,y+r*.6,x,y+r*.6);hx.bezierCurveTo(x-r*.45,y+r*.6,x-r*.62,y+r*.05,x,y-r*.62)}hx.closePath();hx.fill()}
+function resMarks(){if(!CMD()||!S)return;const seen=S.seen[ME],my=S.cur==ME&&!S.over,pul=.5+.5*Math.sin(now()*4.5);
+  for(const t of T){if(!t.ore||!seen[t.id])continue;const b=t.unit&&isB(t.unit)?t.unit:null;const sp=scr(t.p,HT.land+TS*(b?2.6:1.5));if(!sp)continue;const v=RESV[t.ore.k]+(upg(b?b.owner:ME,'drills')?1:0),[c,dk]=RESC[t.ore.k];
+    if(b){const lb='+'+v;hx.font='800 11px Roboto Condensed,Arial Narrow,sans-serif';const w=hx.measureText(lb).width+16;hx.fillStyle='#000b';hx.beginPath();hx.roundRect(sp[0]-w/2,sp[1]-7,w,14,3);hx.fill();hx.fillStyle=COLS[b.owner][1];hx.fillRect(sp[0]-w/2,sp[1]-7,3,14);hx.fillStyle='#ffd23a';hx.fillText(lb,sp[0]+2,sp[1]+1);continue}
+    const can=my&&canPlace(ME,'mine',t.id),r=can?12:10;hx.globalAlpha=can?1:.82;
+    if(can){hx.strokeStyle=`rgba(255,255,255,${.25+.5*(1-pul)})`;hx.lineWidth=2;hx.beginPath();hx.arc(sp[0],sp[1],r+3+pul*5,0,6.283);hx.stroke()}
+    hx.fillStyle=dk;hx.beginPath();hx.arc(sp[0],sp[1],r+2,0,6.283);hx.fill();hx.fillStyle=can?'#ffffff':'#ffffff55';hx.beginPath();hx.arc(sp[0],sp[1],r+2,0,6.283);hx.lineWidth=2;hx.strokeStyle=can?'#fff':'#0008';hx.stroke();
+    hx.fillStyle=c;resGlyph(t.ore.k,sp[0],sp[1],r);
+    hx.font='800 12px Roboto Condensed,Arial Narrow,sans-serif';const lb='+'+v;const w=hx.measureText(lb).width+8,x0=sp[0]+r+1;hx.fillStyle=can?'#ffd23a':'#000c';hx.beginPath();hx.roundRect(x0,sp[1]-8,w,16,3);hx.fill();hx.fillStyle=can?'#111':'#ffd23a';hx.textAlign='left';hx.fillText(lb,x0+4,sp[1]+1);hx.textAlign='center';hx.globalAlpha=1}}
 
 }
 </script>
