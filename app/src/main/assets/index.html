@@ -278,6 +278,105 @@ button{border-radius:3px!important;letter-spacing:.02em}
  #foot .fb{font-size:13px!important;padding:0 6px!important;gap:3px!important}#foot .fb svg{display:none}
  .seg button{font-size:12.5px!important;padding:0 2px!important;letter-spacing:0!important}.orow .ol{font-size:11px!important}
  #sheet .bt .un{font-size:11px}#sheet .bdet .big{font-size:12.5px}}
+
+/* ===================== POLISH LAYER: one clean system for every screen ===================== */
+:root{--p0:#0d1013;--p1:#15191d;--p2:#1d2227;--p3:#262c32;--ln:#ffffff14;--ln2:#ffffff24;--tx:#eef1f4;--mu:#98a2ad;--gold:#ffcf3f;--acc:#ff6b1a;--ok:#4fd08a;--bad:#ff6a5a;--r:12px;--rs:9px;--sh:0 10px 30px #000a,0 2px 6px #0006;--spring:cubic-bezier(.2,1.4,.4,1);--out:cubic-bezier(.16,1,.3,1)}
+button{transition:transform .09s ease,background-color .15s,border-color .15s,opacity .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active{transform:scale(.95)}
+/* top bar */
+#tr .hc{height:34px!important;border-radius:999px!important;background:#0d1013cc!important;border:1px solid var(--ln)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 8px #0005}
+#tr .rb{height:36px!important;border-radius:11px!important;background:#0d1013cc!important;border:1px solid var(--ln)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#tr .hc.bump{animation:bump .42s var(--spring)}#tr .hc.dn{animation:dn .35s ease}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.18);box-shadow:0 0 0 3px #ffcf3f55}100%{transform:scale(1)}}
+@keyframes dn{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}60%{transform:translateX(3px)}}
+#contr>*{border-radius:999px!important;background:#0d1013b8!important;border:1px solid var(--ln)!important;border-left:3px solid var(--gold)!important;padding:3px 10px!important}
+/* bottom sheet */
+#sheet{background:var(--p1)!important;border:1px solid var(--ln)!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;box-shadow:0 -12px 34px #000a!important;padding:14px 14px 10px!important}
+#sheet::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:#ffffff26;margin:-6px auto 8px}
+#sheet.enter{animation:sheetIn .34s var(--out)}@keyframes sheetIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#sheet .hd .tl b{font:800 20px/1.1 var(--fc)!important;letter-spacing:.02em}#sheet .sub{color:var(--mu)!important}
+#sheet .x{border-radius:var(--rs)!important;background:var(--p3)!important;border:0!important;color:var(--tx)!important;font:700 12px var(--fc)!important;letter-spacing:.06em;height:34px!important;padding:0 12px!important}
+#sheet .note{background:#ffffff08!important;border:0!important;border-radius:var(--rs)!important;color:var(--mu)!important}
+#sheet .grow .gb,#sheet .grow .bar{border-radius:99px!important;overflow:hidden}
+#sheet .up,#sheet .big,#sheet .go,#sheet .pri{border-radius:var(--rs)!important}
+#sheet .big.go,#sheet .pri,#sheet .up{background:var(--acc)!important;color:#fff!important;border:0!important;box-shadow:0 4px 0 #b4430b,0 6px 14px #ff6b1a33!important;font:800 15px var(--fc)!important;letter-spacing:.04em;text-transform:uppercase}
+#sheet .big.go:active,#sheet .up:active{box-shadow:0 1px 0 #b4430b!important;transform:translateY(3px) scale(.98)}
+#sheet .big.go:disabled,#sheet .up:disabled{background:var(--p3)!important;color:var(--mu)!important;box-shadow:none!important;text-transform:none;font:600 13px/1.2 var(--fb,inherit)!important;letter-spacing:0}
+#sheet .big.sec2{background:var(--p3)!important;border:1px solid var(--ln2)!important;color:var(--tx)!important;border-radius:var(--rs)!important}
+/* build tiles */
+#sheet .grid,#sheet .grid.bg{grid-template-columns:repeat(4,1fr)!important;gap:7px!important}
+#sheet .bt{position:relative;border-radius:11px!important;background:var(--p2)!important;border:1px solid var(--ln)!important;padding:8px 3px 7px!important;gap:3px!important}
+#sheet.enter .bt{animation:tileIn .32s var(--spring) both;animation-delay:calc(var(--i,0)*25ms)}
+#sheet .bt svg{width:40px!important;height:24px!important;filter:drop-shadow(0 2px 2px #0008)}
+#sheet .bt .un{font:700 11.5px/1.05 var(--fc)!important;color:var(--tx)}
+#sheet .bt .cost{font:800 12px var(--fc)!important;background:#0d1013;border-radius:99px;padding:1px 7px;color:var(--gold)!important}#sheet .bt .cost.no{color:var(--bad)!important}
+#sheet .bt.on{border-color:var(--acc)!important;background:#2a1d14!important;box-shadow:0 0 0 1px var(--acc),0 6px 16px #ff6b1a2e!important;transform:translateY(-2px)}
+#sheet .bt.off{opacity:.42}#sheet .bt.uq::after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--gold)}#sheet .bt.uq{border-top:1px solid var(--ln)!important}
+@keyframes tileIn{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+#sheet .bdet{border-radius:var(--r)!important;background:var(--p2)!important;border:1px solid var(--ln)!important;padding:10px!important;margin-top:9px!important;animation:fadeUp .25s var(--out)}
+#sheet .bdet.hint{background:transparent!important;border:1px dashed var(--ln2)!important;justify-content:center;text-align:center;animation:none}
+@keyframes fadeUp{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+#sheet .bdt b{font:800 16px var(--fc)!important;letter-spacing:.02em}
+#sheet .bdt .st{display:flex!important;flex-wrap:wrap;gap:4px;margin:4px 0 3px}#sheet .bdt .st i{font-style:normal;background:#0d1013;border-radius:6px;padding:2px 6px;font:700 11.5px var(--fc);color:var(--tx);letter-spacing:.03em}#sheet .bdt .st i em{color:var(--mu);font-style:normal;margin-right:3px}
+/* footer */
+#foot{gap:7px!important;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px)!important;background:linear-gradient(#0d101300,#0d1013 35%)!important}
+#foot .fb{height:50px!important;border-radius:13px!important;background:var(--p2)!important;border:1px solid var(--ln)!important;color:var(--tx)!important;font:800 14px var(--fc)!important;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 3px 0 #0008}
+#foot .fb.ico{flex:0 0 50px!important;width:50px;padding:0!important;justify-content:center}#foot .fb.ico svg{width:22px;height:22px}
+#foot .fb.end{background:var(--acc)!important;border:0!important;color:#fff!important;box-shadow:0 4px 0 #b4430b,0 8px 18px #ff6b1a40!important;flex:1.4!important}
+#foot .fb.end:active{box-shadow:0 1px 0 #b4430b!important;transform:translateY(3px)}
+#foot .fb:disabled{opacity:.38}#foot .fb .cnt{background:var(--acc);color:#fff;border-radius:99px;font-style:normal;padding:0 6px;font-size:12px;margin-left:3px}
+#foot .fb.tech{position:relative}#foot .fb.tech.rdy::after{content:'';position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #ffcf3f33;animation:dot 1.4s ease-in-out infinite}
+@keyframes dot{50%{box-shadow:0 0 0 6px #ffcf3f00}}
+/* modal */
+#modal .card{background:var(--p1)!important;border:1px solid var(--ln)!important;border-radius:20px!important;box-shadow:var(--sh)!important}
+#modal.on .card{animation:popIn .36s var(--spring)}@keyframes popIn{from{transform:scale(.9) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+#modal .card h2{font:800 26px/1.05 var(--fc)!important;letter-spacing:.02em}
+#modal .card .pri,#modal .card .go{background:var(--acc)!important;border:0!important;border-radius:12px!important;color:#fff!important;box-shadow:0 4px 0 #b4430b!important}
+#modal .card .sec{background:var(--p3)!important;border:1px solid var(--ln2)!important;border-radius:12px!important;color:var(--tx)!important}
+#modal .seg{background:var(--p0)!important;border-radius:11px!important;padding:3px!important;gap:3px!important;border:1px solid var(--ln)!important}
+#modal .seg button{border-radius:8px!important;border:0!important;background:transparent!important;color:var(--mu)!important}
+#modal .seg button.on{background:var(--p3)!important;color:#fff!important;box-shadow:inset 0 0 0 1px var(--ln2),0 2px 6px #0006}
+.doc{border-radius:14px!important;animation:popIn .4s var(--spring) both}.docs .doc:nth-child(2){animation-delay:.06s}.docs .doc:nth-child(3){animation-delay:.12s}
+.capc{border-radius:12px!important}
+/* banner & coach */
+#banner.on{animation:banner .5s var(--spring)}@keyframes banner{from{transform:translate(-50%,-10px) scale(.85);opacity:0}}
+#coach{border-radius:14px!important}
+/* tech screen */
+#tt{position:fixed;inset:0;z-index:25;background:#0b0e11f7;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px);color:var(--tx)}
+#tt.on{display:flex}#tt.on.anim{animation:ttIn .38s var(--out)}@keyframes ttIn{from{transform:translateY(30px);opacity:0}}
+.tth{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tth b{font:800 26px var(--fc);letter-spacing:.02em}.tth .tg{display:flex;align-items:center;gap:5px;font:800 16px var(--fc);color:var(--gold);background:var(--p2);border-radius:99px;padding:3px 10px}.tth .tg i{width:11px;height:11px;border-radius:50%;background:var(--gold)}
+.tth .x{margin-left:auto;background:var(--p3);border:0;border-radius:var(--rs);color:var(--tx);font:700 12px var(--fc);letter-spacing:.06em;height:34px;padding:0 12px;text-transform:uppercase}.tth .tnote{order:9;width:100%;color:var(--mu);font-size:12.5px;margin-top:-2px}
+.tcols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;flex:1;min-height:0}
+.tc{display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 14%,transparent),transparent 60%);border-radius:14px;padding:8px 6px;border:1px solid var(--ln)}
+.tc h4{margin:0 0 6px;text-align:center;font:800 13px var(--fc);letter-spacing:.12em;text-transform:uppercase;color:var(--bc)}
+.tline{display:block;width:3px;height:12px;margin:0 auto;background:#ffffff1f;border-radius:2px}.tline.on{background:var(--bc)}
+.tor{display:flex;flex-direction:column;gap:4px;align-items:stretch}.tor em{text-align:center;font:800 10px var(--fc);letter-spacing:.14em;color:var(--mu);font-style:normal}
+.tn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px 6px;border-radius:12px;background:var(--p2);border:1px solid var(--ln);color:var(--tx)}
+#tt.anim .tn{animation:tileIn .36s var(--spring) both;animation-delay:calc(var(--i)*30ms)}
+.tn .ti{display:grid;place-items:center;width:34px;height:26px;color:var(--bc);font-style:normal}.tn .ti svg{width:100%;height:100%}
+.tn b{font:800 11.5px/1.05 var(--fc);letter-spacing:.02em;text-transform:uppercase;text-align:center}.tn span{font:800 11px var(--fc);color:var(--gold)}
+.tn.s-done{background:color-mix(in srgb,var(--bc) 30%,var(--p2));border-color:var(--bc)}.tn.s-done span{color:#fff}.tn.s-done .ti{color:#fff}
+.tn.s-lock{opacity:.45}.tn.s-lock span{color:var(--mu)}.tn.s-gone{opacity:.3}.tn.s-gone b{text-decoration:line-through}.tn.s-gone span{color:var(--mu)}
+.tn.can{box-shadow:0 0 0 1px var(--bc),0 0 14px color-mix(in srgb,var(--bc) 35%,transparent)}
+.tn.sel{outline:2px solid #fff;outline-offset:1px;transform:translateY(-2px)}
+.tn.just{animation:learned .7s var(--spring)}@keyframes learned{0%{transform:scale(1)}30%{transform:scale(1.2);box-shadow:0 0 0 8px color-mix(in srgb,var(--bc) 40%,transparent)}100%{transform:scale(1)}}
+.tdet{margin-top:10px;display:flex;gap:10px;align-items:center;background:var(--p1);border:1px solid var(--ln);border-left:4px solid var(--bc,var(--acc));border-radius:14px;padding:11px 12px;animation:fadeUp .25s var(--out)}
+.tdet.hint{border:1px dashed var(--ln2);color:var(--mu);font-size:13px;justify-content:center;text-align:center;animation:none}
+.tdt{flex:1;min-width:0;font-size:13px;line-height:1.35;color:#c8cfd6}.tdt small{display:block;font:700 10.5px var(--fc);letter-spacing:.1em;text-transform:uppercase;color:var(--bc)}.tdt b{display:block;font:800 18px var(--fc);color:#fff;letter-spacing:.02em}
+.uks{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.uk{display:inline-flex;align-items:center;gap:4px;background:#0d1013;border-radius:7px;padding:2px 7px;font:700 11.5px var(--fc);color:#fff}.uk svg{width:24px;height:14px}
+.tdet .big{flex:0 0 auto;max-width:44%;min-height:46px;border-radius:12px;background:var(--acc);border:0;color:#fff;font:800 14px var(--fc);letter-spacing:.04em;text-transform:uppercase;padding:4px 12px;box-shadow:0 4px 0 #b4430b}
+.tdet .big:disabled{background:var(--p3);color:var(--mu);box-shadow:none;text-transform:none;font:600 12.5px/1.2 inherit}.tok{font:800 14px var(--fc);color:var(--ok);text-transform:uppercase;letter-spacing:.06em}
+#tt{background:#0b0e11!important}
+#tt .tn{height:auto!important;min-height:0!important;max-height:none!important;line-height:1.1;overflow:visible}
+#foot .fb.ico svg{display:block!important}
+#sheet .bdt .st .sc{display:inline-block;font-style:normal;background:#0d1013;border-radius:6px;padding:2px 7px;font:700 11.5px var(--fc);color:var(--tx);letter-spacing:.03em}#sheet .bdt .st .sc em{color:var(--mu);font-style:normal;margin-right:4px;font-weight:700}
+#sheet .bdt .st{background:none!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important}
+#tt .tdet .big{background:var(--acc)!important;color:#fff!important;border:0!important}#tt .tdet .big:disabled{background:var(--p3)!important;color:var(--mu)!important}
+#foot{background:var(--p1)!important}#sheet{max-height:68vh!important}
+#sheet .grid:not(.bg){grid-template-columns:repeat(5,1fr)!important;gap:5px!important}#sheet .grid:not(.bg) .bt{padding:6px 2px 5px!important}#sheet .grid:not(.bg) .bt svg{width:34px!important;height:20px!important}#sheet .grid:not(.bg) .bt .un{font-size:10.5px!important}
+#sheet .bdt .st{flex-wrap:nowrap!important;overflow:hidden}#sheet .bdt .st .sc{padding:2px 5px;font-size:11px}#sheet .bdt .st .sc em{margin-right:3px}
+#sheet .note.quiet{display:none}
+#sheet .bdt .st{flex-wrap:wrap!important;overflow:visible}#sheet .bdt .st .sc{flex:0 0 auto}#sheet .grid:not(.bg) .bt .un{font-size:10px!important;letter-spacing:0!important;text-overflow:clip!important}
 </style>
 </head>
 <body>
@@ -529,8 +628,8 @@ const mvOf=u=>UT[u.type].bld?0:Math.max(1,(hasLM(u.owner,'observ')&&!UT[u.type].
 const wondersOf=o=>S&&S.wonders?S.wonders.filter(w=>w.owner==o).map(w=>w.kind):[];
 const cloaked=o=>false;
 const unitAvail=(o,k)=>{const D=UT[k];if(D.uniq)return facOf(o)==D.uniq;return !UREQ[k]||has(o,UREQ[k])};
-const techCost=(o,k)=>({1:6,2:10,3:15})[TECH[k].t]+3*Math.max(0,portsOf(o).length-1);
-function canResearch(o,k){if(has(o,k))return 'Already known';const R=TECH[k].req;if(R&&!has(o,R))return 'Needs '+TECH[R].n;if(S.gold[o]<techCost(o,k))return 'Not enough gold';return ''}
+const techCost=(o,k)=>({1:6,2:12,3:18})[TECH[k].t]+2*Object.keys(TECH).filter(x=>has(o,x)).length;
+function canResearch(o,k){if(has(o,k))return 'Already known';if(TECH[k].x&&has(o,TECH[k].x))return 'You chose '+TECH[TECH[k].x].n;const R=TECH[k].req;if(R&&!has(o,R))return 'Needs '+TECH[R].n;if(S.gold[o]<techCost(o,k))return 'Not enough gold';return ''}
 function research(o,k){if(canResearch(o,k))return false;S.gold[o]-=techCost(o,k);learn(o,k);return true}
 function learn(o,k){S.tech[o][k]=true;if(k=='carto'&&S.seen[o]){for(const t of T)if(t.pent)for(const x of[t.id,...t.nb])S.seen[o][x]=1}if(k=='ironw')for(const u of unitsOf(o))u.hp+=3;S.ver++}
 function contractEv(o,k){if(!S.contracts||!S.contracts[o])return;for(const c of S.contracts[o]){if(!c.done&&c.k==k){c.done=true;S.gold[o]+=c.r;if(S.human[o]){banner('Contract done: +'+c.r+' gold');snd('gold')}}}}
@@ -565,7 +664,7 @@ function reveal(o){if(!S.seen[o])return;const V=visSet(o);for(let i=0;i<T.length
 function spawn(type,owner,tile){const u={id:uid++,type,owner,tile,hp:UT[type].hp,moved:false,acted:false,cargo:[],anim:null,from:null};U.push(u);T[tile].unit=u;S.ver++;return u}
 function freeSeaNear(p){for(const b of T[p].nb)if(T[b].type!='land'&&!T[b].unit)return b;return -1}
 const buildsPer=P=>(T.some(x=>x.bld=='dockb'&&x.isle==T[P.tile].isle)?2:1)+(P.spec=='yard'?1:0)+(T.some(x=>x.bld=='factory'&&x.isle==T[P.tile].isle)?1:0);
-function canBuild(P,type){const o=P.owner;if(!unitAvail(o,type))return UT[type].uniq?'Another faction\'s ship':'Needs the '+DOC[UREQ[type]].n+' doctrine';if(type=='levi'&&unitsOf(o).some(u=>u.type=='levi'))return 'Only one Leviathan at a time';if(type=='galleon'&&!CMD()&&P.level<3&&!isleImps(P).some(t=>t.bld=='dockb'))return 'Needs a level 3 port or a Dock on its island';if((P.built|0)>=buildsPer(P))return 'This port has built all it can this turn';if(S.gold[o]<costOf(o,type,P))return 'Not enough gold';if(unitsOf(o).length>=fleetCap(o))return 'Fleet is full: grow or capture ports';if(UT[type].land&&S.world=='ocean')return 'Only on worlds with land units';if(!UT[type].land&&S.world=='land')return 'No ships on this world';if(freeNear(P.tile,!!UT[type].land)<0)return UT[type].land?'No free land next to this city':'No free water next to the port';return ''}
+function canBuild(P,type){const o=P.owner;if(!unitAvail(o,type))return UT[type].uniq?'Another faction\'s ship':'Research '+TECH[UREQ[type]].n;if(type=='levi'&&unitsOf(o).some(u=>u.type=='levi'))return 'Only one Leviathan at a time';if((P.built|0)>=buildsPer(P))return 'This port has built all it can this turn';if(S.gold[o]<costOf(o,type,P))return 'Not enough gold';if(unitsOf(o).length>=fleetCap(o))return 'Fleet is full: grow or capture ports';if(UT[type].land&&S.world=='ocean')return 'Only on worlds with land units';if(!UT[type].land&&S.world=='land')return 'No ships on this world';if(freeNear(P.tile,!!UT[type].land)<0)return UT[type].land?'No free land next to this city':'No free water next to the port';return ''}
 function build(P,type){if(canBuild(P,type))return null;S.gold[P.owner]-=costOf(P.owner,type,P);P.built=(P.built|0)+1;contractEv(P.owner,'build_'+type);const u=spawn(type,P.owner,freeNear(P.tile,!!UT[type].land));u.moved=true;u.acted=true;reveal(P.owner);return u}
 function zoc(o){const z=new Uint8Array(T.length);for(const e of U)if(e.hp>0&&!ally(e.owner,o)&&canSee(o,e)){for(const b of T[e.tile].nb)z[b]=1}return z}
 function reach(u){const D=new Int16Array(T.length).fill(-1),par=new Int32Array(T.length).fill(-1);if(u.moved||u.acted)return{D,par};
@@ -680,7 +779,7 @@ function aiBuildType(o,P){const my=unitsOf(o),cnt=t=>my.filter(u=>u.type==t).len
   const enemyNear=U.some(e=>!ally(e.owner,o)&&portsOf(o).some(P=>hexDist(P.tile,4)[e.tile]>=0));if(ok('fire')&&enemyNear&&g>=6&&Math.random()<.25)return 'fire';
   if(ok('galleon')&&g>=10&&Math.random()<.3)return 'galleon';if(ok('frigate')&&g>=7&&Math.random()<.5)return 'frigate';return g>=5?'brig':g>=4?'sloop':null}
 const AITECH=['nav','fish','quarry','lumber','ship','rig','trade','foundry','hull','carp','smug','walls','carto','lights','ironw','adm','dock','explo','bounty','vet','batt','astro','salvage','bank','lore'];
-function aiResearch(o){if(!CMD()){aiCards(o);return}if(S.tut||S.round<3)return;for(const k of AITECH){if(canResearch(o,k))continue;if(S.gold[o]-techCost(o,k)>=7){research(o,k);return}}}
+function aiResearch(o){if(!CMD()){aiCards(o);aiTech(o);return}if(S.tut||S.round<3)return;for(const k of AITECH){if(canResearch(o,k))continue;if(S.gold[o]-techCost(o,k)>=7){research(o,k);return}}}
 const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
 async function aiTurn(o){if(CMD()){await cmdAi(o);return}aiResearch(o);
   for(const P of S.pendingLv.filter(P=>P.owner==o))aiLevel(P);S.pendingLv=S.pendingLv.filter(P=>P.owner!=o);
@@ -871,7 +970,7 @@ async function campsFire(o){for(const t of T){if(!t.camp)continue;const e=U.find
   for(const t of T)if(t.camp&&t.camp.hp<t.camp.max)t.camp.hp=Math.min(t.camp.max,t.camp.hp+1)}
 const RUINR=[['gold','+10 gold found in the ruins'],['tech','Ancient plans: free technology!'],['map','Old maps reveal the land around'],['jeep','Survivors join you with a jeep'],['crate','A supply crate, loaded up']];
 function enterRuin(u,x,events){T[x].ruin=false;S.undo=null;let r=RUINR[Math.floor(Math.random()*RUINR.length)];const o=u.owner;
-  if(r[0]=='tech'){const ok=Object.keys(TECH).filter(k=>!has(o,k)&&(!TECH[k].req||has(o,TECH[k].req))).sort((a,b)=>TECH[a].t-TECH[b].t);if(ok.length)learn(o,ok[0]);else r=RUINR[0]}
+  if(r[0]=='tech'){const ok=Object.keys(TECH).filter(k=>!has(o,k)&&!(TECH[k].x&&has(o,TECH[k].x))&&(!TECH[k].req||has(o,TECH[k].req))).sort((a,b)=>TECH[a].t-TECH[b].t);if(ok.length)learn(o,ok[0]);else r=RUINR[0]}
   if(r[0]=='crate'&&u.cargo.length>=cargoOf(u))r=RUINR[0];if(r[0]=='jeep'&&(unitsOf(o).length>=fleetCap(o)||freeNear(x,true)<0))r=RUINR[0];
   if(r[0]=='gold')S.gold[o]+=10;if(r[0]=='crate')u.cargo.push('chest');
   if(r[0]=='map'&&S.seen[o]){const d=hexDist(x,4);for(let i=0;i<T.length;i++)if(d[i]>=0)S.seen[o][i]=1}
@@ -1133,9 +1232,9 @@ function warDamage(P){if(hasLM(P.owner,'grove'))return;for(const t of isleImps(P
 
 // ---------- trade ----------
 Object.assign(UT,{merchant:{n:'Merchant',hp:8,atk:0,def:1,mv:3,rng:1,vis:2,cargo:0,cost:5,d:'Give it a trade route between two ports. It sails back and forth on its own and earns gold on every arrival.'}});
-const merchCost=o=>has(o,'guild')?3:5;
+const merchCost=o=>(has(o,'guild')?3:5)-(has(o,'charter')?1:0);
 function seaLen(a,b){const g=T[a].nb.filter(x=>T[x].type!='land');if(!g.length)return -1;const d=seaDist(g);let m=-1;for(const x of T[b].nb)if(d[x]>=0&&(m<0||d[x]<m))m=d[x];return m<0?-1:m+1}
-function tradeVal(o,a,b,len){const P=T[b].port;return Math.min(9,1+Math.floor(len/4)+(P.owner<0?1:0)+mktLv(a)+mktLv(b)+(has(o,'guild')?1:0)+(has(o,'tempire')?2:0)+(hasLM(o,'mint')?1:0))}
+function tradeVal(o,a,b,len){const P=T[b].port;return Math.min(9,1+Math.floor(len/4)+(P.owner<0?1:0)+mktLv(a)+mktLv(b)+(has(o,'guild')?1:0)+(has(o,'charter')?1:0)+(has(o,'tempire')?2:0)+(hasLM(o,'mint')?1:0))}
 function homeOf(u){if(u.home!=null&&T[u.home].port&&T[u.home].port.owner==u.owner)return u.home;let best=null,bd=1e9;const d=seaDist([u.tile]);for(const P of portsOf(u.owner)){let m=1e9;for(const x of T[P.tile].nb)if(d[x]>=0)m=Math.min(m,d[x]);if(m<bd){bd=m;best=P.tile}}return best}
 function routeDests(u){const a=homeOf(u);if(a==null)return[];return S.ports.filter(p=>{const P=T[p].port;return p!=a&&(P.owner==u.owner||P.owner<0)}).map(p=>{const len=seaLen(a,p);return len>0?{p,len,v:tradeVal(u.owner,a,p,len)}:null}).filter(Boolean)}
 function setRoute(u,dest){const a=homeOf(u);const len=seaLen(a,dest);if(a==null||len<=0)return false;u.route={a,b:dest,to:dest,len};u.home=a;S.ver++;return true}
@@ -1233,6 +1332,31 @@ function claimLM(u,t){const prev=t.lmO;t.lmO=u.owner;u.moved=u.acted=true;S.undo
 async function krakenBite(o){if(!hasLM(o,'kraken'))return;const near=new Set();for(const P of portsOf(o)){const d=hexDist(P.tile,2);for(let i=0;i<T.length;i++)if(d[i]>=0)near.add(i)}
   for(const e of U.slice()){if(e.hp<=0||ally(e.owner,o)||isLandU(e)||!near.has(e.tile))continue;e.hp=Math.max(1,e.hp-2);if(seeTile(e.tile)&&!FAST)floatAt(e.tile,'-2 kraken','#ff6a5a')}}
 
+// ===== Tech tree (ocean and mixed): 3 branches, 4 techs each. The last tier is a choice of 1 of 2. =====
+for(const k of Object.keys(TECH))delete TECH[k];
+Object.assign(TECH,{
+  nav:{n:'Navigation',b:0,t:1,d:'Unlocks the Frigate: a tough ship with range 2 guns.',u:['frigate']},
+  ship:{n:'Shipbuilding',b:0,t:2,req:'nav',d:'Unlocks the Galleon, the biggest warship.',u:['galleon']},
+  ironw:{n:'Ironclads',b:0,t:3,req:'ship',x:'explo',d:'All your ships get +3 health, now and later.'},
+  explo:{n:'Fire Ships',b:0,t:3,req:'ship',x:'ironw',d:'Unlocks the Fire ship: rams an enemy for 8 damage.',u:['fire']},
+  mkt:{n:'Markets',b:1,t:1,d:'Unlocks the Market improvement. Trade trips to its island pay more.',i:['market']},
+  charter:{n:'Charters',b:1,t:2,req:'mkt',d:'Merchants cost 1 less and every trade trip pays +1.'},
+  bank:{n:'Banking',b:1,t:3,req:'charter',x:'tempire',d:'Earn 10% interest on saved gold each turn (up to 5).'},
+  tempire:{n:'Trade Empire',b:1,t:3,req:'charter',x:'bank',d:'Every port earns +1 gold, and trade trips pay +2.'},
+  mining:{n:'Mining',b:2,t:1,d:'Unlocks the Mine and the Lumber camp.',i:['mine','lumber']},
+  eng:{n:'Engineering',b:2,t:2,req:'mining',d:'Unlocks the Dock, Lighthouse and Fort.',i:['dockb','light','fort']},
+  batt:{n:'Batteries',b:2,t:3,req:'eng',x:'salvage',d:'Forts reach 2 tiles and hit 1 harder.'},
+  salvage:{n:'Salvage',b:2,t:3,req:'eng',x:'batt',d:'Unlocks the Salvager: winches up wrecks and repairs nearby ships.',u:['salv']}});
+BRANCH.length=0;BRANCH.push({n:'Navy',c:'#4aa3ff'},{n:'Trade',c:'#f2b632'},{n:'Harbor',c:'#5cc46a'});
+for(const k of Object.keys(UREQ))delete UREQ[k];Object.assign(UREQ,{frigate:'nav',galleon:'ship',fire:'explo',salv:'salvage'});
+for(const [k,b] of [['market','mkt'],['mine','mining'],['lumber','mining'],['dockb','eng'],['light','eng'],['fort','eng']])BLD[k].req=b;
+Object.assign(FAC.corsair,{start:'nav'});Object.assign(FAC.wayfind,{start:'mkt'});Object.assign(FAC.iron,{start:'mining'});Object.assign(FAC.jade,{start:'mkt'});Object.assign(FAC.frost,{start:'mining'});Object.assign(FAC.deep,{start:'nav'});
+for(const k of ['ironw','explo','bank','tempire','batt','salvage'])delete DOC[k];
+const techTier=k=>TECH[k].t;
+const techState=(o,k)=>has(o,k)?'done':TECH[k].x&&has(o,TECH[k].x)?'gone':TECH[k].req&&!has(o,TECH[k].req)?'lock':'open';
+function aiTech(o){if(S.tut)return;const ks=Object.keys(TECH).filter(k=>!canResearch(o,k)&&S.gold[o]-techCost(o,k)>=8);if(!ks.length)return;
+  const w=k=>({nav:3,mining:2.6,mkt:2,ship:2.2,eng:2,charter:1.6})[k]||1.2;ks.sort((a,b)=>w(b)+Math.random()-w(a)-Math.random());if(Math.random()<.6)research(o,ks[0])}
+
 let VOY=0,TUTOY=0;
 // ---------- static world ----------
 const now=()=>performance.now()/1000;
@@ -1303,7 +1427,7 @@ function cargoBay(m,F,s,u){const sl=SLOTS[u.type],n=cargoOf(u);for(let i=0;i<n&&
     box(m,F,s,x,.2,z,.2,.03,.2,C('#f2b632'));box(m,F,s,x,.205,z,.15,.03,.15,C('#2a180a'));
     if(full){const c=C(TV[full].c);box(m,F,s,x,.23,z,.17,.15,.17,C('#7a4a22'));box(m,F,s,x,.38,z,.18,.06,.18,c);box(m,F,s,x,.29,z,.185,.03,.185,c)}}}
 function shipMesh(m,a,u,t){if(UT[u.type].land)return vehMesh(m,a,u,t);const p=unitPos(u),d=unitDir(u);const f=d?tangent(p,d):frameAt(p,1).e;const bob=Math.sin(t*2.2+u.id)*.003;
-  const FA=FAC[facOf(u.owner)];const sz={sloop:.9,brig:1.05,frigate:1.15,galleon:1.3,fire:.95,salv:.95,raider:1.05,outrig:.95,ironclad:1.2,rocket:1.15,longship:1.1,levi:1.5,merchant:1.08}[u.type],F=frameF(p,f,1+bob),s=TS*sz,pc=C(COLS[u.owner][1]),wood=C(FA?FA.hull:'#7a4a22'),dark=C('#4a2a10'),white=C(FA?FA.sail:'#f3ead6');
+  const FA=FAC[facOf(u.owner)];const sz={sloop:.9,brig:1.05,frigate:1.15,galleon:1.3,fire:.95,salv:.95,raider:1.05,outrig:.95,ironclad:1.2,rocket:1.15,longship:1.1,levi:1.5,merchant:1.08}[u.type],F=frameF(p,f,1+bob),s=TS*sz*popK(u),pc=C(COLS[u.owner][1]),wood=C(FA?FA.hull:'#7a4a22'),dark=C('#4a2a10'),white=C(FA?FA.sail:'#f3ead6');
   const vet=u.vet?C('#ffd23a'):null;
   if(u.type=='sloop'){hullMesh(m,F,s,.74,.3,wood);box(m,F,s,.08,.2,0,.04,1.05,.04,dark);
     const ref=LP(F,s,.1,.6,1),P1=LP(F,s,.1,1.2,0),P2=LP(F,s,.45,.3,0),P3=LP(F,s,-.25,.3,0);tri(m,P1,P2,P3,pc,ref);tri(m,P1,P2,P3,pc,LP(F,s,.1,.6,-1));
@@ -1408,7 +1532,7 @@ function render(){let sum=0;const seen=S.seen[ME];for(let i=0;i<T.length;i++)sum
   if(typeof resMarks=='function')resMarks();
   if(typeof tutMarks=='function')tutMarks();
   if(typeof harborMarks=='function')harborMarks();
-  FLT=FLT.filter(f=>now()-f.t<1.3);for(const f of FLT){const q=(now()-f.t)/1.3,sp=scr(T[f.tile].p,1.1);if(!sp)continue;hx.globalAlpha=1-q;hx.font='800 16px Roboto Condensed,Arial Narrow,sans-serif';hx.lineWidth=4;hx.strokeStyle='#000';hx.fillStyle=f.col;hx.strokeText(f.s,sp[0],sp[1]-q*28);hx.fillText(f.s,sp[0],sp[1]-q*28);hx.globalAlpha=1}}
+  FLT=FLT.filter(f=>now()-f.t<1.3);for(const f of FLT){const q=(now()-f.t)/1.3,sp=scr(T[f.tile].p,1.1);if(!sp)continue;const e=now()-f.t,pk=e<.12?.55+e/.12*.7:e<.26?1.25-(e-.12)/.14*.25:1,yy=sp[1]-12-Math.min(1,e/.5)*14-q*12;hx.globalAlpha=q>.7?(1-q)/.3:1;hx.font=`800 ${Math.round(17*pk)}px Roboto Condensed,Arial Narrow,sans-serif`;hx.lineWidth=4.5;hx.lineJoin='round';hx.strokeStyle='#0b0d10';hx.fillStyle=f.col;hx.strokeText(f.s,sp[0],yy);hx.fillText(f.s,sp[0],yy);hx.globalAlpha=1}}
 function scr(p,h){const w=qrot(Q,p);if(dot(w,sub(CAM.eye,w))<.02)return null;return toScreen(sc(w,h))}
 
 // ---------- input ----------
@@ -1881,6 +2005,23 @@ function lmMesh(m,lp,a,tl,t){const R=rng(tl.id*13+5),F=frameAt(tl.p,1.0015,tl.id
   // owner flag
   box(m,F,s,-.34,.05,.3,.025,.5,.025,dk);const w=.02*Math.sin(t*3+tl.id);box(m,F,s,-.25,.46+w,.3,.17,.11,.012,oc)}
 
+// ===== Game feel: punchy movement, pop-ins, lunges, hit squash and screen shake =====
+const easeOutBack=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const easeOutCubic=x=>1-Math.pow(1-x,3);
+function popK(u){const n=now();let k=1;if(u.born){const e=(n-u.born)/.38;if(e<1)k*=Math.max(.01,easeOutBack(Math.max(0,e)))}
+  if(u.hitT){const e=(n-u.hitT)/.32;if(e<1)k*=1-.16*Math.sin(e*Math.PI)*(1-e)}return k}
+// whole-path easing: fast start, soft landing (instead of stopping at every tile)
+unitPos=function(u){let p=T[u.tile].p;
+  if(u.path&&u.animT!=null){const n=u.path.length-1,dur=n*(u.stepT||.17),x=Math.min(1,u.animT/dur);if(x>=1){u.path=null}else{const k=easeOutCubic(x)*n,i=Math.min(n-1,Math.floor(k)),q=k-i;p=norm(mix(T[u.path[i]].p,T[u.path[i+1]].p,q))}}
+  if(u.lunge){const e=(now()-u.lunge.t)/.3;if(e<1&&T[u.lunge.to]){const a=Math.sin(Math.min(1,e)*Math.PI)*(e<.35?1:.8);p=norm(mix(p,T[u.lunge.to].p,.28*a))}else u.lunge=null}
+  return p};
+const _spawnJ=spawn;spawn=function(){const u=_spawnJ.apply(this,arguments);if(!FAST)u.born=now();return u};
+const _attackJ=attack;attack=function(a,d){if(!FAST&&a&&d)a.lunge={to:d.tile,t:now()};const ev=_attackJ.apply(this,arguments);
+  if(!FAST)for(const e of ev){if(e[0]=='hit'){const x=T[e[1]].unit;if(x)x.hitT=now()+.12;if(seeTile(e[1]))shake(Math.min(.55,.16+(e[2]||1)*.035))}if(e[0]=='sink'&&seeTile(e[1]))shake(.7)}return ev};
+const _captureJ=capture;capture=function(u,P){const r=_captureJ.apply(this,arguments);if(!FAST&&seeTile(P.tile)){shake(.35);P.popT=now()}return r};
+// gold counter bumps when it changes
+let _lastGold=null;setInterval(()=>{if(!S||ME==null||!S.gold)return;const g=S.gold[ME];if(_lastGold!=null&&g!==_lastGold){const el=document.querySelector('#vG');const c=el&&el.closest('.hc');if(c){c.classList.remove('bump','dn');void c.offsetWidth;c.classList.add(g>_lastGold?'bump':'dn')}}_lastGold=g},120);
+
 // ---------- audio ----------
 let AC=null,noiseB=null;
 function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();noiseB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
@@ -1918,8 +2059,8 @@ function refresh(){if(!S)return;
     if(P.owner==ME){h=`<div class="hd"><div class="tl"><b>${P.cap?'Capital':S.world!='ocean'?'City':'Port'}</b> · level ${P.level}${P.level>=MAXLV?' (max)':''}${P.spec?' · '+SPECS[P.spec].n:''}<span class="sub">+${income(P)} gold per turn${isDay(P.tile)?' · sunlight +1':''}${P.market?' · market +'+P.market:''}</span></div><button class="x" data-x="1">Close</button></div>
       <div class="grow"><span>Growth</span><span class="gb"><i style="width:${Math.min(100,P.growth/needFor(P)*100)}%"></i></span><span>${P.growth}/${needFor(P)}</span>${mine?`<button class="up" data-up="1" ${S.gold[ME]<upCost(P)||P.level>=MAXLV?'disabled':''}>${P.level>=MAXLV?'Max level':'Upgrade · '+upCost(P)+'g'}</button>`:''}</div>${CMD()?'':harborRow(P)}`;
       if(mine){const why0=P.built?'Built this turn':unitsOf(ME).length>=fleetCap(ME)?'Fleet full':'';
-        h+=`<div class="note">${(P.built|0)>=buildsPer(P)?'This port has built all it can this turn.':unitsOf(ME).length>=fleetCap(ME)?'Fleet is full ('+unitsOf(ME).length+'/'+fleetCap(ME)+'). Upgrade or capture ports for more room.':(S.world!='ocean'?'Build one unit this turn:':'Build one ship this turn:')}</div><div class="grid">`+
-        Object.entries(UT).filter(([k,D])=>(!D.uniq||D.uniq==facOf(ME))&&(S.world!='ocean'?(D.land?true:S.world=='mixed'&&T[P.tile].nb.some(b=>dom(b,false))):!D.land)).sort((a,b)=>(b[0]=='merchant'?2:b[1].uniq?1:0)-(a[0]=='merchant'?2:a[1].uniq?1:0)).map(([k,D])=>{const why=canBuild(P,k);const lock=!unitAvail(ME,k);const c=costOf(ME,k,P);return`<button class="bt ${D.uniq?'uq':''} ${BSEL==k?'on':''} ${why?'off':''}" data-bp="${k}">${shipIcon(k,COLS[ME][1])}<span class="un">${D.n}</span><span class="cost ${S.gold[ME]<c?'no':''}">${lock?'Locked':c+'g'}</span></button>`}).join('')+`</div>`+buildDetail(P)}}
+        h+=`<div class="note ${(P.built|0)>=buildsPer(P)||unitsOf(ME).length>=fleetCap(ME)?'':'quiet'}">${(P.built|0)>=buildsPer(P)?'This port has built all it can this turn.':unitsOf(ME).length>=fleetCap(ME)?'Fleet is full ('+unitsOf(ME).length+'/'+fleetCap(ME)+'). Upgrade or capture ports for more room.':''}</div><div class="grid">`+
+        Object.entries(UT).filter(([k,D])=>(!D.uniq||D.uniq==facOf(ME))&&unitAvail(ME,k)&&(S.world!='ocean'?(D.land?true:S.world=='mixed'&&T[P.tile].nb.some(b=>dom(b,false))):!D.land)).sort((a,b)=>(b[0]=='merchant'?2:b[1].uniq?1:0)-(a[0]=='merchant'?2:a[1].uniq?1:0)).map(([k,D],ix)=>{const why=canBuild(P,k);const lock=!unitAvail(ME,k);const c=costOf(ME,k,P);return`<button class="bt ${D.uniq?'uq':''} ${BSEL==k?'on':''} ${why?'off':''}" data-bp="${k}" style="--i:${ix}">${shipIcon(k,COLS[ME][1])}<span class="un">${D.n}</span><span class="cost ${S.gold[ME]<c?'no':''}">${lock?'Locked':c+'g'}</span></button>`}).join('')+`</div>`+buildDetail(P)}}
     else h=`<div class="hd"><div class="tl"><b>${P.owner<0?'Neutral port':COLS[P.owner][0]+"'s "+(P.cap?'capital':'port')}</b> · level ${P.level}<span class="sub">${S.world!='ocean'?(P.owner<0?'Drive a vehicle onto it (or park a ship beside it). Next turn, select the unit and tap Capture.':'Drive a vehicle onto it, or have a ship start its turn beside it, then tap Capture.'):P.owner<0?'Park a ship next to it. Next turn, select the ship and tap Capture.':'Capture it with a ship that starts its turn beside it. Enemy ships next to it block capture.'}</span></div><button class="x" data-x="1">Close</button></div>`}
   else if(sel&&sel.kind=='l'&&!CMD()&&!T[sel.tile].camp&&!T[sel.tile].ruin){h=isleCard(T[sel.tile],mine)}
   else if(sel&&sel.kind=='l'){const t=T[sel.tile],o=bldOwner(t.id);
@@ -1934,7 +2075,7 @@ function refresh(){if(!S)return;
       h+=(acts?`<div class="acts">${acts}</div>`:'')+`<div class="note">${tip}</div>`}}
   else if(mine){const n=readyUnits().length;h=`<div class="note c">${S.world!='ocean'?(n?`${n} ${n==1?'unit':'units'} can still act. Tap a unit, a city to build units, or your land to build there.`:'All units have acted. Build in a city or end your turn.'):n?`${n} ${n==1?'ship':'ships'} can still act. Tap a ship, a port to build ships, or your island tiles to build there.`:'All ships have acted. Build at a port or end your turn.'}</div>`}
   sh.innerHTML=h;sh.style.display=h?'block':'none';
-  let f='';if(mine&&CMD()){f=cmdFoot(mine)}else if(mine){f+=`<button class="fb ghost" data-u="1" ${S.undo&&!S.undo.u.acted?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button><button class="fb ghost" data-n="1" ${readyUnits().length?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 16c3 2 13 2 16 0l-2 4H6zM12 3v12M12 4l6 9h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>${S.world=='ocean'?'Next ship':'Next unit'}${readyUnits().length?' <i class="cnt">'+readyUnits().length+'</i>':''}</button><button class="fb end" data-e="1">End turn<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
+  let f='';if(mine&&CMD()){f=cmdFoot(mine)}else if(mine){f+=`<button class="fb ghost ico" data-u="1" aria-label="Undo" ${S.undo&&!S.undo.u.acted?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="fb ghost tech ${techReady()?'rdy':''}" data-tt="1"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.6" fill="currentColor"/><circle cx="18" cy="18" r="2.6" fill="currentColor"/><circle cx="12" cy="6" r="2.6" fill="currentColor"/><path d="M12 8.5v4M12 12.5 6.8 16M12 12.5l5.2 3.5" stroke="currentColor" stroke-width="2" fill="none"/></svg>Tech</button><button class="fb ghost" data-n="1" ${readyUnits().length?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 16c3 2 13 2 16 0l-2 4H6zM12 3v12M12 4l6 9h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>${S.world=='ocean'?'Next ship':'Next unit'}${readyUnits().length?' <i class="cnt">'+readyUnits().length+'</i>':''}</button><button class="fb end" data-e="1">End turn<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
   else f=`<div class="wait">${S.over?'':COLS[S.cur]?(SWfiring?SWD[SWfiring].n+' incoming!':COLS[S.cur][0]+' is taking a turn…'):''}</div>`;ft.innerHTML=f;
   const Q2=s=>[...document.querySelectorAll('#sheet '+s+',#foot '+s)];
   Q2('[data-x]').forEach(b=>b.onclick=()=>{sel=null;refresh()});
@@ -2380,7 +2521,7 @@ const _finT=finish;finish=function(){const r=_finT.apply(this,arguments);renderT
 let TRS=null; // merchant picking a trade destination
 let BSEL=null,LSEL=null; // build option picked but not yet confirmed
 function buildDetail(P){if(!BSEL)return `<div class="bdet hint">Tap a ship to see it, then confirm.</div>`;const k=BSEL,D=UT[k];if(!D)return '';const why=canBuild(P,k),lock=!unitAvail(ME,k),c=costOf(ME,k,P);
-  return `<div class="bdet"><div class="bdt"><b>${D.n}${D.uniq?' ★':''}</b><span class="st">Atk ${atkOf({type:k,owner:ME,perks:[]})} · Def ${D.def} · Moves ${D.mv}${D.rng>1?' · Range '+D.rng:''} · HP ${D.hp}</span><span>${lock?'Unlocked by the '+DOC[UREQ[k]].n+' doctrine. ':''}${D.d}</span></div><button class="big go" data-b="${k}" ${why?'disabled':''}>${why?why:'Build · '+c+'g'}</button></div>`}
+  return `<div class="bdet"><div class="bdt"><b>${D.n}${D.uniq?' ★':''}</b><span class="st"><b class="sc"><em>ATK</em>${atkOf({type:k,owner:ME,perks:[]})}</b><b class="sc"><em>DEF</em>${D.def}</b><b class="sc"><em>MOVE</em>${D.mv}</b>${D.rng>1?'<b class="sc"><em>RANGE</em>'+D.rng+'</b>':''}<b class="sc"><em>HP</em>${D.hp}</b></span><span>${lock?'Unlocked by the '+DOC[UREQ[k]].n+' doctrine. ':''}${D.d}</span></div><button class="big go" data-b="${k}" ${why?'disabled':''}>${why?why:'Build · '+c+'g'}</button></div>`}
 const lvPips=(lv,col='#ffd23a')=>`<span class="pips">${[1,2,3].map(i=>`<i class="${i<=lv?'on':''}" style="${i<=lv?'background:'+col:''}"></i>`).join('')}</span>`;
 const yTxt=r=>[r.gold?`+${r.gold} gold`:'',r.growth?`+${r.growth} growth`:''].filter(Boolean).join(' · ');
 function impEffect(t){const k=t.bld,lv=impLv(t),r=impYield(t);if(r.gold||r.growth)return yTxt(r)+' a turn';
@@ -2395,7 +2536,7 @@ function isleCard(t,mine){const o=bldOwner(t.id),P=islePort(t.id);let h='';
   h=`<div class="hd"><div class="tl"><b>${TERN[terOf(t)]||'Island'}</b> · ${o==ME?'your island':o>=0?COLS[o][0]+"'s island":'unclaimed'}<span class="sub">${o==ME?`Improvements grow from level 1 to 3 while you hold the island. Slots used: <b>${used}/${slots}</b>`:'Capture this island\'s port to build here.'}</span></div><button class="x" data-x="1">Close</button></div>`;
   if(o!=ME||!mine)return h;
   if(used>=slots)return h+`<div class="note">All ${slots} slots are used. Port level 3 and 5 each add a slot.</div>`;
-  const ks=Object.keys(BLD).filter(k=>isImp(k)?true:BLD[k].land&&S.world!='ocean'&&k!='derrick').filter(k=>{const B=BLD[k];return B.ter=='any'||B.ter==terOf(t)||(B.ter=='coast'&&t.nb.some(b=>T[b].type!='land')&&terOf(t)!='mountain')});
+  const ks=Object.keys(BLD).filter(k=>!BLD[k].req||has(ME,BLD[k].req)).filter(k=>isImp(k)?true:BLD[k].land&&S.world!='ocean'&&k!='derrick').filter(k=>{const B=BLD[k];return B.ter=='any'||B.ter==terOf(t)||(B.ter=='coast'&&t.nb.some(b=>T[b].type!='land')&&terOf(t)!='mountain')});
   if(LSEL&&!ks.includes(LSEL))LSEL=null;
   h+=`<div class="grid bg">`+ks.map(k=>{const B=BLD[k],why=canBuildOn(t.id,ME,k);return`<button class="bt ${LSEL==k?'on':''} ${why?'off':''}" data-lp="${k}"><span class="un">${B.n}</span><span class="cost ${S.gold[ME]<B.cost?'no':''}">${B.cost}g</span></button>`}).join('')+`</div>`;
   if(!LSEL)return h+`<div class="bdet hint">Tap an option to see what it does here.</div>`;
@@ -2414,10 +2555,12 @@ function harborBind(){const Q2=s=>[...document.querySelectorAll('#sheet '+s)];
   Q2('[data-rx]').forEach(b=>b.onclick=()=>{const u=TRS;TRS=null;sel=u?{kind:'u',u}:null;refresh()});
   Q2('[data-rf]').forEach(b=>b.onclick=()=>{const u=sel.u,ch=perkChoices(u);open(`<div class="mt"><h2>Refit ${UT[u.type].n}</h2><span>${refitCost(u)} gold. Pick an upgrade for this ship. It uses the ship's turn.</span></div><div class="g1">${ch.map(k=>`<button class="capc" data-p="${k}"><b>${PERKS[k].n}</b><span>${PERKS[k].d}</span></button>`).join('')}</div><button class="sec" data-cl="1">Cancel</button>`);card.querySelector('[data-cl]').onclick=closeM;card.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{if(refit(u,x.dataset.p)){snd('lv');floatAt(u.tile,PERKS[x.dataset.p].n,'#ffd23a')}closeM();afterAction()})});
   Q2('[data-clm]').forEach(b=>b.onclick=()=>{const u=sel.u,t=claimableLM(u);if(!t)return;const prev=claimLM(u,t);fxAt(t.id,'cap',COLS[ME][1]);snd('lv');banner(LM[t.lm].card+' is yours!');if(prev>=0&&S.human[prev]===false){}afterAction()});
+  document.querySelectorAll('#foot [data-tt]').forEach(b=>b.onclick=()=>{snd('sel');techView()});
   Q2('[data-rc]').forEach(b=>b.onclick=()=>{sel.u.route=null;S.ver++;refresh()})}
 function trsTap(i){if(i<0)return;const d=routeDests(TRS).find(x=>x.p==i);if(d&&setRoute(TRS,d.p)){const u=TRS;TRS=null;snd('lv');floatAt(d.p,'Route set · +'+d.v+' a trip','#ffd23a');sel={kind:'u',u};refresh()}else info('Tap a port marked with gold')}
 function rankBadge(){const ab=$('#abil');if(!ab||!S||CMD()||!S.lvl)return;const p=Math.round(S.xp[ME]/XPNEED(S.lvl[ME])*100),d=S.due[ME]>0;let rk=ab.querySelector('.rk');if(!rk){const sv=ab.querySelector('svg');if(sv)sv.style.display='none';rk=document.createElement('span');ab.prepend(rk)}rk.className='rk'+(d?' due':'');rk.style.setProperty('--p',p+'%');const L=String(S.lvl[ME]);if(rk.textContent!=L)rk.innerHTML=`<b>${L}</b>`;ab.title='Rank and cards'}
-const _refreshH=refresh;refresh=function(){_refreshH.apply(this,arguments);if(S&&!CMD()){harborBind();rankBadge()}};
+let _sheetKey='';const selKey=()=>!sel?'':sel.kind+':'+(sel.u?sel.u.id:sel.P?sel.P.tile:sel.tile);
+const _refreshH=refresh;refresh=function(){_refreshH.apply(this,arguments);if(S&&!CMD()){harborBind();rankBadge()}const k=selKey()+(TRS?'trs':'');const sh=$('#sheet');if(sh&&k!==_sheetKey){_sheetKey=k;sh.classList.remove('enter');void sh.offsetWidth;if(k)sh.classList.add('enter')}};
 
 // ---------- doctrines ----------
 function docCard(k,btn){const D=DOC[k];return `<button class="doc" ${btn?`data-dk="${k}"`:'disabled'} style="--dc:${D.c}"><i class="dt">${DTHEME[D.c]||''}</i><b>${D.n}</b><span>${D.d}</span></button>`}
@@ -2464,6 +2607,37 @@ document.addEventListener('pointerdown',e=>{DOWN={el:e.target,zone:tapZone(e.tar
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b||!DOWN)return;
   const ok=b.contains(DOWN.el)||(!DOWN.el.isConnected&&DOWN.zone&&DOWN.zone===tapZone(b)&&performance.now()-DOWN.t<2000);
   if(!ok){e.stopPropagation();e.preventDefault()}},true);
+
+// ===== Tech tree screen: 3 branches, fits one phone screen, no panning =====
+let TSEL=null;
+const TICO={
+  ironw:'<path d="M24 5l15 6v10c0 10-6 17-15 21C15 38 9 31 9 21V11z" fill="currentColor"/><path d="M17 22h14M24 15v14" stroke="#0b0d10" stroke-width="3"/>',
+  mkt:'<path d="M7 18l4-9h26l4 9z" fill="currentColor"/><path d="M10 20h28v18H10z" fill="currentColor" opacity=".55"/><path d="M20 38V27h8v11" fill="#0b0d10"/>',
+  charter:'<path d="M12 8h22l3 4v28H12z" fill="currentColor"/><path d="M17 17h14M17 23h14M17 29h9" stroke="#0b0d10" stroke-width="2.6"/>',
+  bank:'<ellipse cx="24" cy="34" rx="13" ry="5" fill="currentColor"/><ellipse cx="24" cy="26" rx="13" ry="5" fill="currentColor" opacity=".8"/><ellipse cx="24" cy="18" rx="13" ry="5" fill="currentColor" opacity=".6"/>',
+  tempire:'<path d="M8 34l3-20 8 8 5-12 5 12 8-8 3 20z" fill="currentColor"/><rect x="8" y="36" width="32" height="4" fill="currentColor"/>',
+  mining:'<path d="M9 16c8-8 22-8 30 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M24 12l-8 28" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>',
+  eng:'<circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="5"/><path d="M24 6v7M24 35v7M6 24h7M35 24h7M11 11l5 5M32 32l5 5M37 11l-5 5M16 32l-5 5" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>',
+  batt:'<rect x="8" y="24" width="22" height="12" rx="2" fill="currentColor"/><path d="M26 27l14-8" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="14" cy="38" r="4" fill="currentColor"/><circle cx="25" cy="38" r="4" fill="currentColor"/>',
+  salvage:'<circle cx="24" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M24 14v26M14 22h20M9 30c2 8 8 11 15 11s13-3 15-11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'};
+function techIco(k){const D=TECH[k];if(D.u&&UT[D.u[0]])return shipIcon(D.u[0],'currentColor');return `<svg viewBox="0 0 48 48">${TICO[k]||''}</svg>`}
+function techNode(k,i){const st=techState(ME,k),c=techCost(ME,k),can=st=='open'&&S.gold[ME]>=c;
+  return `<button class="tn s-${st} ${can?'can':''} ${TSEL==k?'sel':''}" data-tk="${k}" style="--i:${i}"><i class="ti">${techIco(k)}</i><b>${TECH[k].n}</b><span>${st=='done'?'Learned':st=='gone'?'Not chosen':st=='lock'?'Locked':c+'g'}</span></button>`}
+function techView(just){let el=$('#tt');if(!el){el=document.createElement('div');el.id='tt';document.body.appendChild(el)}const o=ME;let i=0;
+  const cols=BRANCH.map((B,b)=>{const ks=Object.keys(TECH).filter(k=>TECH[k].b==b);const t1=ks.find(k=>TECH[k].t==1),t2=ks.find(k=>TECH[k].t==2),t3=ks.filter(k=>TECH[k].t==3);
+    const ln=k=>`<i class="tline ${has(o,k)?"on":""}"></i>`;
+    return `<div class="tc" style="--bc:${B.c}"><h4>${B.n}</h4>${techNode(t1,i++)}${ln(t1)}${techNode(t2,i++)}${ln(t2)}<div class="tor">${techNode(t3[0],i++)}<em>or</em>${techNode(t3[1],i++)}</div></div>`}).join('');
+  let det='<div class="tdet hint">Tap a tech to see what it unlocks. The last tier in each branch is a choice: you can only take one of the two.</div>';
+  if(TSEL){const D=TECH[TSEL],st=techState(o,TSEL),why=canResearch(o,TSEL),c=techCost(o,TSEL);
+    const un=[...(D.u||[]).map(x=>`<span class="uk">${shipIcon(x,'#fff')}${UT[x].n}</span>`),...(D.i||[]).map(x=>`<span class="uk">${BLD[x].n}</span>`)].join('');
+    det=`<div class="tdet" style="--bc:${BRANCH[D.b].c}"><div class="tdt"><small>${BRANCH[D.b].n} · tier ${D.t}${D.x?' · choose 1 of 2':''}</small><b>${D.n}</b><span>${D.d}</span>${un?`<div class="uks">${un}</div>`:''}</div>
+      ${st=='done'?'<div class="tok">Learned</div>':`<button class="big go" data-tr="1" ${why||S.cur!=o||busy?'disabled':''}>${why&&why!='Not enough gold'?why:'Research · '+c+'g'}</button>`}</div>`}
+  el.innerHTML=`<div class="tth"><b>Tech</b><span class="tg"><i></i>${S.gold[o]}</span><span class="tnote">Each tech you learn makes the next cost 2 more.</span><button class="x" data-tx="1">Close</button></div><div class="tcols">${cols}</div>${det}`;
+  el.classList.add('on');if(just){const n=el.querySelector(`[data-tk="${just}"]`);if(n)n.classList.add('just')}else el.classList.add('anim');
+  el.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{TSEL=b.dataset.tk;el.classList.remove('anim');snd('sel');techView()});
+  el.querySelector('[data-tx]').onclick=()=>{el.classList.remove('on','anim');TSEL=null;refresh()};
+  const rb=el.querySelector('[data-tr]');if(rb)rb.onclick=()=>{const k=TSEL;if(research(o,k)){snd('lv');el.classList.remove('anim');techView(k);refresh()}}}
+const techReady=()=>S&&!CMD()&&Object.keys(TECH).some(k=>!canResearch(ME,k));
 
 }
 </script>
