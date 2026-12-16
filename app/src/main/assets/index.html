@@ -313,7 +313,7 @@ button:not(:disabled):active{transform:scale(.95)}
 #sheet .bt.on{border-color:var(--acc)!important;background:#2a1d14!important;box-shadow:0 0 0 1px var(--acc),0 6px 16px #ff6b1a2e!important;transform:translateY(-2px)}
 #sheet .bt.off{opacity:.42}#sheet .bt.uq::after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--gold)}#sheet .bt.uq{border-top:1px solid var(--ln)!important}
 @keyframes tileIn{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
-#sheet .bdet{border-radius:var(--r)!important;background:var(--p2)!important;border:1px solid var(--ln)!important;padding:10px!important;margin-top:9px!important;animation:fadeUp .25s var(--out)}
+#sheet .bdet{border-radius:var(--r)!important;background:var(--p2)!important;border:1px solid var(--ln)!important;padding:10px!important;margin-top:9px!important;min-height:70px}
 #sheet .bdet.hint{background:transparent!important;border:1px dashed var(--ln2)!important;justify-content:center;text-align:center;animation:none}
 @keyframes fadeUp{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
 #sheet .bdt b{font:800 16px var(--fc)!important;letter-spacing:.02em}
@@ -360,8 +360,8 @@ button:not(:disabled):active{transform:scale(.95)}
 .tn.can{box-shadow:0 0 0 1px var(--bc),0 0 14px color-mix(in srgb,var(--bc) 35%,transparent)}
 .tn.sel{outline:2px solid #fff;outline-offset:1px;transform:translateY(-2px)}
 .tn.just{animation:learned .7s var(--spring)}@keyframes learned{0%{transform:scale(1)}30%{transform:scale(1.2);box-shadow:0 0 0 8px color-mix(in srgb,var(--bc) 40%,transparent)}100%{transform:scale(1)}}
-.tdet{margin-top:10px;display:flex;gap:10px;align-items:center;background:var(--p1);border:1px solid var(--ln);border-left:4px solid var(--bc,var(--acc));border-radius:14px;padding:11px 12px;animation:fadeUp .25s var(--out)}
-.tdet.hint{border:1px dashed var(--ln2);color:var(--mu);font-size:13px;justify-content:center;text-align:center;animation:none}
+.tdet{margin-top:10px;display:flex;gap:10px;align-items:center;background:var(--p1);border:1px solid var(--ln);border-left:4px solid var(--bc,var(--acc));border-radius:14px;padding:11px 12px;min-height:96px;transition:border-color .2s}
+.tdet.hint{border:1px dashed var(--ln2);color:var(--mu);font-size:13px;justify-content:center;text-align:center}
 .tdt{flex:1;min-width:0;font-size:13px;line-height:1.35;color:#c8cfd6}.tdt small{display:block;font:700 10.5px var(--fc);letter-spacing:.1em;text-transform:uppercase;color:var(--bc)}.tdt b{display:block;font:800 18px var(--fc);color:#fff;letter-spacing:.02em}
 .uks{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.uk{display:inline-flex;align-items:center;gap:4px;background:#0d1013;border-radius:7px;padding:2px 7px;font:700 11.5px var(--fc);color:#fff}.uk svg{width:24px;height:14px}
 .tdet .big{flex:0 0 auto;max-width:44%;min-height:46px;border-radius:12px;background:var(--acc);border:0;color:#fff;font:800 14px var(--fc);letter-spacing:.04em;text-transform:uppercase;padding:4px 12px;box-shadow:0 4px 0 #b4430b}
@@ -2082,9 +2082,9 @@ function refresh(){if(!S)return;
   Q2('[data-swx]').forEach(b=>b.onclick=()=>{SW=null;refresh()});Q2('[data-swp]').forEach(b=>b.onclick=swPicker);
   Q2('[data-swl]').forEach(b=>b.onclick=()=>{if(SW&&SW.tile!=null&&!busy){if(SW.real){const t=SW.tile;busy=true;refresh();fireReal(ME,t).then(()=>{busy=false;refresh()})}else fireSW(SW.k,SW.tile)}});
   const swb=$('#swb');swb.style.display=cfg.sw&&S.cur==ME&&S.human[ME]&&!S.over?'':'none';swb.classList.toggle('on',!!SW);document.body.classList.toggle('swon',swb.style.display=='');
-  Q2('[data-bp]').forEach(b=>b.onclick=()=>{BSEL=b.dataset.bp;snd('sel');refresh()});
+  Q2('[data-bp]').forEach(b=>b.onclick=()=>{BSEL=b.dataset.bp;snd('sel');pickInPlace('[data-bp]',b,buildDetail(sel.P))});
   Q2('[data-b]').forEach(b=>b.onclick=()=>{const nu=build(sel.P,b.dataset.b);if(nu){snd('ok');floatAt(nu.tile,'New '+UT[nu.type].n.toLowerCase(),'#ffffff');sel=null;BSEL=null;afterAction()}});
-  Q2('[data-lp]').forEach(b=>b.onclick=()=>{LSEL=b.dataset.lp;snd('sel');refresh()});
+  Q2('[data-lp]').forEach(b=>b.onclick=()=>{LSEL=b.dataset.lp;snd('sel');const tmp=document.createElement('div');tmp.innerHTML=isleCard(T[sel.tile],true);const d=tmp.querySelector('.bdet');pickInPlace('[data-lp]',b,d?d.outerHTML:'')});
   Q2('[data-l]').forEach(b=>b.onclick=()=>{if(buildOn(sel.tile,ME,b.dataset.l)){snd('lv');floatAt(sel.tile,BLD[b.dataset.l].n+' built','#ffffff');LSEL=null;afterAction()}});
   Q2('[data-up]').forEach(b=>b.onclick=async()=>{if(upgradePort(sel.P)){snd('lv');busy=true;await levelUps(ME);busy=false;afterAction()}});
   Q2('[data-oc]').forEach(b=>b.onclick=()=>{sel={kind:'p',P:T[sel.u.tile].port};refresh()});Q2('[data-camp]').forEach(b=>b.onclick=async()=>{const c=campAt(sel.u);if(!c)return;busy=true;refresh();await hitCamp(sel.u,c);busy=false;afterAction()});Q2('[data-r]').forEach(b=>b.onclick=()=>{const r=raid(sel.u);if(r){fxAt(r.t.id,'fire');floatAt(r.t.id,'+4 raided','#ffd23a');snd('boom')}afterAction()});
@@ -2608,6 +2608,11 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.targe
   const ok=b.contains(DOWN.el)||(!DOWN.el.isConnected&&DOWN.zone&&DOWN.zone===tapZone(b)&&performance.now()-DOWN.t<2000);
   if(!ok){e.stopPropagation();e.preventDefault()}},true);
 
+// choose a build option without re-rendering the panel: move the highlight, swap only the detail card
+function pickInPlace(q,btn,detHtml){document.querySelectorAll('#sheet '+q).forEach(x=>x.classList.toggle('on',x===btn));const d=document.querySelector('#sheet .bdet');if(d&&detHtml){d.outerHTML=detHtml;const n=document.querySelector('#sheet .bdet');
+  n.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const nu=build(sel.P,b.dataset.b);if(nu){snd('ok');floatAt(nu.tile,'New '+UT[nu.type].n.toLowerCase(),'#ffffff');sel=null;BSEL=null;afterAction()}});
+  n.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(buildOn(sel.tile,ME,b.dataset.l)){snd('lv');floatAt(sel.tile,BLD[b.dataset.l].n+' built','#ffffff');LSEL=null;afterAction()}})}if(typeof tutUI=='function')tutUI();if(S.tut&&!S.tut.done)tutCheck()}
+
 // ===== Tech tree screen: 3 branches, fits one phone screen, no panning =====
 let TSEL=null;
 const TICO={
@@ -2623,20 +2628,28 @@ const TICO={
 function techIco(k){const D=TECH[k];if(D.u&&UT[D.u[0]])return shipIcon(D.u[0],'currentColor');return `<svg viewBox="0 0 48 48">${TICO[k]||''}</svg>`}
 function techNode(k,i){const st=techState(ME,k),c=techCost(ME,k),can=st=='open'&&S.gold[ME]>=c;
   return `<button class="tn s-${st} ${can?'can':''} ${TSEL==k?'sel':''}" data-tk="${k}" style="--i:${i}"><i class="ti">${techIco(k)}</i><b>${TECH[k].n}</b><span>${st=='done'?'Learned':st=='gone'?'Not chosen':st=='lock'?'Locked':c+'g'}</span></button>`}
+function techDet(o){if(!TSEL)return '<div class="tdet hint">Tap a tech to see what it unlocks. The last tier in each branch is a choice: you can only take one of the two.</div>';
+  const D=TECH[TSEL],st=techState(o,TSEL),why=canResearch(o,TSEL),c=techCost(o,TSEL);
+  const un=[...(D.u||[]).map(x=>`<span class="uk">${shipIcon(x,'#fff')}${UT[x].n}</span>`),...(D.i||[]).map(x=>`<span class="uk">${BLD[x].n}</span>`)].join('');
+  return `<div class="tdet" style="--bc:${BRANCH[D.b].c}"><div class="tdt"><small>${BRANCH[D.b].n} · tier ${D.t}${D.x?' · choose 1 of 2':''}</small><b>${D.n}</b><span>${D.d}</span>${un?`<div class="uks">${un}</div>`:''}</div>${st=='done'?'<div class="tok">Learned</div>':`<button class="big go" data-tr="1" ${why||S.cur!=o||busy?'disabled':''}>${why&&why!='Not enough gold'?why:'Research · '+c+'g'}</button>`}</div>`}
+// select a tech without rebuilding the tree: only the highlight and the detail card change
+function techSelect(k){const el=$('#tt');TSEL=k;el.querySelectorAll('.tn').forEach(n=>n.classList.toggle('sel',n.dataset.tk==k));const d=el.querySelector('.tdwrap');d.innerHTML=techDet(ME);techBindDet(el)}
+function techBindDet(el){const rb=el.querySelector('[data-tr]');if(rb)rb.onclick=()=>{const k=TSEL;if(research(ME,k)){snd('lv');techUpdate(k);refresh()}}}
+// after researching: update every node in place (state, price) and pulse the one just learned
+function techUpdate(just){const el=$('#tt');el.querySelectorAll('.tn').forEach(n=>{const k=n.dataset.tk,st=techState(ME,k),c=techCost(ME,k),can=st=='open'&&S.gold[ME]>=c;
+    n.classList.remove('s-done','s-gone','s-lock','s-open','can');n.classList.add('s-'+st);if(can)n.classList.add('can');n.querySelector('span').textContent=st=='done'?'Learned':st=='gone'?'Not chosen':st=='lock'?'Locked':c+'g';
+    const ln=n.nextElementSibling;if(ln&&ln.classList.contains('tline'))ln.classList.toggle('on',has(ME,k))});
+  el.querySelector('.tg').innerHTML=`<i></i>${S.gold[ME]}`;el.querySelector('.tdwrap').innerHTML=techDet(ME);techBindDet(el);
+  const n=el.querySelector(`[data-tk="${just}"]`);if(n){n.classList.remove('just');void n.offsetWidth;n.classList.add('just')}}
 function techView(just){let el=$('#tt');if(!el){el=document.createElement('div');el.id='tt';document.body.appendChild(el)}const o=ME;let i=0;
   const cols=BRANCH.map((B,b)=>{const ks=Object.keys(TECH).filter(k=>TECH[k].b==b);const t1=ks.find(k=>TECH[k].t==1),t2=ks.find(k=>TECH[k].t==2),t3=ks.filter(k=>TECH[k].t==3);
     const ln=k=>`<i class="tline ${has(o,k)?"on":""}"></i>`;
     return `<div class="tc" style="--bc:${B.c}"><h4>${B.n}</h4>${techNode(t1,i++)}${ln(t1)}${techNode(t2,i++)}${ln(t2)}<div class="tor">${techNode(t3[0],i++)}<em>or</em>${techNode(t3[1],i++)}</div></div>`}).join('');
-  let det='<div class="tdet hint">Tap a tech to see what it unlocks. The last tier in each branch is a choice: you can only take one of the two.</div>';
-  if(TSEL){const D=TECH[TSEL],st=techState(o,TSEL),why=canResearch(o,TSEL),c=techCost(o,TSEL);
-    const un=[...(D.u||[]).map(x=>`<span class="uk">${shipIcon(x,'#fff')}${UT[x].n}</span>`),...(D.i||[]).map(x=>`<span class="uk">${BLD[x].n}</span>`)].join('');
-    det=`<div class="tdet" style="--bc:${BRANCH[D.b].c}"><div class="tdt"><small>${BRANCH[D.b].n} · tier ${D.t}${D.x?' · choose 1 of 2':''}</small><b>${D.n}</b><span>${D.d}</span>${un?`<div class="uks">${un}</div>`:''}</div>
-      ${st=='done'?'<div class="tok">Learned</div>':`<button class="big go" data-tr="1" ${why||S.cur!=o||busy?'disabled':''}>${why&&why!='Not enough gold'?why:'Research · '+c+'g'}</button>`}</div>`}
-  el.innerHTML=`<div class="tth"><b>Tech</b><span class="tg"><i></i>${S.gold[o]}</span><span class="tnote">Each tech you learn makes the next cost 2 more.</span><button class="x" data-tx="1">Close</button></div><div class="tcols">${cols}</div>${det}`;
-  el.classList.add('on');if(just){const n=el.querySelector(`[data-tk="${just}"]`);if(n)n.classList.add('just')}else el.classList.add('anim');
-  el.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{TSEL=b.dataset.tk;el.classList.remove('anim');snd('sel');techView()});
+  el.innerHTML=`<div class="tth"><b>Tech</b><span class="tg"><i></i>${S.gold[o]}</span><span class="tnote">Each tech you learn makes the next cost 2 more.</span><button class="x" data-tx="1">Close</button></div><div class="tcols">${cols}</div><div class="tdwrap">${techDet(o)}</div>`;
+  const opening=!el.classList.contains('on');el.classList.add('on');el.classList.toggle('anim',opening&&!just);if(just){const n=el.querySelector(`[data-tk="${just}"]`);if(n)n.classList.add('just')}
+  el.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{snd('sel');techSelect(b.dataset.tk)});
   el.querySelector('[data-tx]').onclick=()=>{el.classList.remove('on','anim');TSEL=null;refresh()};
-  const rb=el.querySelector('[data-tr]');if(rb)rb.onclick=()=>{const k=TSEL;if(research(o,k)){snd('lv');el.classList.remove('anim');techView(k);refresh()}}}
+  techBindDet(el)}
 const techReady=()=>S&&!CMD()&&Object.keys(TECH).some(k=>!canResearch(ME,k));
 
 }
