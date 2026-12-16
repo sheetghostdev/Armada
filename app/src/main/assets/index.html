@@ -265,6 +265,19 @@ button{border-radius:3px!important;letter-spacing:.02em}
 .rk.due{animation:tuthl 1s ease-in-out infinite}.xpb{height:6px;background:#ffffff1a;margin:6px 0 4px}.xpb i{display:block;height:100%;background:#ffd23a}
 .docs.c3{grid-template-columns:1fr}.docs.c3 .doc{min-height:0}.lmc{border-top-color:#ffd23a!important;background:#2a2516!important}
 #abil span.rk{display:grid!important;margin:0 -6px}
+#sheet .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#sheet .grid.bg{grid-template-columns:repeat(4,1fr)}
+#sheet .bt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px!important;min-height:0!important;height:auto!important;background:#1d2125!important;border:1px solid #ffffff1f!important;border-radius:3px!important;color:#eef0f2!important;text-align:center}
+#sheet .bt svg{width:34px;height:20px}#sheet .bt .un{font:700 12px/1.1 var(--fc);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#sheet .bt .cost{font:700 12px var(--fc);color:#ffd23a}#sheet .bt .cost.no{color:#ff7a66}
+#sheet .bt.on{border-color:var(--acc)!important;box-shadow:inset 0 0 0 1px var(--acc);background:#2a2018!important}#sheet .bt.off{opacity:.55}#sheet .bt.uq{border-top:2px solid #ffd23a!important}
+#sheet .bdet{display:flex;gap:8px;align-items:center;margin-top:7px;padding:7px 8px;background:#ffffff0d;border-radius:3px}#sheet .bdet.hint{color:#b9bfc6;font-size:13px}
+#sheet .bdt{flex:1;min-width:0;font-size:12.5px;line-height:1.3;color:#c8cdd3}#sheet .bdt b{display:block;font:700 15px var(--fc);text-transform:uppercase;color:#fff}#sheet .bdt .st{display:block;color:#fff;font-weight:600}#sheet .bdt span{display:block}#sheet .bdt .eff{display:block}
+#sheet .bdet .big{flex:0 0 auto;max-width:44%;min-height:44px;font-size:13.5px;white-space:normal;line-height:1.15;padding:4px 10px!important}
+#tr{gap:5px!important;flex-wrap:nowrap}#tr .hc{min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden}#tr .rb{flex:0 0 auto}
+#tr .rb{width:36px!important;min-width:36px!important;padding:0!important;justify-content:center}
+@media (max-width:380px){#vI{display:none!important}.orow .seg button{font-size:11.5px!important;min-width:0!important}#tr{gap:3px!important}#tr .rb{width:32px!important;min-width:32px!important}#tr .hc{padding:0 6px!important;font-size:13px!important}#tr .hc svg{width:14px!important;height:14px!important}
+ #foot .fb{font-size:13px!important;padding:0 6px!important;gap:3px!important}#foot .fb svg{display:none}
+ .seg button{font-size:12.5px!important;padding:0 2px!important;letter-spacing:0!important}.orow .ol{font-size:11px!important}
+ #sheet .bt .un{font-size:11px}#sheet .bdet .big{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -1414,7 +1427,7 @@ function pick(sx,sy){if(!CAM)return -1;const c=CAM;const x=(sx/W)*2-1,y=-((sy/H)
   const b=dot(c.eye,d),cc=dot(c.eye,c.eye)-1.03*1.03,disc=b*b-cc;if(disc<0)return -1;const hit=add(c.eye,sc(d,-b-Math.sqrt(disc)));return nearest(qrot(qconj(Q),norm(hit)))}
 function unitAtScreen(sx,sy){let best=null,bd=30;for(const u of U){if(u.hp<=0||!canSee(ME,u))continue;const sp=scr(T[u.tile].p,1+TS*.5);if(!sp)continue;const d=Math.hypot(sp[0]-sx,sp[1]-sy);if(d<bd){bd=d;best=u}}return best}
 function portAt(i){if(i<0)return null;if(T[i].port)return T[i].port;if(T[i].type=='land'){for(const b of T[i].nb)if(T[b].port)return T[b].port;const p=S.ports.find(x=>T[x].isle==T[i].isle);return p!=null?T[p].port:null}return null}
-async function tap(sx,sy){if(!S||S.over)return;const i=pick(sx,sy);if(TRS&&S.cur==ME&&!busy){trsTap(i);return}if(i>=0&&T[i].lm&&!CMD()){sel={kind:'lm',tile:i};snd('sel');refresh();return}if(PLC&&S.cur==ME&&!busy){if(i>=0&&canPlace(ME,PLC,i)){const k=PLC,nu=cmdProduce(ME,k,i);if(nu){PLC=null;snd('lv');fxAt(i,'cap',COLS[ME][1]);floatAt(i,UT[k].n+' built','#ffffff');refresh()}}else if(i>=0)info('Pick a highlighted tile near your base');return}if(SW&&(cfg.sw||SW.real)&&S.cur==ME&&!busy){if(i>=0){SW.tile=i;SW.path=SW.k=='tornado'?swPath(i):null;snd('sel');refresh()}return}const tu=unitAtScreen(sx,sy)||(i>=0&&T[i].unit&&canSee(ME,T[i].unit)?T[i].unit:null);
+async function tap(sx,sy){if(!S||S.over)return;const i=pick(sx,sy);BSEL=null;LSEL=null;LASTTAP=performance.now();if(TRS&&S.cur==ME&&!busy){trsTap(i);return}if(i>=0&&T[i].lm&&!CMD()){sel={kind:'lm',tile:i};snd('sel');refresh();return}if(PLC&&S.cur==ME&&!busy){if(i>=0&&canPlace(ME,PLC,i)){const k=PLC,nu=cmdProduce(ME,k,i);if(nu){PLC=null;snd('lv');fxAt(i,'cap',COLS[ME][1]);floatAt(i,UT[k].n+' built','#ffffff');refresh()}}else if(i>=0)info('Pick a highlighted tile near your base');return}if(SW&&(cfg.sw||SW.real)&&S.cur==ME&&!busy){if(i>=0){SW.tile=i;SW.path=SW.k=='tornado'?swPath(i):null;snd('sel');refresh()}return}const tu=unitAtScreen(sx,sy)||(i>=0&&T[i].unit&&canSee(ME,T[i].unit)?T[i].unit:null);
   const mine=S.cur==ME&&!busy;
   if(sel&&sel.kind=='u'&&sel.u.owner==ME&&mine){const u=sel.u;
     if(tu&&!ally(tu.owner,ME)&&targets(u).includes(tu)){busy=true;refresh();await doAttack(u,tg=tu);busy=false;afterAction();return}
@@ -1888,7 +1901,7 @@ function shipIcon(type,col){if(UT[type]&&UT[type].land)return vehIcon(type,col);
   return `<svg viewBox="0 0 64 44"><path d="M${32-w/2} 32 h${w} l-6 8 h${-w+12}z" fill="${type=='fire'?'#3a2a20':'#7a4a22'}"/>${s}</svg>`}
 const hpBar=(v,m)=>`<span class="hpb"><i style="width:${v/m*100}%;background:${v/m>.5?'#5bd16b':v/m>.25?'#f2b632':'#e5482f'}"></i></span>`;
 function refresh(){if(!S)return;
-  $('#vG').textContent=S.gold[ME];$('#vI').textContent='+'+totalIncome(ME);$('#vT').textContent=S.tut?'Tutorial':'Turn '+S.round+(cfg.limit?' / '+cfg.limit:'');
+  $('#vG').textContent=S.gold[ME];$('#vI').textContent='+'+totalIncome(ME);$('#vT').textContent=S.tut?'Tutorial':(innerWidth<380?'T':'Turn ')+S.round+(cfg.limit?'/'+cfg.limit:'');
   $('#vS').textContent=S.cur==ME&&S.human[S.cur]?(busy?'Working…':(S.human.filter(Boolean).length>1?COLS[ME][0]+' to play':'Your turn')):COLS[S.cur][0]+' is moving…';
   $('#vF').textContent=CMD()?armyOf(ME).length+' / '+cmdCap(ME):unitsOf(ME).length+' / '+fleetCap(ME);
   const ab=$('#abil');if(!CMD()||(!S.tut||S.tut.land)&&S.capt[ME]){ab.style.display='';const nA=CMD()?Object.keys(UPG).filter(k=>!upgWhy(ME,k)).length:0;$('#tbadge').textContent=nA||'';$('#tbadge').style.display=nA?'':'none';ab.classList.toggle('rdy',nA>0)}else ab.style.display='none';
@@ -1906,7 +1919,7 @@ function refresh(){if(!S)return;
       <div class="grow"><span>Growth</span><span class="gb"><i style="width:${Math.min(100,P.growth/needFor(P)*100)}%"></i></span><span>${P.growth}/${needFor(P)}</span>${mine?`<button class="up" data-up="1" ${S.gold[ME]<upCost(P)||P.level>=MAXLV?'disabled':''}>${P.level>=MAXLV?'Max level':'Upgrade · '+upCost(P)+'g'}</button>`:''}</div>${CMD()?'':harborRow(P)}`;
       if(mine){const why0=P.built?'Built this turn':unitsOf(ME).length>=fleetCap(ME)?'Fleet full':'';
         h+=`<div class="note">${(P.built|0)>=buildsPer(P)?'This port has built all it can this turn.':unitsOf(ME).length>=fleetCap(ME)?'Fleet is full ('+unitsOf(ME).length+'/'+fleetCap(ME)+'). Upgrade or capture ports for more room.':(S.world!='ocean'?'Build one unit this turn:':'Build one ship this turn:')}</div><div class="grid">`+
-        Object.entries(UT).filter(([k,D])=>(!D.uniq||D.uniq==facOf(ME))&&(S.world!='ocean'?(D.land?true:S.world=='mixed'&&T[P.tile].nb.some(b=>dom(b,false))):!D.land)).sort((a,b)=>(b[0]=='merchant'?2:b[1].uniq?1:0)-(a[0]=='merchant'?2:a[1].uniq?1:0)).map(([k,D])=>{const why=canBuild(P,k);const lock=!unitAvail(ME,k);const c=costOf(ME,k,P);return`<button class="uc ${D.uniq?'uq':''}" data-b="${k}" ${why?'disabled':''}>${shipIcon(k,COLS[ME][1])}<span class="un">${D.n}${D.uniq?' ★':''}</span><span class="cost ${S.gold[ME]<c?'no':''}">${lock?'🔒':c+'g'}</span><span class="st">Atk ${D.atk} · Def ${D.def} · Mv ${D.mv}${D.rng>1?' · Rng '+D.rng:''}</span><span class="ds">${lock?'Unlocked by the '+DOC[UREQ[k]].n+' doctrine. ':''}${D.d}</span></button>`}).join('')+`</div>`}}
+        Object.entries(UT).filter(([k,D])=>(!D.uniq||D.uniq==facOf(ME))&&(S.world!='ocean'?(D.land?true:S.world=='mixed'&&T[P.tile].nb.some(b=>dom(b,false))):!D.land)).sort((a,b)=>(b[0]=='merchant'?2:b[1].uniq?1:0)-(a[0]=='merchant'?2:a[1].uniq?1:0)).map(([k,D])=>{const why=canBuild(P,k);const lock=!unitAvail(ME,k);const c=costOf(ME,k,P);return`<button class="bt ${D.uniq?'uq':''} ${BSEL==k?'on':''} ${why?'off':''}" data-bp="${k}">${shipIcon(k,COLS[ME][1])}<span class="un">${D.n}</span><span class="cost ${S.gold[ME]<c?'no':''}">${lock?'Locked':c+'g'}</span></button>`}).join('')+`</div>`+buildDetail(P)}}
     else h=`<div class="hd"><div class="tl"><b>${P.owner<0?'Neutral port':COLS[P.owner][0]+"'s "+(P.cap?'capital':'port')}</b> · level ${P.level}<span class="sub">${S.world!='ocean'?(P.owner<0?'Drive a vehicle onto it (or park a ship beside it). Next turn, select the unit and tap Capture.':'Drive a vehicle onto it, or have a ship start its turn beside it, then tap Capture.'):P.owner<0?'Park a ship next to it. Next turn, select the ship and tap Capture.':'Capture it with a ship that starts its turn beside it. Enemy ships next to it block capture.'}</span></div><button class="x" data-x="1">Close</button></div>`}
   else if(sel&&sel.kind=='l'&&!CMD()&&!T[sel.tile].camp&&!T[sel.tile].ruin){h=isleCard(T[sel.tile],mine)}
   else if(sel&&sel.kind=='l'){const t=T[sel.tile],o=bldOwner(t.id);
@@ -1928,8 +1941,10 @@ function refresh(){if(!S)return;
   Q2('[data-swx]').forEach(b=>b.onclick=()=>{SW=null;refresh()});Q2('[data-swp]').forEach(b=>b.onclick=swPicker);
   Q2('[data-swl]').forEach(b=>b.onclick=()=>{if(SW&&SW.tile!=null&&!busy){if(SW.real){const t=SW.tile;busy=true;refresh();fireReal(ME,t).then(()=>{busy=false;refresh()})}else fireSW(SW.k,SW.tile)}});
   const swb=$('#swb');swb.style.display=cfg.sw&&S.cur==ME&&S.human[ME]&&!S.over?'':'none';swb.classList.toggle('on',!!SW);document.body.classList.toggle('swon',swb.style.display=='');
-  Q2('[data-b]').forEach(b=>b.onclick=()=>{const nu=build(sel.P,b.dataset.b);if(nu){snd('ok');floatAt(nu.tile,'New '+UT[nu.type].n.toLowerCase(),'#ffffff');sel=null;afterAction()}});
-  Q2('[data-l]').forEach(b=>b.onclick=()=>{if(buildOn(sel.tile,ME,b.dataset.l)){snd('lv');floatAt(sel.tile,BLD[b.dataset.l].n+' built','#ffffff');afterAction()}});
+  Q2('[data-bp]').forEach(b=>b.onclick=()=>{BSEL=b.dataset.bp;snd('sel');refresh()});
+  Q2('[data-b]').forEach(b=>b.onclick=()=>{const nu=build(sel.P,b.dataset.b);if(nu){snd('ok');floatAt(nu.tile,'New '+UT[nu.type].n.toLowerCase(),'#ffffff');sel=null;BSEL=null;afterAction()}});
+  Q2('[data-lp]').forEach(b=>b.onclick=()=>{LSEL=b.dataset.lp;snd('sel');refresh()});
+  Q2('[data-l]').forEach(b=>b.onclick=()=>{if(buildOn(sel.tile,ME,b.dataset.l)){snd('lv');floatAt(sel.tile,BLD[b.dataset.l].n+' built','#ffffff');LSEL=null;afterAction()}});
   Q2('[data-up]').forEach(b=>b.onclick=async()=>{if(upgradePort(sel.P)){snd('lv');busy=true;await levelUps(ME);busy=false;afterAction()}});
   Q2('[data-oc]').forEach(b=>b.onclick=()=>{sel={kind:'p',P:T[sel.u.tile].port};refresh()});Q2('[data-camp]').forEach(b=>b.onclick=async()=>{const c=campAt(sel.u);if(!c)return;busy=true;refresh();await hitCamp(sel.u,c);busy=false;afterAction()});Q2('[data-r]').forEach(b=>b.onclick=()=>{const r=raid(sel.u);if(r){fxAt(r.t.id,'fire');floatAt(r.t.id,'+4 raided','#ffd23a');snd('boom')}afterAction()});
   Q2('[data-c]').forEach(b=>b.onclick=()=>{const u=sel.u,P=capturable(u);if(!P)return;capture(u,P);fxAt(P.tile,'cap',COLS[ME][1]);snd('lv');banner('Port captured!');afterAction()});
@@ -1989,15 +2004,15 @@ const myMerch=()=>unitsOf(ME).find(u=>u.type=='merchant');
 const TUT_FIGHT=13;
 const TUT=[
   {d:'Tap your capital: the port with your flag.',w:'Ports build ships and earn gold. Hold at least one or you lose. Capture every enemy port to win.',hl:()=>[S.caps[0]],enter:()=>focus(S.caps[0],.6),ok:()=>sel&&sel.kind=='p'&&sel.P.cap&&sel.P.owner==ME},
-  {d:'Build a Merchant.',w:'Warships win fights, but merchants pay you every turn. A strong economy is what lets you build a big fleet later.',hl:()=>[S.caps[0]],ui:()=>sel&&sel.kind=='p'?'[data-b="merchant"]':null,ok:()=>!!myMerch()},
+  {d:'Tap Merchant, then tap Build.',w:'Warships win fights, but merchants pay you every turn. A strong economy is what lets you build a big fleet later.',hl:()=>[S.caps[0]],ui:()=>sel&&sel.kind=='p'?(BSEL=='merchant'?'[data-b="merchant"]':'[data-bp="merchant"]'):null,ok:()=>!!myMerch()},
   {d:'Tap your Merchant, then tap Set trade route.',w:'A route links two ports. The merchant sails back and forth on its own and pays gold each time it arrives.',
     enter:()=>{sel=null},hl:()=>myMerch()?[myMerch().tile]:[],ui:()=>sel&&sel.kind=='u'&&sel.u.type=='merchant'?'[data-rs]':null,ok:()=>TRS||myMerch()&&myMerch().route},
   {d:'Tap a port with a gold tag.',w:'The tag shows what each trip pays. Longer routes pay more, and so do neutral ports. Trading with a neutral port is an alternative to capturing it.',
     hl:()=>TRS?routeDests(TRS).map(d=>d.p):[],ok:()=>myMerch()&&myMerch().route},
   {d:'Tap a flashing tile on your capital\'s island.',w:'Island tiles hold improvements. Each port has 3 slots (more at port level 3 and 5), so choose carefully.',
     enter:()=>{sel=null},hl:()=>capIsle().slice(0,6),ok:()=>sel&&sel.kind=='l'&&capIsle().includes(sel.tile)||T.some(t=>t.bld&&isImp(t.bld)&&bldOwner(t.id)==ME)},
-  {d:'Build an improvement. Each button shows what it pays here.',w:'Improvements grow from level 1 to 3 while you hold the island (the diamonds show the level). Some combo: farms next to farms, mines next to mines. If an enemy captures the port, they drop a level.',
-    ui:()=>'[data-l]:not([disabled])',ok:()=>T.some(t=>t.bld&&isImp(t.bld)&&bldOwner(t.id)==ME)},
+  {d:'Pick an improvement, then tap Build. Each one shows what it pays here.',w:'Improvements grow from level 1 to 3 while you hold the island (the diamonds show the level). Some combo: farms next to farms, mines next to mines. If an enemy captures the port, they drop a level.',
+    ui:()=>LSEL?'[data-l]:not([disabled])':'[data-lp]:not(.off)',ok:()=>T.some(t=>t.bld&&isImp(t.bld)&&bldOwner(t.id)==ME)},
   {d:'Tap your Brig, then tap a glowing tile to sail.',w:'Ships move, then act, every turn. A ship that hasn\'t moved yet can still attack or capture.',
     enter:()=>{sel=null},hl:()=>unitsOf(ME).filter(u=>u.type=='brig').map(u=>u.tile),ok:()=>unitsOf(ME).some(u=>u.type=='brig'&&u.moved)},
   {d:'Tap End turn.',w:'At the start of your turn, merchants sail, improvements grow, and every port pays gold.',ui:()=>'#foot [data-e]',ok:()=>S.round>=2},
@@ -2363,6 +2378,9 @@ const _finT=finish;finish=function(){const r=_finT.apply(this,arguments);renderT
 
 // ===== UI for living harbors, trade routes and doctrines =====
 let TRS=null; // merchant picking a trade destination
+let BSEL=null,LSEL=null; // build option picked but not yet confirmed
+function buildDetail(P){if(!BSEL)return `<div class="bdet hint">Tap a ship to see it, then confirm.</div>`;const k=BSEL,D=UT[k];if(!D)return '';const why=canBuild(P,k),lock=!unitAvail(ME,k),c=costOf(ME,k,P);
+  return `<div class="bdet"><div class="bdt"><b>${D.n}${D.uniq?' ★':''}</b><span class="st">Atk ${atkOf({type:k,owner:ME,perks:[]})} · Def ${D.def} · Moves ${D.mv}${D.rng>1?' · Range '+D.rng:''} · HP ${D.hp}</span><span>${lock?'Unlocked by the '+DOC[UREQ[k]].n+' doctrine. ':''}${D.d}</span></div><button class="big go" data-b="${k}" ${why?'disabled':''}>${why?why:'Build · '+c+'g'}</button></div>`}
 const lvPips=(lv,col='#ffd23a')=>`<span class="pips">${[1,2,3].map(i=>`<i class="${i<=lv?'on':''}" style="${i<=lv?'background:'+col:''}"></i>`).join('')}</span>`;
 const yTxt=r=>[r.gold?`+${r.gold} gold`:'',r.growth?`+${r.growth} growth`:''].filter(Boolean).join(' · ');
 function impEffect(t){const k=t.bld,lv=impLv(t),r=impYield(t);if(r.gold||r.growth)return yTxt(r)+' a turn';
@@ -2378,8 +2396,11 @@ function isleCard(t,mine){const o=bldOwner(t.id),P=islePort(t.id);let h='';
   if(o!=ME||!mine)return h;
   if(used>=slots)return h+`<div class="note">All ${slots} slots are used. Port level 3 and 5 each add a slot.</div>`;
   const ks=Object.keys(BLD).filter(k=>isImp(k)?true:BLD[k].land&&S.world!='ocean'&&k!='derrick').filter(k=>{const B=BLD[k];return B.ter=='any'||B.ter==terOf(t)||(B.ter=='coast'&&t.nb.some(b=>T[b].type!='land')&&terOf(t)!='mountain')});
-  h+=`<div class="grid g2">`+ks.map(k=>{const B=BLD[k],why=canBuildOn(t.id,ME,k);let eff='';if(isImp(k)){const pv=impPreview(t.id,k,ME);eff=pv.now.gold||pv.now.growth?`${yTxt(pv.now)} now → ${yTxt(pv.max)} at level 3`:''}
-    return`<button class="uc bc" data-l="${k}" ${why?'disabled':''}><span class="un">${B.n}</span><span class="cost ${S.gold[ME]<B.cost?'no':''}">${B.cost}g</span>${eff?`<span class="ef">${eff}</span>`:''}<span class="ds">${why&&why!='Not enough gold'?why+'. ':''}${B.d}</span></button>`}).join('')+`</div>`;return h}
+  if(LSEL&&!ks.includes(LSEL))LSEL=null;
+  h+=`<div class="grid bg">`+ks.map(k=>{const B=BLD[k],why=canBuildOn(t.id,ME,k);return`<button class="bt ${LSEL==k?'on':''} ${why?'off':''}" data-lp="${k}"><span class="un">${B.n}</span><span class="cost ${S.gold[ME]<B.cost?'no':''}">${B.cost}g</span></button>`}).join('')+`</div>`;
+  if(!LSEL)return h+`<div class="bdet hint">Tap an option to see what it does here.</div>`;
+  {const k=LSEL,B=BLD[k],why=canBuildOn(t.id,ME,k);let eff='';if(isImp(k)){const pv=impPreview(t.id,k,ME);eff=pv.now.gold||pv.now.growth?`${yTxt(pv.now)} now → ${yTxt(pv.max)} at level 3`:''}
+    h+=`<div class="bdet"><div class="bdt"><b>${B.n}</b>${eff?`<em class="eff">${eff}</em>`:''}<span>${B.d}</span></div><button class="big go" data-l="${k}" ${why?'disabled':''}>${why?why:'Build · '+B.cost+'g'}</button></div>`}return h}
 function harborRow(P){const im=isleImps(P).filter(t=>isImp(t.bld));const m=unitsOf(P.owner).filter(u=>u.type=='merchant'&&u.route&&(u.route.a==P.tile||u.route.b==P.tile)).length;
   return `<div class="hrow"><span class="lbl">Island</span>${im.map(t=>`<span class="chip">${BLD[t.bld].n} ${lvPips(impLv(t))}</span>`).join('')||'<span class="none">No improvements yet: tap an island tile</span>'}<span class="slots">${isleImps(P).length}/${slotsOf(P)} slots</span></div>${m?`<div class="note">${m} trade route${m>1?'s':''} use this port.</div>`:''}`}
 function refitBtn(u){if(CMD()||isLandU(u)||u.type=='merchant'||(u.perks||[]).length>=2||!T[u.tile].nb.some(b=>T[b].port&&T[b].port.owner==u.owner))return '';const w=canRefit(u);return `<button class="big sec2" data-rf="1" ${w?'disabled':''}>Refit · ${refitCost(u)}g</button>`}
@@ -2435,6 +2456,14 @@ const _afterH=afterAction;afterAction=function(){_afterH.apply(this,arguments);i
 function lmMarks(){const seen=S.seen[ME];for(const t of T){if(!t.lm||!seen[t.id])continue;const sp=scr(t.p,1+TS*1.9);if(!sp)continue;const o=t.lmO;
   hx.fillStyle=o>=0?COLS[o][1]:'#e8e8e8';hx.strokeStyle='#111';hx.lineWidth=2;hx.beginPath();for(let i=0;i<10;i++){const r=i%2?5:11,q=-Math.PI/2+i*Math.PI/5;hx.lineTo(sp[0]+Math.cos(q)*r,sp[1]+Math.sin(q)*r)}hx.closePath();hx.stroke();hx.fill();
   hx.font='700 11px Roboto Condensed,Arial Narrow,sans-serif';const lb=LM[t.lm].n.toUpperCase();const w=hx.measureText(lb).width+10;hx.fillStyle='#000b';hx.beginPath();hx.roundRect(sp[0]-w/2,sp[1]+13,w,15,3);hx.fill();hx.fillStyle='#fff';hx.textAlign='center';hx.fillText(lb,sp[0],sp[1]+21)}}
+
+// ---------- ghost-tap guard: a button only fires if the finger went down on that same button ----------
+// (a tap on the map opens a panel; without this, the same tap could land on a build button that just appeared)
+var LASTTAP=0;let DOWN=null;const tapZone=el=>el&&el.closest?el.closest('#sheet,#modal,#foot,#top,#coach,#tech,#hud'):null;
+document.addEventListener('pointerdown',e=>{DOWN={el:e.target,zone:tapZone(e.target),t:performance.now()}},true);
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b||!DOWN)return;
+  const ok=b.contains(DOWN.el)||(!DOWN.el.isConnected&&DOWN.zone&&DOWN.zone===tapZone(b)&&performance.now()-DOWN.t<2000);
+  if(!ok){e.stopPropagation();e.preventDefault()}},true);
 
 }
 </script>
