@@ -1559,6 +1559,7 @@ async function tap(sx,sy){if(!S||S.over)return;const i=pick(sx,sy);BSEL=null;LSE
   if(tu){if(sel&&sel.kind=='u'&&sel.u==tu&&T[tu.tile].port&&T[tu.tile].port.owner==ME){sel={kind:'p',P:T[tu.tile].port};refresh();return}sel={kind:'u',u:tu};if(tu.owner==ME)snd('sel');refresh();return}
   if(i>=0&&T[i].type=='land'&&!T[i].port&&S.seen[ME][i]){sel={kind:'l',tile:i};refresh();return}
   const P=portAt(i);if(P&&S.seen[ME][P.tile]){sel={kind:'p',P};focus(P.tile,.2);refresh();return}
+  if(i>=0&&!CMD()&&tileInfo(i)){sel={kind:'t',tile:i};snd('sel');refresh();return}
   sel=null;if(i>=0)info(!S.seen[ME][i]?'Unexplored waters':T[i].loot?TV[T[i].loot].n+(T[i].loot=='chest'?': sail onto it':': needs a salvager'):T[i].fish?'Fish shoal: helps the nearest port grow':isDay(i)?'Open sea (day)':'Open sea (night): ships here are hidden');refresh()}
 let tg=null;
 function afterAction(){S.ver++;refresh();if(S.tut)tutCheck();checkEnd()}
@@ -2055,6 +2056,7 @@ function refresh(){if(!S)return;
       (SW.tile!=null?`<div class="acts"><button class="big sec2" data-swp="1">Pick weapon</button><button class="big launch" data-swl="1">Launch ${D.n.toLowerCase()}</button></div>`:`<div class="acts"><button class="big sec2" data-swp="1">Pick another weapon</button></div>`)}
   else if(TRS&&mine){h=trsSheet()}
   else if(sel&&sel.kind=='lm'){h=lmCard(T[sel.tile])}
+  else if(sel&&sel.kind=='t'&&tileInfo(sel.tile)){h=tileInfoCard(sel.tile)}
   else if(sel&&sel.kind=='p'){const P=sel.P;
     if(P.owner==ME){h=`<div class="hd"><div class="tl"><b>${P.cap?'Capital':S.world!='ocean'?'City':'Port'}</b> · level ${P.level}${P.level>=MAXLV?' (max)':''}${P.spec?' · '+SPECS[P.spec].n:''}<span class="sub">+${income(P)} gold per turn${isDay(P.tile)?' · sunlight +1':''}${P.market?' · market +'+P.market:''}</span></div><button class="x" data-x="1">Close</button></div>
       <div class="grow"><span>Growth</span><span class="gb"><i style="width:${Math.min(100,P.growth/needFor(P)*100)}%"></i></span><span>${P.growth}/${needFor(P)}</span>${mine?`<button class="up" data-up="1" ${S.gold[ME]<upCost(P)||P.level>=MAXLV?'disabled':''}>${P.level>=MAXLV?'Max level':'Upgrade · '+upCost(P)+'g'}</button>`:''}</div>${CMD()?'':harborRow(P)}`;
@@ -2072,7 +2074,7 @@ function refresh(){if(!S)return;
     h=`<div class="hd"><div class="ic">${shipIcon(u.type,COLS[u.owner][1])}</div><div class="tl"><b>${mineU?'':COLS[u.owner][0]+' '}${D.n}</b> ${hpBar(u.hp,D.hp)} ${u.hp}/${D.hp}<span class="sub">Attack ${D.atk} · Defense ${D.def} · Moves ${D.mv}${D.rng>1?' · Range '+D.rng:''}${D.cargo?' · Cargo '+u.cargo.length+'/'+D.cargo:''}${!isDay(u.tile)?' · hidden by night':''}</span></div><button class="x" data-x="1">Close</button></div>`;
     if(mineU&&mine){let acts=u.type=='merchant'?merchActs(u):refitBtn(u);{const L=claimableLM(u);if(L)acts=`<button class="big go" data-clm="1">Claim ${LM[L.lm].n}</button>`+acts}const P=capturable(u);if(P)acts+=`<button class="big go" data-c="1">Capture ${S.world!='ocean'?'city':'port'}</button>`;if(T[u.tile].port&&T[u.tile].port.owner==ME)acts+=`<button class="big sec2" data-oc="1">Open city</button>`;if(canWinch(u))acts+=`<button class="big go" data-w="1">Winch up treasure</button>`;if(healable(u).length)acts+=`<button class="big go" data-h="1">Repair nearby ships</button>`;if(campAt(u))acts+=`<button class="big go" data-camp="1">Attack bandit camp (${campAt(u).camp.hp} hp)</button>`;if(raidable(u))acts+=`<button class="big go" data-r="1">Raid ${BLD[raidable(u).bld].n.toLowerCase()} (+4 gold)</button>`;
       const tip=u.type=='merchant'?merchTip(u):u.acted?'This unit is done for the turn.':targets(u).length?'Tap an enemy outlined in red to attack.':!u.moved?(isLandU(u)?'Tap an outlined tile to drive there.':'Tap an outlined tile to sail there.'):'Moved. It can still attack if an enemy comes in range.';
-      h+=(acts?`<div class="acts">${acts}</div>`:'')+`<div class="note">${tip}</div>`}}
+      h+=(acts?`<div class="acts">${acts}</div>`:'')+wonderNote(u)+`<div class="note">${tip}</div>`}}
   else if(mine){const n=readyUnits().length;h=`<div class="note c">${S.world!='ocean'?(n?`${n} ${n==1?'unit':'units'} can still act. Tap a unit, a city to build units, or your land to build there.`:'All units have acted. Build in a city or end your turn.'):n?`${n} ${n==1?'ship':'ships'} can still act. Tap a ship, a port to build ships, or your island tiles to build there.`:'All ships have acted. Build at a port or end your turn.'}</div>`}
   sh.innerHTML=h;sh.style.display=h?'block':'none';
   let f='';if(mine&&CMD()){f=cmdFoot(mine)}else if(mine){f+=`<button class="fb ghost ico" data-u="1" aria-label="Undo" ${S.undo&&!S.undo.u.acted?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="fb ghost tech ${techReady()?'rdy':''}" data-tt="1"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.6" fill="currentColor"/><circle cx="18" cy="18" r="2.6" fill="currentColor"/><circle cx="12" cy="6" r="2.6" fill="currentColor"/><path d="M12 8.5v4M12 12.5 6.8 16M12 12.5l5.2 3.5" stroke="currentColor" stroke-width="2" fill="none"/></svg>Tech</button><button class="fb ghost" data-n="1" ${readyUnits().length?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M4 16c3 2 13 2 16 0l-2 4H6zM12 3v12M12 4l6 9h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>${S.world=='ocean'?'Next ship':'Next unit'}${readyUnits().length?' <i class="cnt">'+readyUnits().length+'</i>':''}</button><button class="fb end" data-e="1">End turn<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
@@ -2612,6 +2614,21 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.targe
 function pickInPlace(q,btn,detHtml){document.querySelectorAll('#sheet '+q).forEach(x=>x.classList.toggle('on',x===btn));const d=document.querySelector('#sheet .bdet');if(d&&detHtml){d.outerHTML=detHtml;const n=document.querySelector('#sheet .bdet');
   n.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const nu=build(sel.P,b.dataset.b);if(nu){snd('ok');floatAt(nu.tile,'New '+UT[nu.type].n.toLowerCase(),'#ffffff');sel=null;BSEL=null;afterAction()}});
   n.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(buildOn(sel.tile,ME,b.dataset.l)){snd('lv');floatAt(sel.tile,BLD[b.dataset.l].n+' built','#ffffff');LSEL=null;afterAction()}})}if(typeof tutUI=='function')tutUI();if(S.tut&&!S.tut.done)tutCheck()}
+
+// ---------- tile info: tapping anything notable explains what it is and what to do with it ----------
+function tileInfo(i){const t=T[i];if(!t||!S.seen[ME][i])return null;const who=o=>o===ME?'yours':o>=0?COLS[o][0]+"'s":'unclaimed';
+  if(t.wonder){const w=t.wonder,W=WOND[w.kind],need=has(ME,'lore')?2:3;
+    if(w.owner>=0)return {n:W.n,tag:'Wonder · '+who(w.owner),eff:W.d,how:w.owner===ME?'Yours for good. Wonders can\'t be taken back.':'Already raised by '+COLS[w.owner][0]+'.'};
+    return {n:W.n+' site',tag:'Wonder',eff:'When raised: '+W.d.toLowerCase(),how:`To raise it, keep one of your ships parked on this tile for ${need} of your turns in a row. If it leaves, progress resets.`+(w.prog>0&&w.holder>=0?` <b>${w.holder===ME?'You':COLS[w.holder][0]} ${w.holder===ME?'have':'has'} ${w.prog}/${need}.</b>`:'')}}
+  if(t.loot){const L=TV[t.loot];return {n:L.n,tag:'Treasure',eff:`Worth about ${L.v} gold when sold`,how:t.loot=='chest'?'Sail any ship with free cargo space onto it to pick it up, then sail next to your port to sell it. Selling also helps the port grow.':'It\'s underwater: only a Salvager can lift it (research Salvage in the Harbor branch). Then sell it at your port.'}}
+  if(S.xmark===i)return {n:'X marks the spot',tag:'Legend',eff:'The final legend treasure',how:'Bring a ship here once you hold 3 legend pieces to claim the treasure.'};
+  if(t.ice)return {n:'Pack ice',tag:'Hazard',eff:'Ships can\'t sail here',how:'It melts after a while.'};
+  if(t.volc)return {n:'Volcano',tag:'Hazard',eff:'Erupts now and then, hurting nearby ships',how:'Keep your ships at a distance when it rumbles.'};
+  if(t.fish&&t.type!='land')return {n:'Fish shoal',tag:'Resource',eff:'Helps the nearest port grow each turn',how:'A Fishery built next to it pays +1 more gold.'};
+  return null}
+function tileInfoCard(i){const f=tileInfo(i);return `<div class="hd"><div class="tl"><b>${f.n}</b> · ${f.tag}<span class="sub"><em class="eff">${f.eff}</em>${f.how}</span></div><button class="x" data-x="1">Close</button></div>`}
+function wonderNote(u){const w=T[u.tile]&&T[u.tile].wonder;if(!w||w.owner>=0||CMD())return '';const need=has(u.owner,'lore')?2:3,p=w.holder===u.owner?w.prog:0;
+  return `<div class="note wn"><b>${WOND[w.kind].n} site:</b> stay here to raise it (${p}/${need} turns). ${WOND[w.kind].d}.</div>`}
 
 // ===== Tech tree screen: 3 branches, fits one phone screen, no panning =====
 let TSEL=null;
