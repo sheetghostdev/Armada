@@ -389,6 +389,14 @@ button:not(:disabled):active{transform:scale(.95)}
 #modal .orow{margin:0 0 5px!important;min-height:0!important}#modal .orow .seg{height:34px!important;padding:2px!important}#modal .orow .seg button{height:28px!important;min-height:0!important;font-size:14px}#modal .orow .ol{font-size:11.5px!important}#modal .card h2{font-size:24px!important}#modal .card .mt span{font-size:13px}
 #modal .two button{min-height:40px!important;height:auto!important;padding:6px 8px!important}#modal .card{padding-top:14px!important;padding-bottom:12px!important}#modal .card hr,#modal .card .sep{margin:6px 0!important}
 #modal .orow{margin:0 0 4px!important}#modal .orow .seg{height:31px!important}#modal .orow .seg button{height:25px!important;font-size:13.5px}
+#modal .hb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;margin:0 0 9px;padding:13px 16px!important;height:auto!important;min-height:0!important;border-radius:14px!important}
+#modal .hb b{font:800 22px/1.05 var(--fc);text-transform:uppercase;letter-spacing:.03em}#modal .hb span{font-size:13px;line-height:1.3;opacity:.85;text-transform:none;letter-spacing:0;font-weight:400;margin-top:3px}
+#modal .hb.pri{padding:16px!important}#modal .hb.pri b{font-size:26px}
+#modal .h3{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:7px}#modal .h3 button{font-size:13px!important;padding:6px 2px!important}
+#modal .lnk{display:block;margin:10px auto 0;background:none!important;border:0!important;box-shadow:none!important;color:var(--mu)!important;font:700 13px var(--fc)!important;letter-spacing:.06em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;height:auto!important;min-height:32px!important}
+#modal .bigb{width:100%;min-height:54px!important;font:800 20px var(--fc)!important;text-transform:uppercase;letter-spacing:.04em;margin:4px 0}#modal .cn{text-align:center;min-height:18px;color:var(--ok)!important}
+#modal .dots{display:flex;gap:5px;margin-top:6px}#modal .dots i{width:18px;height:4px;border-radius:2px;background:#ffffff22}#modal .dots i.on{background:var(--acc)}
+#modal .how p{margin:0 0 9px;font-size:14.5px;line-height:1.4;color:#d5dbe1}#modal .how b{color:#fff}
 </style>
 </head>
 <body>
@@ -512,20 +520,20 @@ const UT={
   sloop:{n:'Sloop',hp:8,atk:1,def:1,mv:3,rng:1,vis:3,cargo:1,cost:4,d:'Fast scout. Sees far, grabs loot.'},
   brig:{n:'Brig',hp:10,atk:2,def:2,mv:2,rng:1,vis:2,cargo:1,cost:5,d:'Solid all-round fighter.'},
   frigate:{n:'Frigate',hp:10,atk:2,def:1,mv:2,rng:2,vis:2,cargo:0,cost:7,d:'Hits from 2 tiles away. Fragile up close.'},
-  galleon:{n:'Galleon',hp:15,atk:3,def:3,mv:1,rng:1,vis:2,cargo:3,cost:10,d:'Slow and tough. Carries 3 treasures.'},
+  galleon:{n:'Galleon',hp:15,atk:3,def:3,mv:2,rng:1,vis:2,cargo:3,cost:11,d:'The biggest warship. Tough, and carries 3 treasures.'},
   fire:{n:'Fire ship',hp:6,atk:0,def:1,mv:3,rng:1,vis:2,cargo:0,cost:6,d:'Rams an enemy for 8 damage, burning itself up.'},
   salv:{n:'Salvager',hp:8,atk:0,def:1,mv:2,rng:1,vis:2,cargo:2,cost:6,d:'Winches up wrecks and repairs nearby ships.'},
   raider:{n:'Raider',hp:10,atk:2,def:1,mv:3,rng:1,vis:2,cargo:1,cost:5,uniq:'corsair',d:'Every hit steals 1 treasure, or 2 gold if there is none.'},
-  outrig:{n:'Outrigger',hp:8,atk:1,def:1,mv:4,rng:1,vis:3,cargo:2,cost:4,uniq:'wayfind',d:'4 moves and ignores enemy blockades (zones of control).'},
-  ironclad:{n:'Ironclad',hp:16,atk:3,def:4,mv:1,rng:1,vis:2,cargo:0,cost:9,uniq:'iron',d:'Armored. Fire ships do nothing to it.'},
-  rocket:{n:'Rocket junk',hp:9,atk:3,def:1,mv:2,rng:2,vis:2,cargo:0,cost:8,uniq:'jade',d:'Fires 2 tiles. Rockets splash half damage onto enemies next to the target.'},
+  outrig:{n:'Outrigger',hp:8,atk:1,def:1,mv:4,rng:1,vis:3,cargo:2,cost:5,uniq:'wayfind',d:'4 moves and ignores enemy blockades (zones of control).'},
+  ironclad:{n:'Ironclad',hp:16,atk:3,def:4,mv:2,rng:1,vis:2,cargo:0,cost:9,uniq:'iron',d:'Armored. Fire ships do nothing to it.'},
+  rocket:{n:'Rocket junk',hp:10,atk:3,def:2,mv:2,rng:2,vis:2,cargo:0,cost:7,uniq:'jade',d:'Fires 2 tiles. Rockets splash half damage onto enemies next to the target.'},
   longship:{n:'Longship',hp:10,atk:2,def:2,mv:3,rng:1,vis:2,cargo:1,cost:5,uniq:'frost',d:'Can raid an enemy island building next to it: burn it for 4 gold.'},
   levi:{n:'Leviathan',hp:20,atk:4,def:3,mv:2,rng:1,vis:2,cargo:0,cost:14,uniq:'deep',d:'A sea beast. Only one can live at a time.'}};
 const FAC={
   corsair:{n:'Corsairs',col:'#e0452f',hull:'#3a2418',sail:'#2b2b2e',start:'nav',u:'raider',sp:'Capturing a port pays gold equal to 5 times its level.',us:'Steals loot on every hit',ss:'Plunders gold when capturing ports'},
   wayfind:{n:'Wayfinders',col:'#17b3a6',hull:'#c99a5e',sail:'#ead6a6',start:'fish',u:'outrig',sp:'Your ports grow twice as fast from fish and treasure.',us:'4 moves, slips past blockades',ss:'Ports grow twice as fast'},
-  iron:{n:'Iron Dominion',col:'#8896a8',hull:'#4f555d',sail:'#d9dee4',start:'quarry',u:'ironclad',sp:'Mines pay +2 more gold, and your forts hit for 5.',us:'Heavily armored and fireproof',ss:'Richer mines, stronger forts'},
-  jade:{n:'Jade Dynasty',col:'#3aa85a',hull:'#7a3220',sail:'#d98a3a',start:'carto',u:'rocket',sp:'Lanterns: your ports see 3 tiles and strip night cover from enemies within 2.',us:'Range 2 with splash damage',ss:'Ports light up the night'},
+  iron:{n:'Iron Dominion',col:'#8896a8',hull:'#4f555d',sail:'#d9dee4',start:'quarry',u:'ironclad',sp:'Ships have +2 health. Mines pay +2 more gold and forts hit 2 harder.',us:'Heavily armored and fireproof',ss:'Tougher ships, richer mines, stronger forts'},
+  jade:{n:'Jade Dynasty',col:'#3aa85a',hull:'#7a3220',sail:'#d98a3a',start:'carto',u:'rocket',sp:'Your capital earns +1 gold and trade trips pay +1. Lanterns: your ports see 3 tiles and strip night cover from enemies within 2.',us:'Range 2 with splash damage',ss:'Richer trade, ports light up the night'},
   frost:{n:'Frostborn',col:'#8cc8ff',hull:'#6a4a2a',sail:'#f4f8ff',start:'lumber',u:'longship',sp:'Your ships heal every turn, even after moving.',us:'Burns enemy island buildings',ss:'Ships heal every turn'},
   deep:{n:'Deep Cult',col:'#a24fd6',hull:'#2a1e3a',sail:'#5a3a80',start:'salvage',u:'levi',sp:'Your ships vanish at night, even next to enemies. The Kraken is your ally.',us:'A mighty sea beast (one at a time)',ss:'Invisible at night, Kraken ally'}};
 const TECH={
@@ -583,7 +591,7 @@ function genWorld(seed,size,np,tut){const n={small:6,medium:7,large:8}[size];
     TS=Math.sqrt(4*Math.PI/N)*.52;TILE=T.reduce((a,t)=>a+angBetween(t.p,T[t.nb[0]].p),0)/N;
     const cents=[...Array(5)].map(()=>norm([R()*2-1,R()*2-1,R()*2-1]));
     for(const t of T){t.type='sea';t.isle=-1;t.decor=0;t.deep=false;t.fish=false;t.loot=null;t.port=null;t.unit=null;for(const c of cents)if(angBetween(t.p,c)<.2)t.deep=true}
-    const MK=(typeof cfg!='undefined'&&!tut&&cfg.map)||'arch',MQ={arch:[1,2,4,3.2],big:[.55,4,5,4.2],scatter:[1.6,1,2,2.4]}[MK]||[1,2,4,3.2];const isles=[];const wantI=Math.round(({small:9,medium:13,large:18}[size]+np)*MQ[0]);let land=0,tries=0;
+    const MK=(typeof cfg!='undefined'&&!tut&&cfg.map)||'arch',MQ={arch:[1,2,4,3.2],big:[.7,4,4,size=='small'?3.2:3.8],scatter:[1.6,1,2,2.4]}[MK]||[1,2,4,3.2];const isles=[];const wantI=Math.max(np*2+3,Math.round(({small:9,medium:13,large:18}[size]+np)*MQ[0]));let land=0,tries=0;
     while(isles.length<wantI&&tries++<8000){const t=T[Math.floor(R()*N)];if(t.type=='land'||t.pent)continue;
       if(isles.some(tl=>angBetween(T[tl[0]].p,t.p)<TILE*MQ[3]))continue;
       const id=isles.length,tl=[t.id],sz=MQ[1]+Math.floor(R()*MQ[2]);t.type='land';t.isle=id;
@@ -595,8 +603,7 @@ function genWorld(seed,size,np,tut){const n={small:6,medium:7,large:8}[size];
       T[pt].port={owner:-1,level:1,growth:0,cap:false,built:false,id:ports.length,tile:pt};T[pt].decor=0;ports.push(pt)}
     if(ports.length<np*3)continue;
     // capitals: spread
-    const caps=[ports[Math.floor(R()*ports.length)]];
-    while(caps.length<np){let b=-1,bs=-1;for(const p of ports){if(caps.includes(p))continue;const m=Math.min(...caps.map(c=>angBetween(T[c].p,T[p].p)));if(m>bs){bs=m;b=p}}caps.push(b)}
+    let caps=null,capB=-1;for(let s0=0;s0<10;s0++){const cc=[ports[Math.floor(R()*ports.length)]];while(cc.length<np){let b=-1,bs=-1;for(const p of ports){if(cc.includes(p))continue;const m=Math.min(...cc.map(c=>angBetween(T[c].p,T[p].p)));if(m>bs){bs=m;b=p}}cc.push(b)}let mn=9;for(let i=0;i<np;i++)for(let j=i+1;j<np;j++)mn=Math.min(mn,angBetween(T[cc[i]].p,T[cc[j]].p));if(mn>capB){capB=mn;caps=cc}}caps.sort(()=>R()-.5);
     // connectivity
     const d=seaDist(new Set(T[caps[0]].nb.filter(b=>T[b].type!='land')));if(!ports.every(p=>T[p].nb.some(b=>T[b].type!='land'&&d[b]>=0)))continue;
     caps.forEach((c,i)=>{const P=T[c].port;P.owner=i;P.cap=true;P.level=2});
@@ -621,14 +628,14 @@ const team=o=>S.teams[o];
 const ally=(a,b)=>team(a)==team(b);
 const portsOf=o=>S.ports.map(p=>T[p].port).filter(P=>P.owner==o);
 const unitsOf=o=>U.filter(u=>u.owner==o&&u.hp>0&&!UT[u.type].bld);
-const fleetCap=o=>CMD()?cmdCap(o):portsOf(o).reduce((a,P)=>a+1+Math.floor(P.level/3)+(P.cap?2:0),0)+(S&&S.tech&&has(o,'adm')?3:0);
+const fleetCap=o=>CMD()?cmdCap(o):portsOf(o).reduce((a,P)=>a+1+Math.floor(P.level/2)+(P.cap?2:0),0)+(S&&S.tech&&has(o,'adm')?3:0);
 const out=o=>CMD()?!U.some(u=>u.owner==o&&u.hp>0&&(UT[u.type].bld&&u.type!='mine'||u.type=='mcv')):!portsOf(o).length;
 const sunDir=()=>{const a=S.round*Math.PI/4+(S.sunOff||0);return norm([Math.cos(a),.25,Math.sin(a)])};
 const isDay=i=>dot(T[i].p,S.sun)>-.04;
 const capOf=o=>S.capt?S.capt[o]:null;
 const facOf=o=>S.capt?S.capt[o]:null;
 const has=(o,k)=>!!(S.tech&&S.tech[o]&&S.tech[o][k]);
-const hpMax=u=>(u.type=='merchant'&&has(u.owner,'convoy')?5:0)+cmdHp(u)+UT[u.type].hp+(perk(u,'armor')?4:0)+(has(u.owner,'ironw')?3:0);
+const hpMax=u=>(u.type=='merchant'&&has(u.owner,'convoy')?5:0)+(S&&facOf(u.owner)=='iron'&&!UT[u.type].land&&!UT[u.type].bld?2:0)+cmdHp(u)+UT[u.type].hp+(perk(u,'armor')?4:0)+(has(u.owner,'ironw')?3:0);
 const costOf=(o,t,P)=>t=='merchant'?merchCost(o):Math.max(2,UT[t].cost-(hasLM(o,'guild')&&!UT[t].land?2:0)-(t=='galleon'&&has(o,'armada')?3:0)-(has(o,'carp')?1:0)-(P&&P.spec=='yard'?1:0)-(P&&UT[t].land&&T.some(x=>x.bld=='factory'&&x.isle==T[P.tile].isle)?1:0)-(P&&!UT[t].land?lumberDisc(P):0));
 const cargoOf=u=>UT[u.type].cargo;
 const rngOf=u=>UT[u.type].rng+(perk(u,'sharp')?1:0)+cmdRng(u);
@@ -653,7 +660,7 @@ function canBuildOn(i,o,k){const t=T[i],B=BLD[k];if(t.type!='land'||t.port)retur
   {const P=islePort(i);if(P&&!CMD()&&isImp(k)&&isleImps(P).length>=slotsOf(P))return 'All '+slotsOf(P)+' slots on this island are used'}
   if(B.land&&S.world=='ocean')return 'Only on worlds with land units';if(k=='dockb'&&S.world=='land')return 'No ships on this world';if(B.req&&!has(o,B.req))return 'Research '+TECH[B.req].n;if(S.gold[o]<B.cost)return 'Not enough gold';return ''}
 function buildOn(i,o,k){if(canBuildOn(i,o,k))return false;S.gold[o]-=BLD[k].cost;T[i].bld=k;T[i].blv=has(o,'golden')?2:1;T[i].bage=0;contractEv(o,'isle');S.ver++;cloudKey='';reveal(o);return true}
-function income(P){const o=P.owner;return (P.spec=='market'?2:0)+T.filter(t=>(t.bld=='derrick'||t.bld=='town')&&t.isle==T[P.tile].isle).reduce((a,t)=>a+(t.bld=='derrick'?3:1),0)+(CMD()||S.world=='land'?P.level:1+Math.floor(P.level/2))+(P.cap?1:0)+(isDay(P.tile)?1:0)+(P.market||0)+(has(o,'trade')?1:0)+(P.cap?S.wonders.filter(w=>w.owner==o).reduce((a,w)=>a+(w.kind=='colossus'?2:1),0):0)+impGold(P)+(has(o,'tempire')?1:0)}
+function income(P){const o=P.owner;return (P.spec=='market'?1:0)+T.filter(t=>(t.bld=='derrick'||t.bld=='town')&&t.isle==T[P.tile].isle).reduce((a,t)=>a+(t.bld=='derrick'?3:1),0)+(CMD()||S.world=='land'?P.level:1+Math.floor(P.level/3))+(P.cap?1:0)+(P.cap&&facOf(o)=='jade'?1:0)+(P.market||0)+(has(o,'trade')?1:0)+(P.cap?S.wonders.filter(w=>w.owner==o).reduce((a,w)=>a+(w.kind=='colossus'?2:1),0):0)+impGold(P)+(has(o,'tempire')?1:0)}
 function totalIncome(o){return portsOf(o).reduce((a,P)=>a+income(P),0)+(hasLM(o,'mint')?4:0)}
 function fishNear(P){return T[P.tile].nb.filter(b=>T[b].fish).length+T.filter(t=>t.fish&&!adj(t.id,P.tile)&&hexDist(P.tile,2)[t.id]==2).length*0}
 const needFor=P=>P.level*2+1;
@@ -693,7 +700,7 @@ const healable=u=>(u.type=='salv'||u.type=='truck')&&!u.acted?U.filter(e=>e.hp>0
 function moveUnit(u,dest,par){const path=[];for(let x=dest;x!=u.tile&&x>=0;x=par[x])path.unshift(x);if(!path.length)return[];
   S.undo={u,tile:u.tile,cargo:u.cargo.slice(),loot:[],gold:S.gold[u.owner]};
   T[u.tile].unit=null;u.from=u.tile;u.path=[u.tile,...path];u.animT=0;u.tile=dest;T[dest].unit=u;u.moved=true;
-  const events=[];for(const x of path){if(T[x].ruin&&isLandU(u))enterRuin(u,x,events);if(T[x].loot=='piece'){T[x].loot=null;gotPiece(u.owner,x,events);S.undo=null}if(T[x].loot=='chest'&&u.cargo.length<cargoOf(u)){u.cargo.push('chest');S.undo.loot.push(x);T[x].loot=null;events.push(['pick',x])}}
+  const events=[];for(const x of path){if(T[x].ruin&&isLandU(u))enterRuin(u,x,events);if(T[x].loot=='piece'){T[x].loot=null;gotPiece(u.owner,x,events);S.undo=null}if(T[x].loot=='chest'&&u.cargo.length<cargoOf(u)){u.cargo.push('chest');if(S.undo)S.undo.loot.push(x);T[x].loot=null;events.push(['pick',x])}}
   deliver(u,events);if(T[dest].wonder)contractEv(u.owner,'site');S.ver++;reveal(u.owner);checkX(u);return events}
 function deliver(u,events){if(!u.cargo.length)return;for(const b of [u.tile,...T[u.tile].nb]){const P=T[b].port;if(P&&P.owner==u.owner){let g=0;for(const k of u.cargo){g+=Math.round(TV[k].v*(has(u.owner,'smug')?1.5:1)*(hasMod('gold')?2:1));P.growth+=(k=='legend'?3:1)*(facOf(u.owner)=='wayfind'?2:1)}S.gold[u.owner]+=g;S.stats[u.owner].loot+=g;xpGain(u.owner,Math.ceil(g/4));contractEv(u.owner,'sell');u.cargo=[];events&&events.push(['sell',u.tile,g]);checkLevel(P);return}}}
 function undoMove(){const s=S.undo;if(!s||s.u.acted||s.u.hp<=0)return false;const u=s.u;T[u.tile].unit=null;u.tile=s.tile;T[u.tile].unit=u;u.moved=false;u.cargo=s.cargo;for(const x of s.loot)T[x].loot='chest';S.gold[u.owner]=s.gold;u.path=null;S.undo=null;S.ver++;return true}
@@ -716,7 +723,7 @@ function checkLevel(P){while(P.level<MAXLV&&P.growth>=needFor(P)){P.growth-=need
 
 // ---------- turns ----------
 function newGame(opts){const tut=!!opts.tut;const hum=tut?1:(opts.humans||1);const np=tut?2:Math.min(4,hum+opts.bots);const seed=opts.seed!=null?opts.seed:(Math.random()*1e9)|0;U=[];uid=1;
-  const size=tut?'small':opts.size;const world=tut?(opts.tutW||'ocean'):(opts.world||'ocean');let W=null;for(let k=0;k<5&&!W;k++)W=(world=='ocean'?genWorld:world=='land'?genCmd:genLand)(seed+k*31,size,np,tut,world=='land'?.7:.56);
+  const size=tut?'small':opts.size;const world=tut?(opts.tutW||'ocean'):(opts.world||'ocean');let W=null;for(let k=0;k<5&&!W;k++)W=(world=='ocean'?genWorld:world=='land'?genCmd:genLand)(seed+k*31,size,np,tut,world=='land'?.7:.56);if(!W&&cfg.map!='arch'){const m0=cfg.map;cfg.map='arch';for(let k=0;k<8&&!W;k++)W=(world=='ocean'?genWorld:genLand)(seed+k*31+7,size,np,tut,.56);cfg.map=m0}
   S={tut:tut?{step:0,done:false,land:world=='land'}:null,opts,np,round:1,cur:0,gold:[...Array(np)].map(()=>world=='land'?20:tut?10:5),seen:[...Array(np)].map(()=>null),teams:[...Array(np)].map((_,i)=>opts.mode=='teams'&&np==4?(i<2?0:1):i),
     human:[...Array(np)].map((_,i)=>i<hum),ports:W.ports,caps:W.caps,ver:0,undo:null,pendingLv:[],stats:[...Array(np)].map(()=>({kills:0,ports:0,loot:0})),over:false,fx:[],sun:null,gid:Math.random(),
     capt:(()=>{const pool=Object.keys(FAC).filter(k=>!!FAC[k].cmd==(world=='land')).sort(()=>Math.random()-.5);const a=[...Array(np)].map((_,i)=>i==0&&opts.capt&&FAC[opts.capt]&&!!FAC[opts.capt].cmd==(world=='land')?opts.capt:null);if(tut)a[0]=world=='land'?'coalition':'corsair';for(let i=0;i<np;i++)if(!a[i]&&(i>=hum||tut))a[i]=pool.find(k=>!a.includes(k));return a})(),tech:[...Array(np)].map(()=>({})),abil:[...Array(np)].map(()=>2),fullSail:[...Array(np)].map(()=>-1),cloakT:[...Array(np)].map(()=>-1),turnNo:0,
@@ -737,22 +744,23 @@ async function startTurn(){const o=S.cur;if(S.opts.demo)return;if(out(o)){return
       if(w.prog>=(has(o,'lore')?2:3)){w.owner=o;w.prog=0;w.holder=-1;S.ver++;if(seeTile(t.id)||S.human[o]){await focusWait(t.id,500);fxAt(t.id,'cap',COLS[o][1])}banner(COLS[o][0]+' raised the '+WOND[w.kind].n+'!');snd('lv')}}
     else if(w.holder==o&&(!u||u.owner!=o)){w.holder=-1;w.prog=0}}
   if(S.human[o]&&!S.tut&&!CMD()){S.contracts[o]=[...CONTR].filter(c=>S.world!='land'||!['build_frigate','build_galleon','sinkGal'].includes(c.k)).sort(()=>Math.random()-.5).slice(0,2).map(c=>({...c,done:false}))}
-  if(!CMD()){if(!S.crown&&S.round>=crownRound()&&!S.tut){raiseCrown();if(S.crown){if(!FAST&&S.human.some(Boolean)){await focusWait(S.crown.tile,700);fxAt(S.crown.tile,'cap','#ffd23a');shake(.5)}banner('The Crown of the Deep has risen! Hold it 3 turns to win.');snd('lv')}}await crownTick(o);if(S.over)return;}
+  if(!CMD()){if(!S.crown&&!S.tut&&S.round>=crownRound()&&(S.crownSeat??(S.crownSeat=Math.floor(Math.random()*S.np)),S.round>crownRound()||o==S.crownSeat||out(S.crownSeat))){raiseCrown();if(S.crown){if(!FAST&&S.human.some(Boolean)){await focusWait(S.crown.tile,700);fxAt(S.crown.tile,'cap','#ffd23a');shake(.5)}banner('The Crown of the Deep has risen! Hold it 3 turns to win.');snd('lv')}}await crownTick(o);if(S.over)return;}
   // improvements grow, merchants sail, then income and growth
   {const up=ageImps(o);if(!FAST&&(S.human[o]))for(const x of up)floatAt(x,BLD[T[x].bld].n+' level '+T[x].blv,'#7dffb0')}
   if(!CMD())await tradeTick(o);if(S.over)return;
   if(has(o,'bank'))S.gold[o]+=Math.min(5,Math.floor(S.gold[o]*.1));
   if(hasLM(o,'mint'))S.gold[o]+=4;for(const P of portsOf(o)){S.gold[o]+=income(P);const fishN=T[P.tile].nb.filter(b=>T[b].fish).length;const farms=T.filter(t=>t.bld=='town'&&t.isle==T[P.tile].isle).length+impGrowth(P);P.growth+=((fishN>0?1:0)+(fishN>0&&has(o,'fish')?1:0))*(facOf(o)=='wayfind'?2:1)+farms;
     if(has(o,'dock')||isleImps(P).some(t=>t.bld=='dockb'&&impLv(t)>=3))for(const u of unitsOf(o))if(T[u.tile].nb.includes(P.tile))u.hp=hpMax(u);P.built=0;checkLevel(P)}
-  if(o>0)S.gold[o]+=AIP[cfg.diff].gold*(S.tut?0:1)*(S.round%2);
+  if(!S.human[o])S.gold[o]+=AIP[cfg.diff].gold*(S.tut?0:1)*(S.round%2);
   for(const u of unitsOf(o)){u.moved=false;u.acted=false;if(perk(u,'medic'))u.hp=Math.min(hpMax(u),u.hp+3)}if(checkGoals(o))return;
   S.undo=null;S.ver++;
-  if(S.human[o]){ME=o;S.ver++;if(S.human.filter(Boolean).length>1){const cp=CMD()?basesOf(o).find(b=>b.type=='cy')||basesOf(o)[0]:portsOf(o).find(P=>P.cap)||portsOf(o)[0];if(cp)focus(cp.tile,1)}await handoff(o);if(S.human.filter(Boolean).length>1&&!S.names[o])await askName(o);if(!S.capt[o]&&!S.tut)await pickCaptain(o);if(!S.briefed&&!S.tut){S.briefed=1;await (CMD()?(S.tut?null:cmdBrief()):briefing())}if(S.np>1)banner(S.round==1?'Your turn':'Turn '+S.round);await levelUps(o);await perkPicks(o);if(!CMD()){if(S.human[o]){const th=threatsOn(o);if(th.length){const t0=th.sort((a,b)=>b.n-a.n)[0];setTimeout(()=>banner(`${COLS[t0.owner][0]} fleet (${t0.n} ships) near your ${t0.cap?'capital':'port'}!`),900)}S.threats=th}
-    await krakenBite(o);if(S.human[o]&&S.due[o]>0&&!(S.tut&&!S.tut.done))await cardPick(o)}busy=false;refresh();if(S.tut)tutCheck()}
+  if(S.human[o]){ME=o;S.ver++;if(S.human.filter(Boolean).length>1){const cp=CMD()?basesOf(o).find(b=>b.type=='cy')||basesOf(o)[0]:portsOf(o).find(P=>P.cap)||portsOf(o)[0];if(cp)focus(cp.tile,1)}await handoff(o);await humanRest(o)}
   else{busy=true;refresh();await aiTurn(o);if(!S.over)endTurn()}}
 function endTurn(){const o=S.cur;PLC=null;TRS=null;TRAY=null;PICK=null;
   for(const u of unitsOf(o)){if(facOf(o)=='frost'&&(u.moved||u.acted))u.hp=Math.min(hpMax(u),u.hp+2);if(!u.moved&&!u.acted){const nearPort=T[u.tile].nb.some(b=>T[b].port&&T[b].port.owner==o);u.hp=Math.min(hpMax(u),u.hp+(nearPort?4:2))}}
   S.pendingLv=S.pendingLv.filter(P=>P.owner!=o);nextPlayer()}
+async function humanRest(o){if(S.human.filter(Boolean).length>1&&!S.names[o])await askName(o);if(!S.capt[o]&&!S.tut)await pickCaptain(o);if(!S.briefed&&!S.tut){S.briefed=1;await (CMD()?(S.tut?null:cmdBrief()):briefing())}if(S.np>1)banner(S.round==1?'Your turn':'Turn '+S.round);await levelUps(o);await perkPicks(o);if(!CMD()){if(S.human[o]){const th=threatsOn(o);if(th.length){const t0=th.sort((a,b)=>b.n-a.n)[0];setTimeout(()=>banner(`${COLS[t0.owner][0]} fleet (${t0.n} ships) near your ${t0.cap?'capital':'port'}!`),900)}S.threats=th}
+    await krakenBite(o);if(S.human[o]&&S.due[o]>0&&!(S.tut&&!S.tut.done))await cardPick(o)}busy=false;refresh();if(S.tut)tutCheck()}
 function nextPlayer(){if(checkEnd())return;S.turnNo++;S.cur++;if(S.cur>=S.np){S.cur=0;S.round++;S.sun=sunDir();S.ver++;
     if(!S.tut)roundEvents();
     if(S.round%3==0)respawn();if(cfg.limit&&!S.tut&&S.round>cfg.limit){finish();return}}
@@ -778,7 +786,7 @@ function applyFaction(o,k){S.capt[o]=k;COLS[o]=[FAC[k].n,FAC[k].col];if(FAC[k].s
 function useAbility(o){return false;if(!capOf(o)||S.abil[o]>S.round)return false;const c=capOf(o);S.abil[o]=S.round+CAPT[c].cd;
   if(c=='smuggler')S.cloakT[o]=S.turnNo+S.np;if(c=='admiral')S.fullSail[o]=S.round;if(c=='shipwright')for(const u of unitsOf(o))u.hp=Math.min(hpMax(u),u.hp+5);S.ver++;return true}
 function respawn(){const caps=S.caps;const sea=T.filter(t=>t.type!='land'&&!t.loot&&!t.unit&&caps.every(c=>angBetween(T[c].p,t.p)>TILE*3));for(let k=0;k<2&&sea.length;k++)sea.splice(Math.floor(Math.random()*sea.length),1)[0].loot='chest'}
-function score(o){if(CMD())return basesOf(o).reduce((a,b)=>a+UT[b.type].cost,0)+unitsOf(o).length*4+S.stats[o].kills*3+(S.pieces?S.pieces[o]*15:0);return (S.pieces?S.pieces[o]*15:0)+wondersOf(o).length*25+portsOf(o).reduce((a,P)=>a+P.level*10,0)+unitsOf(o).length*3+S.stats[o].loot}
+function score(o){if(CMD())return basesOf(o).reduce((a,b)=>a+UT[b.type].cost,0)+unitsOf(o).length*4+S.stats[o].kills*3+(S.pieces?S.pieces[o]*15:0);return (S.pieces?S.pieces[o]*15:0)+wondersOf(o).length*25+portsOf(o).reduce((a,P)=>a+P.level*10,0)+unitsOf(o).length*3+S.stats[o].loot+S.stats[o].kills*3}
 function checkEnd(){if(S.over)return true;const aliveTeams=new Set();for(let o=0;o<S.np;o++)if(!out(o))aliveTeams.add(team(o));
   const humTeams=[...Array(S.np).keys()].filter(o=>S.human[o]).map(team);if(!humTeams.some(tm=>[...Array(S.np).keys()].some(o=>team(o)==tm&&!out(o)))){finish(false);return true}
   if(aliveTeams.size<=1){finish(humTeams.some(tm=>aliveTeams.has(tm)));return true}return false}
@@ -789,9 +797,9 @@ function aiBuildType(o,P){const my=unitsOf(o),cnt=t=>my.filter(u=>u.type==t).len
   if(P&&S.world!='ocean'){const sea=S.world!='land'&&freeNear(P.tile,false)>=0,ld=freeNear(P.tile,true)>=0;if(ld&&(!sea||Math.random()<.68)){if(!cnt('jeep')&&g>=4)return 'jeep';if(ok('artillery')&&g>=9&&Math.random()<.3)return 'artillery';if(ok('truck')&&g>=6&&!cnt('truck')&&my.length>5&&Math.random()<.3)return 'truck';return g>=8?'tank':g>=4&&Math.random()<.4?'jeep':null}if(!sea)return null}const known=T.some(t=>t.loot=='wreck'||t.loot=='legend');
   if(S.tut&&S.tut.step<TUT_FIGHT)return 'brig';if(!S.tut&&S.world=='ocean'){const pb=aiPersBuild(o,g,ok,cnt);if(pb&&ok(pb)&&g>=costOf(o,pb,P))return pb}if(!S.tut&&aiWantMerchant(o)&&g>=merchCost(o)&&Math.random()<.7)return 'merchant';const fu=FAC[facOf(o)]?FAC[facOf(o)].u:null;
   if(!cnt('sloop')&&S.round<8&&g>=4)return 'sloop';if(ok('salv')&&known&&!cnt('salv')&&S.round>4&&g>=6)return 'salv';
-  if(fu&&ok(fu)&&g>=UT[fu].cost&&(fu!='levi'||!cnt('levi'))&&Math.random()<.4)return fu;
+  if(fu&&ok(fu)&&g>=UT[fu].cost&&(UT[fu].cost<8||S.round>=6&&my.length>=3)&&(fu!='levi'||!cnt('levi'))&&Math.random()<.4)return fu;
   const enemyNear=U.some(e=>!ally(e.owner,o)&&portsOf(o).some(P=>hexDist(P.tile,4)[e.tile]>=0));if(ok('fire')&&enemyNear&&g>=6&&Math.random()<.25)return 'fire';
-  if(ok('galleon')&&g>=10&&Math.random()<.3)return 'galleon';if(ok('frigate')&&g>=7&&Math.random()<.5)return 'frigate';return g>=5?'brig':g>=4?'sloop':null}
+  if(ok('galleon')&&g>=11&&Math.random()<.3)return 'galleon';if(ok('frigate')&&g>=7&&Math.random()<.5)return 'frigate';return g>=5?'brig':g>=4?'sloop':null}
 const AITECH=['nav','fish','quarry','lumber','ship','rig','trade','foundry','hull','carp','smug','walls','carto','lights','ironw','adm','dock','explo','bounty','vet','batt','astro','salvage','bank','lore'];
 function aiResearch(o){if(!CMD()){aiCards(o);aiTech(o);return}if(S.tut||S.round<3)return;for(const k of AITECH){if(canResearch(o,k))continue;if(S.gold[o]-techCost(o,k)>=7){research(o,k);return}}}
 const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
@@ -821,7 +829,7 @@ async function aiUnit(u,passive){const o=u.owner,isL=isLandU(u),okT=b=>dom(b,isL
   if(!goals.size&&!passive&&!isL&&u.type!='merchant'&&Math.random()<.3){for(const t of T)if(t.lm&&t.lmO!==o&&!(t.lmO>=0&&ally(t.lmO,o)))for(const b of t.nb)if(okT(b)&&(!T[b].unit||T[b].unit==u))goals.add(b)}
   if(!goals.size&&!passive&&S.crown&&!isL&&(atkOf(u)>0)&&Math.random()<.75){const C=S.crown;if(!T[C.tile].unit||T[C.tile].unit==u)goals.add(C.tile);else for(const b of T[C.tile].nb)if(okT(b))goals.add(b)}
   if(!goals.size&&!passive&&persOf(o)=='raider'&&!isL&&Math.random()<.6){for(const e of U)if(e.hp>0&&e.type=='merchant'&&!ally(e.owner,o)&&canSee(o,e))for(const b of T[e.tile].nb)if(okT(b))goals.add(b)}
-  if(!goals.size&&!passive&&persOf(o)=='turtle'&&S.round<12&&Math.random()<.6)return;
+  if(!goals.size&&!passive&&persOf(o)=='turtle'&&S.round<8&&Math.random()<.45)return;
   if(!goals.size&&!passive){
     if(u.hp<hpMax(u)*.4){for(const PP of portsOf(o)){if(isL)goals.add(PP.tile);for(const b of T[PP.tile].nb)if(okT(b))goals.add(b)}}
     else{const L=leaderOf(),focusL=L>=0&&L!=o&&Math.random()<.55;for(const p of S.ports){const PP=T[p].port;if(PP.owner>=0&&ally(PP.owner,o))continue;if(focusL&&PP.owner!=L)continue;if(isL)goals.add(p);else for(const b of T[p].nb)if(okT(b))goals.add(b)}
@@ -886,8 +894,7 @@ function genLand(seed,size,np,tut,frac=.56){const n={small:6,medium:7,large:8}[s
       for(let h=0;h<q.length;h++){const a=q[h];if(d[a]>=2)continue;for(const b of T[a].nb)if(d[b]<0&&T[b].type=='land'&&!T[b].port){d[b]=d[a]+1;T[b].isle=T[a].isle;q.push(b)}}}
     // capitals: far apart, prefer coastal
     const coastal=cities.filter(c=>T[c].nb.some(b=>T[b].type!='land'&&!T[b].lake));const pool=frac<.7&&coastal.length>=np*2?coastal:cities;
-    const caps=[pool[Math.floor(R()*pool.length)]];
-    while(caps.length<np){let b=-1,bs=-1;for(const p of pool){if(caps.includes(p))continue;const m=Math.min(...caps.map(c=>angBetween(T[c].p,T[p].p)));if(m>bs){bs=m;b=p}}caps.push(b)}
+    let caps=null,capB=-1;for(let s0=0;s0<10;s0++){const cc=[pool[Math.floor(R()*pool.length)]];while(cc.length<np){let b=-1,bs=-1;for(const p of pool){if(cc.includes(p))continue;const m=Math.min(...cc.map(c=>angBetween(T[c].p,T[p].p)));if(m>bs){bs=m;b=p}}cc.push(b)}let mn=9;for(let i=0;i<np;i++)for(let j=i+1;j<np;j++)mn=Math.min(mn,angBetween(T[cc[i]].p,T[cc[j]].p));if(mn>capB){capB=mn;caps=cc}}caps.sort(()=>R()-.5);
     // every city must be reachable by vehicles from the first capital
     const st=T[caps[0]].nb.filter(b=>dom(b,true));if(!st.length)continue;const ld=pathDist(new Set(st),true);
     if(!cities.every(c=>T[c].nb.some(b=>dom(b,true)&&ld[b]>=0)))continue;
@@ -950,7 +957,7 @@ function promote(u){const lv=(u.perks||[]).length,need=[2,5][lv];if(need==null||
 function addPerk(u,k){u.perks=u.perks||[];u.perks.push(k);u.pc=null;if(k=='armor')u.hp+=4;S.ver++;S.pendingPerk=S.pendingPerk.filter(x=>x!=u);promote(u)}
 
 // ---------- port specialties ----------
-const SPECS={yard:{n:'Shipyard',d:'Builds one extra unit each turn, and units cost 1 gold less here.'},market:{n:'Market hall',d:'+2 gold every turn.'},
+const SPECS={yard:{n:'Shipyard',d:'Builds one extra unit each turn, and units cost 1 gold less here.'},market:{n:'Market hall',d:'+1 gold every turn.'},
   fort:{n:'Fortress',d:'Units next to it defend twice as hard, and it shells an adjacent enemy for 4 each turn.'},light:{n:'Lighthouse',d:'Sees 4 tiles and strips night cover from enemies within 2.'}};
 function aiLevel(P){if(P.level>=3&&!P.spec){const ks=['yard','market','fort','light'],w=[3,3,2,1];let r=Math.random()*9;for(let i=0;i<4;i++){r-=w[i];if(r<=0){P.spec=ks[i];break}}P.spec=P.spec||'market';if(P.spec=='fort')P.walls=true}else levelReward(P,P.level%2?'ship':'market')}
 async function portForts(o){for(const p of S.ports){const P=T[p].port;if(P.owner!=o||P.spec!='fort')continue;const e=U.find(x=>x.hp>0&&!ally(x.owner,o)&&adj(x.tile,p));if(!e)continue;
@@ -1215,8 +1222,8 @@ Object.assign(BLD,{
   farm:{n:'Farm',cost:4,ter:'meadow',d:'Port growth +1 / +2 / +3 by level. +1 more next to another farm.'},
   fishery:{n:'Fishery',cost:4,ter:'coast',d:'Gold +1 / +1 / +2 by level, +1 if it touches a fish shoal.'},
   lumber:{n:'Lumber camp',cost:4,ter:'forest',d:'Ships from this port cost 1 less (2 at level 3). +1 more next to a Dock.'},
-  mine:{n:'Mine',cost:6,ter:'mountain',d:'Gold +1 / +2 / +3 by level, +1 if another mine is next to it.'},
-  market:{n:'Market',cost:6,ter:'any',d:'Gold +1 for each different improvement on the island, up to 3 (+1 at level 3). Trade trips here pay +level.'},
+  mine:{n:'Mine',cost:6,ter:'mountain',d:'Gold +1 / +1 / +2 by level, +1 if another mine is next to it.'},
+  market:{n:'Market',cost:6,ter:'any',d:'Gold +1 for each different improvement on the island, up to 2 (+1 at level 3). Trade trips here pay +level.'},
   fort:{n:'Fort',cost:6,ter:'any',d:'Shoots an enemy ship next to it every turn: 3 / 4 / 5 damage. Level 3 reaches 2 tiles.'},
   light:{n:'Lighthouse',cost:5,ter:'any',d:'Sees 3 / 4 / 5 tiles. Enemies within 2 tiles lose night cover.'},
   dockb:{n:'Dock',cost:8,ter:'coast',d:'This port builds 1 more ship per turn. Level 3 also repairs your ships next to the port.'}});
@@ -1231,8 +1238,8 @@ const slotsOf=P=>3+(P.level>=3?1:0)+(P.level>=5?1:0)+(has(P.owner,'harbors')?1:0
 function impYield(t,o){const lv=impLv(t),k=t.bld,r={gold:0,growth:0};o=o??bldOwner(t.id);
   if(k=='farm')r.growth=lv+(nbImp(t,'farm')?1:0);
   if(k=='fishery')r.gold=[0,1,1,2][lv]+(t.nb.some(b=>T[b].fish)?1:0);
-  if(k=='mine')r.gold=[0,1,2,3][lv]+(nbImp(t,'mine')?1:0)+(facOf(o)=='iron'?1:0);
-  if(k=='market'){const kinds=new Set(T.filter(x=>x.isle==t.isle&&x.bld&&x.bld!='market'&&!x.port).map(x=>x.bld));r.gold=Math.min(3,kinds.size)+(lv>=3?1:0)}
+  if(k=='mine')r.gold=[0,1,1,2][lv]+(nbImp(t,'mine')?1:0)+(facOf(o)=='iron'?2:0);
+  if(k=='market'){const kinds=new Set(T.filter(x=>x.isle==t.isle&&x.bld&&x.bld!='market'&&!x.port).map(x=>x.bld));r.gold=Math.min(2,kinds.size)+(lv>=3?1:0)}
   return r}
 // what a new improvement would yield on tile i (so build buttons can say exactly what you get)
 function impPreview(i,k,o){const t=T[i],b0=t.bld,l0=t.blv;t.bld=k;t.blv=has(o,'golden')?2:1;const r=impYield(t,o);t.blv=3;const r3=impYield(t,o);t.bld=b0;t.blv=l0;return{now:r,max:r3}}
@@ -1251,7 +1258,7 @@ function warDamage(P){if(hasLM(P.owner,'grove'))return;for(const t of isleImps(P
 Object.assign(UT,{merchant:{n:'Merchant',hp:8,atk:0,def:1,mv:3,rng:1,vis:2,cargo:0,cost:5,d:'Give it a trade route between two ports. It sails back and forth on its own and earns gold on every arrival.'}});
 const merchCost=o=>(has(o,'guild')?3:5)-(has(o,'charter')?1:0);
 function seaLen(a,b){const g=T[a].nb.filter(x=>T[x].type!='land');if(!g.length)return -1;const d=seaDist(g);let m=-1;for(const x of T[b].nb)if(d[x]>=0&&(m<0||d[x]<m))m=d[x];return m<0?-1:m+1}
-function tradeVal(o,a,b,len){const P=T[b].port;return Math.min(9,1+Math.floor(len/4)+(P.owner<0?1:0)+mktLv(a)+mktLv(b)+(has(o,'guild')?1:0)+(has(o,'charter')?1:0)+(has(o,'tempire')?2:0)+(hasLM(o,'mint')?1:0))}
+function tradeVal(o,a,b,len){const P=T[b].port;return Math.min(9,1+Math.floor(len/4)+(P.owner<0?1:0)+mktLv(a)+mktLv(b)+(facOf(o)=='jade'?1:0)+(has(o,'guild')?1:0)+(has(o,'charter')?1:0)+(has(o,'tempire')?2:0)+(hasLM(o,'mint')?1:0))}
 function homeOf(u){if(u.home!=null&&T[u.home].port&&T[u.home].port.owner==u.owner)return u.home;let best=null,bd=1e9;const d=seaDist([u.tile]);for(const P of portsOf(u.owner)){let m=1e9;for(const x of T[P.tile].nb)if(d[x]>=0)m=Math.min(m,d[x]);if(m<bd){bd=m;best=P.tile}}return best}
 function routeDests(u){const a=homeOf(u);if(a==null)return[];return S.ports.filter(p=>{const P=T[p].port;return p!=a&&(P.owner==u.owner||P.owner<0)}).map(p=>{const len=seaLen(a,p);return len>0?{p,len,v:tradeVal(u.owner,a,p,len)}:null}).filter(Boolean)}
 function setRoute(u,dest){const a=homeOf(u);const len=seaLen(a,dest);if(a==null||len<=0)return false;u.route={a,b:dest,to:dest,len};u.home=a;S.ver++;return true}
@@ -1367,7 +1374,7 @@ Object.assign(TECH,{
 BRANCH.length=0;BRANCH.push({n:'Navy',c:'#4aa3ff'},{n:'Trade',c:'#f2b632'},{n:'Harbor',c:'#5cc46a'});
 for(const k of Object.keys(UREQ))delete UREQ[k];Object.assign(UREQ,{frigate:'nav',galleon:'ship',fire:'explo',salv:'salvage'});
 for(const [k,b] of [['market','mkt'],['mine','mining'],['lumber','mining'],['dockb','eng'],['light','eng'],['fort','eng']])BLD[k].req=b;
-Object.assign(FAC.corsair,{start:'nav'});Object.assign(FAC.wayfind,{start:'mkt'});Object.assign(FAC.iron,{start:'mining'});Object.assign(FAC.jade,{start:'mkt'});Object.assign(FAC.frost,{start:'mining'});Object.assign(FAC.deep,{start:'nav'});
+Object.assign(FAC.corsair,{start:'nav'});Object.assign(FAC.wayfind,{start:'mkt'});Object.assign(FAC.iron,{start:'nav'});Object.assign(FAC.jade,{start:'mkt'});Object.assign(FAC.frost,{start:'mining'});Object.assign(FAC.deep,{start:'nav'});
 for(const k of ['ironw','explo','bank','tempire','batt','salvage'])delete DOC[k];
 const techTier=k=>TECH[k].t;
 const techState=(o,k)=>has(o,k)?'done':TECH[k].x&&has(o,TECH[k].x)?'gone':TECH[k].req&&!has(o,TECH[k].req)?'lock':'open';
@@ -1394,7 +1401,7 @@ function leaderOf(){if(!S||S.round<6)return -1;const al=[...Array(S.np).keys()].
 function threatsOn(o){const res=[];for(const P of portsOf(o)){const d=hexDist(P.tile,4);const by={};for(const e of U)if(e.hp>0&&!ally(e.owner,o)&&atkOf(e)>0&&d[e.tile]>=0&&canSee(o,e))by[e.owner]=(by[e.owner]||0)+1;for(const k in by)if(by[k]>=2)res.push({tile:P.tile,owner:+k,n:by[k],cap:P.cap})}return res}
 
 // ---- the final act: the Crown of the Deep ----
-const crownRound=()=>cfg.limit?Math.max(8,cfg.limit-7):18;
+const crownRound=()=>cfg.limit?Math.max(8,cfg.limit-6):18;
 const CROWN_N=3;
 function crownTile(){return S.crown?S.crown.tile:-1}
 function raiseCrown(){if(S.crown||S.tut||CMD())return;let best=null,bs=-1;const dc=S.caps.map(c=>hexDist(c,60));
@@ -1411,10 +1418,11 @@ function bountyOn(killer,x){const L=leaderOf();if(L<0||x.owner!=L||!killer||ally
 function aiPersBuild(o,g,ok,cnt){const p=persOf(o);
   if(S.crown&&S.crown.holder!=o&&g>=7&&ok('frigate'))return 'frigate';
   if(p=='raider'){if(ok('raider')&&g>=5&&Math.random()<.5)return 'raider';if(g>=5&&Math.random()<.5)return 'brig';if(g>=4&&cnt('sloop')<3)return 'sloop'}
-  if(p=='admiral'){if(ok('galleon')&&g>=10&&Math.random()<.6)return 'galleon';if(ok('frigate')&&g>=7&&Math.random()<.6)return 'frigate'}
-  if(p=='trader'&&g>=merchCost(o)&&cnt('merchant')<Math.min(4,1+portsOf(o).length)&&Math.random()<.6)return 'merchant';
+  if(p=='admiral'){if(ok('galleon')&&g>=11&&Math.random()<.6)return 'galleon';if(ok('frigate')&&g>=7&&Math.random()<.6)return 'frigate'}
+  if(p=='trader'&&g>=merchCost(o)&&cnt('merchant')<Math.min(3,portsOf(o).length)&&Math.random()<.45)return 'merchant';
   return null}
 function aiPersTech(o){const p=persOf(o);return {raider:{nav:3,mining:1.5},turtle:{mining:3,eng:3,batt:2.5},trader:{mkt:3.5,charter:3,tempire:2.5,bank:2},admiral:{nav:3.5,ship:3.5,ironw:3}}[p]||{}}
+const _spawnR=spawn;spawn=function(){const u=_spawnR.apply(this,arguments);try{if(S&&S.capt&&u&&!UT[u.type].bld&&!CMD())u.hp=Math.max(u.hp,hpMax(u))}catch(e){}return u};
 
 let VOY=0,TUTOY=0;
 // ---------- static world ----------
@@ -2208,7 +2216,7 @@ function techTree(pick){const o=ME,cx=170,cy=170,K=Object.keys(TECH);const sel2=
   const rb=card.querySelector('[data-rs]');if(rb)rb.onclick=()=>{if(research(o,sel2)){snd('lv');banner(TECH[sel2].n+' learned!');closeM();afterAction()}}}
 $('#abil').onclick=()=>CMD()?cmdTech():cardsView();
 // ---------- tutorial ----------
-const capIsle=()=>T.filter(t=>t.isle==T[S.caps[0]].isle&&t.type=='land'&&!t.port&&!t.bld).map(t=>t.id);
+const capIsle=()=>T.filter(t=>t.isle==T[S.caps[0]].isle&&t.type=='land'&&!t.port&&!t.bld&&IMPK.some(k=>(!BLD[k].req||has(ME,BLD[k].req))&&['','Not enough gold'].includes(canBuildOn(t.id,ME,k)||''))).map(t=>t.id);
 const myMerch=()=>unitsOf(ME).find(u=>u.type=='merchant');
 const TUT_FIGHT=13;
 const TUT=[
@@ -2219,9 +2227,9 @@ const TUT=[
   {d:'Tap a port with a gold tag.',w:'The tag shows what each trip pays. Longer routes pay more, and so do neutral ports. Trading with a neutral port is an alternative to capturing it.',
     hl:()=>TRS?routeDests(TRS).map(d=>d.p):[],ok:()=>myMerch()&&myMerch().route},
   {d:'Tap a flashing tile on your capital\'s island.',w:'Island tiles hold improvements. Each port has 3 slots (more at port level 3 and 5), so choose carefully.',
-    enter:()=>{sel=null},hl:()=>capIsle().slice(0,6),ok:()=>sel&&sel.kind=='l'&&capIsle().includes(sel.tile)||T.some(t=>t.bld&&isImp(t.bld)&&bldOwner(t.id)==ME)},
+    enter:()=>{sel=null},hl:()=>capIsle().slice(0,6),ok:()=>!capIsle().length||sel&&sel.kind=='l'&&capIsle().includes(sel.tile)||T.some(t=>t.bld&&isImp(t.bld)&&bldOwner(t.id)==ME)},
   {d:'Pick an improvement, then tap Build. Each one shows what it pays here.',w:'Improvements grow from level 1 to 3 while you hold the island (the diamonds show the level). Some combo: farms next to farms, mines next to mines. If an enemy captures the port, they drop a level.',
-    ui:()=>LSEL?'[data-l]:not([disabled])':'[data-lp]:not(.off)',ok:()=>T.some(t=>t.bld&&isImp(t.bld)&&bldOwner(t.id)==ME)},
+    ui:()=>LSEL?'[data-l]:not([disabled])':'[data-lp]:not(.off)',hl:()=>sel&&sel.kind=='l'?[]:capIsle().slice(0,6),ok:()=>!capIsle().length||T.some(t=>t.bld&&isImp(t.bld)&&bldOwner(t.id)==ME)},
   {d:'Tap your Brig, then tap a glowing tile to sail.',w:'Ships move, then act, every turn. A ship that hasn\'t moved yet can still attack or capture.',
     enter:()=>{sel=null},hl:()=>unitsOf(ME).filter(u=>u.type=='brig').map(u=>u.tile),ok:()=>unitsOf(ME).some(u=>u.type=='brig'&&u.moved)},
   {d:'Tap End turn.',w:'At the start of your turn, merchants sail, improvements grow, and every port pays gold.',ui:()=>'#foot [data-e]',ok:()=>S.round>=2},
@@ -2605,6 +2613,7 @@ function isleCard(t,mine){const o=bldOwner(t.id),P=islePort(t.id);let h='';
   if(o!=ME||!mine)return h;
   if(used>=slots)return h+`<div class="note">All ${slots} slots are used. Port level 3 and 5 each add a slot.</div>`;
   const ks=Object.keys(BLD).filter(k=>!BLD[k].req||has(ME,BLD[k].req)).filter(k=>isImp(k)?true:BLD[k].land&&S.world!='ocean'&&k!='derrick').filter(k=>{const B=BLD[k];return B.ter=='any'||B.ter==terOf(t)||(B.ter=='coast'&&t.nb.some(b=>T[b].type!='land')&&terOf(t)!='mountain')});
+  if(!ks.length)return h+`<div class="note">Nothing can be built on ${(TERN[terOf(t)]||'this').toLowerCase()} yet. ${terOf(t)=='mountain'||terOf(t)=='forest'?'Research Mining (Tech, Harbor branch) to use it.':'Research more Harbor techs to unlock options.'}</div>`;
   if(LSEL&&!ks.includes(LSEL))LSEL=null;
   h+=`<div class="grid bg">`+ks.map(k=>{const B=BLD[k],why=canBuildOn(t.id,ME,k);return`<button class="bt ${LSEL==k?'on':''} ${why?'off':''}" data-lp="${k}"><span class="un">${B.n}</span><span class="cost ${S.gold[ME]<B.cost?'no':''}">${B.cost}g</span></button>`}).join('')+`</div>`;
   if(!LSEL)return h+`<div class="bdet hint">Tap an option to see what it does here.</div>`;
@@ -2810,10 +2819,106 @@ function admiralView(){const r=ARANK(PROF.xp),need=ANEED(r),prev=ANEED(r-1),pct=
   card.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{card.querySelectorAll('[data-at]').forEach(x=>x.classList.toggle('on',x===b));card.querySelectorAll('[data-ap]').forEach(x=>x.style.display=x.dataset.ap==b.dataset.at?'':'none');snd('sel')});
   card.querySelector('[data-cl]').onclick=()=>menu(true)}
 // hooks: perk at match start, rewards on the results screen, admiral chip on the menu
-const _newGameP=newGame;newGame=function(opts){const r=_newGameP.apply(this,arguments);MSTAT={lmMax:0,galleon:false};try{if(S&&!(opts&&opts.demo))for(let o=0;o<S.np;o++)if(S.human[o])applyPerk(o)}catch(e){}return r};
+const _newGameP=newGame;newGame=function(opts){const r=_newGameP.apply(this,arguments);MSTAT={lmMax:0,galleon:false};try{if(S&&!(opts&&opts.demo))if(S.human.filter(Boolean).length==1)for(let o=0;o<S.np;o++)if(S.human[o])applyPerk(o)}catch(e){}return r};
 const _resultsP=results;results=function(won){_resultsP.apply(this,arguments);const res=profEnd(won);if(res&&card){const t=card.querySelector('table');const d=document.createElement('div');d.innerHTML=profHtml(res);if(t)t.after(d.firstElementChild);else card.appendChild(d.firstElementChild)}};
 function admChip(){const mt=card&&card.querySelector('.mt');if(mt&&mt.querySelector('h2')&&/armada/i.test(mt.querySelector('h2').textContent)&&!mt.querySelector('.adm')){const b=document.createElement('button');b.className='adm';b.innerHTML=`<span class="rk"><b>${ARANK(PROF.xp)}</b></span>Admiral`;b.onclick=()=>admiralView();mt.appendChild(b)}}
 const _menuP=menu;menu=function(){_menuP.apply(this,arguments);admChip()};setTimeout(admChip,0);setTimeout(admChip,800);
+
+// ===== Save / resume, and play with friends by link =====
+const SKEY='armada_save_v2',WEB='https://sheetghostdev.github.io/Armada/';
+let NETME=0,NETWAIT=null,NETURL=null; // my seat in a link game; who we are waiting for
+const TSTATIC={id:1,p:1,poly:1,nb:1,pent:1,unit:1};
+const b64e=a=>{let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)};
+const b64d=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+function snapMake(pend){const tiles={};for(const t of T){const o={};let any=false;for(const k in t){if(TSTATIC[k])continue;const v=t[k];if(v===null||v===false||v===undefined||(k=='type'&&v=='sea')||(k=='isle'&&v==-1)||(k=='decor'&&v===0))continue;o[k]=v;any=true}if(any)tiles[t.id]=o}
+  const units=U.filter(u=>u.hp>0).map(u=>{const o={...u};delete o.path;delete o.animT;delete o.lunge;delete o.born;delete o.hitT;delete o.stepT;return o});
+  const s={...S,undo:null,fx:[],wonders:null,threats:null,seen:S.seen.map(a=>a?b64e(a):null),pendingLv:S.pendingLv.map(P=>P.tile),pendingPerk:S.pendingPerk.map(u=>u.id)};
+  return {v:2,N:T.length,TS,TILE,tiles,units,uid,S:s,COLS,cfg:{...cfg},pend:pend?1:0,me:NETME,wait:NETWAIT,url:NETURL}}
+function snapLoad(d){let Tn=null;for(const n of [6,7,8,5,9]){const x=buildPlanet(n);if(x.length==d.N){Tn=x;break}}if(!Tn)throw new Error('bad save');T=Tn;TS=d.TS;TILE=d.TILE;Object.assign(cfg,d.cfg);
+  for(const t of T){Object.assign(t,{type:'sea',isle:-1,decor:0,deep:false,fish:false,loot:null,port:null,unit:null,wonder:null});if(d.tiles[t.id])Object.assign(t,d.tiles[t.id])}
+  U=d.units;uid=d.uid;for(const u of U)T[u.tile].unit=u;S=d.S;S.seen=S.seen.map(a=>a?b64d(a):null);S.undo=null;S.fx=[];S.pendingLv=S.pendingLv.map(i=>T[i].port).filter(Boolean);S.pendingPerk=S.pendingPerk.map(id=>U.find(u=>u.id==id)).filter(Boolean);
+  S.wonders=[];for(const t of T)if(t.wonder)S.wonders.push({tile:t.id,get kind(){return T[this.tile].wonder.kind},get owner(){return T[this.tile].wonder.owner}});
+  COLS=d.COLS;NETME=d.me||0;NETWAIT=d.wait??null;NETURL=d.url||null;ME=S.human[S.cur]?S.cur:(S.human.indexOf(true));if(S.opts.net&&!d.pend&&NETWAIT!=null)ME=NETME;buildStatic();sel=null;TRS=null;BSEL=null;LSEL=null;S.ver++;
+  const cp=portsOf(ME).find(P=>P.cap)||portsOf(ME)[0];if(cp)focus(cp.tile,1);busy=false}
+// ---- autosave ----
+let _savedVer=-1;
+function saveNow(){try{if(!S||S.tut||S.opts.demo||CMD())return;if(S.over){localStorage.removeItem(SKEY);return}if(NETWAIT==null&&(busy||!S.human[S.cur]))return;localStorage.setItem(SKEY,JSON.stringify(snapMake(false)));_savedVer=S.ver}catch(e){}}
+setInterval(()=>{if(S&&S.ver!==_savedVer)saveNow()},3000);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+const hasSave=()=>{try{return !!localStorage.getItem(SKEY)}catch(e){return false}};
+function saveInfo(){try{const d=JSON.parse(localStorage.getItem(SKEY));return d&&d.S?{round:d.S.round,net:!!d.S.opts.net,np:d.S.np,wait:d.wait}:null}catch(e){return null}}
+function continueGame(){try{const d=JSON.parse(localStorage.getItem(SKEY));closeM();snapLoad(d);refresh();if(S.opts.net&&NETWAIT!=null)netWaitScreen();else banner('Turn '+S.round+' · welcome back');return true}catch(e){try{localStorage.removeItem(SKEY)}catch(_){}return false}}
+// ---- links ----
+async function packLink(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));const cs=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(cs).arrayBuffer());return b64e(buf).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpackLink(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const ds=new Blob([b64d(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text())}
+const seatName=o=>S.names[o]||COLS[o][0];
+async function netLink(pend){const d=snapMake(pend);d.me=0;d.wait=null;d.url=null;return WEB+'#t='+await packLink(d)}
+async function shareLink(url,text){try{if(navigator.share){await navigator.share({title:'Armada',text,url});return 'shared'}}catch(e){if(e&&e.name=='AbortError')return 'cancel'}
+  try{await navigator.clipboard.writeText(text+' '+url);return 'copied'}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=text+' '+url;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(ok)return 'copied'}catch(e){}return 'fail'}
+// the turn passes to another player: build their link and show the send screen
+async function netSend(o){busy=true;NETURL=await netLink(true);NETWAIT=o;ME=NETME;refresh();saveNow();netWaitScreen()}
+function netWaitScreen(){const o=NETWAIT,url=NETURL,nm=seatName(o),first=S.round==1&&!S.names[o];
+  open(`<div class="mt"><h2>Send the turn</h2><p class="sub">It's <b style="color:${COLS[o][1]}">${nm}</b>'s turn (turn ${S.round}). Send them this link in your chat. ${first?'It works in any phone browser: no app or account needed.':'When it comes back around, you get a link for your turn.'}</p></div>
+  <button class="pri bigb" data-sh="1">Send link</button><p class="sub cn" data-st="1"></p>
+  <div class="two"><button class="sec" data-cp="1">Copy link</button><button class="sec" data-mn="1">Home</button></div>`);
+  const st=card.querySelector('[data-st]'),txt=`Armada: your turn, ${nm}! (turn ${S.round})`;
+  card.querySelector('[data-sh]').onclick=async()=>{const r=await shareLink(url,txt);st.textContent=r=='shared'?'Sent. You can close this page.':r=='copied'?'Link copied. Paste it in your chat.':r=='cancel'?'':'Could not share. Use Copy link.'};
+  card.querySelector('[data-cp]').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(_){}}st.textContent=ok?'Link copied. Paste it in your chat.':'Copy failed on this device.'};
+  card.querySelector('[data-mn]').onclick=()=>{MENUSET=false;menu(true)}}
+const _handoffN=handoff;handoff=function(o){if(!S.opts.net)return _handoffN(o);if(o===NETME&&NETWAIT==null)return Promise.resolve();return new Promise(()=>{netSend(o)})};
+// opening a turn link
+async function openTurnLink(hash){const d=await unpackLink(hash);closeM();snapLoad(d);const o=S.cur;NETME=o;NETWAIT=null;ME=o;try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(S.over){refresh();results(false);return}
+  refresh();const cp=portsOf(o).find(P=>P.cap)||portsOf(o)[0];if(cp)focus(cp.tile,1);
+  if(d.pend){busy=true;await new Promise(r=>{open(`<div class="mt"><h2 style="color:${COLS[o][1]}">Your turn, ${seatName(o)}</h2><p class="sub">Turn ${S.round}${cfg.limit?' of '+cfg.limit:''}. ${S.np} players. When you end your turn you'll get a link to send on.</p></div><div class="two"><button class="pri" data-go="1">Play my turn</button></div>`);card.querySelector('[data-go]').onclick=()=>{closeM();r()}});await humanRest(o)}saveNow()}
+// results in a link game can be shared too
+const _resultsN=results;results=function(won){_resultsN.apply(this,arguments);if(!S.opts.net||!card)return;const two=card.querySelector('.two');if(!two)return;const b=document.createElement('button');b.className='sec';b.textContent='Share result';b.onclick=async()=>{const url=await netLink(false);const r=await shareLink(url,'Armada: the match is over!');b.textContent=r=='copied'?'Copied':'Share result'};two.prepend(b)};
+function bootLink(){const m=/[#&]t=([A-Za-z0-9_-]+)/.exec(location.hash||'');if(!m)return false;openTurnLink(m[1]).catch(e=>{open(`<div class="mt"><h2>Link problem</h2><p class="sub">This turn link is incomplete. Ask your friend to send it again with the Copy link button.</p></div><div class="two"><button class="pri" data-ok="1">OK</button></div>`);card.querySelector('[data-ok]').onclick=()=>{MENUSET=false;menu(true)}});return true}
+window.__snap=()=>snapMake(true);window.__pack=packLink;window.__FAC=FAC;window.__score=o=>score(o);
+
+// ===== Home screen, friends setup and help =====
+let MENUSET=false;
+const isPlaying=()=>S&&!S.over&&!S.opts.demo&&!S.tut;
+function home(){const pl=isPlaying(),sv=!pl&&hasSave()?saveInfo():null;
+  const cont=pl?`<button class="hb sec" data-hc="r"><b>Resume</b><span>Turn ${S.round}${cfg.limit?' of '+cfg.limit:''}</span></button>`:sv?`<button class="hb sec" data-hc="c"><b>Continue</b><span>${sv.net?'Friends match':'Your match'} · turn ${sv.round}${sv.wait!=null?' · waiting for a friend':''}</span></button>`:'';
+  open(`<div class="mt"><h2>Armada</h2></div>${cont}
+  <button class="hb pri" data-hp="1"><b>Play</b><span>You against ${Math.max(1,Math.min(3,cfg.humans>1?2:cfg.bots))} rival captains</span></button>
+  <button class="hb sec" data-hf="1"><b>Play with friends</b><span>On one phone, or online with a link</span></button>
+  <div class="two h3"><button class="sec" data-ht="1">Tutorial</button><button class="sec" data-hd="1">Daily</button><button class="sec" data-hh="1">How to play</button></div>
+  <button class="lnk" data-hs="1">Custom game and settings</button>`);
+  const q=s=>card.querySelector(s);if(typeof admChip=='function')admChip();
+  if(q('[data-hc]'))q('[data-hc]').onclick=()=>{if(q('[data-hc]').dataset.hc=='r'){closeM();if(S.opts.net&&NETWAIT!=null)netWaitScreen()}else if(!continueGame())home()};
+  q('[data-hp]').onclick=()=>captainMenu(c=>{NETWAIT=null;newGame({...cfg,humans:1,bots:Math.max(1,Math.min(3,cfg.humans>1?2:cfg.bots)),mode:cfg.mode=='teams'&&cfg.bots!=3?'ffa':cfg.mode,capt:c});renderTut()});
+  q('[data-hf]').onclick=()=>friends();
+  q('[data-ht]').onclick=()=>{closeM();newGame({tut:true,tutW:'ocean',bots:1,size:'small',mode:'ffa'});renderTut()};
+  q('[data-hd]').onclick=()=>captainMenu(c=>{const d=new Date(),sd=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();cfg.limit=20;NETWAIT=null;newGame({daily:true,seed:sd,humans:1,bots:2,size:'medium',mode:'ffa',capt:c});renderTut()});
+  q('[data-hh]').onclick=()=>howTo();q('[data-hs]').onclick=()=>{MENUSET=true;cfg.humans=1;menu(true)}}
+let FR={h:2,b:0};
+function friends(){if(FR.h+FR.b>4)FR.b=4-FR.h;
+  const sg=(k,vals,dis)=>`<div class="seg">${vals.map(v=>`<button class="${FR[k]==v?'on':''}" data-fk="${k}" data-fv="${v}" ${dis&&dis(v)?'disabled':''}>${v}</button>`).join('')}</div>`;
+  open(`<div class="mt"><h2>Play with friends</h2></div>
+  <div class="opts"><div class="orow"><span class="ol">Players</span>${sg('h',[2,3,4])}</div><div class="orow"><span class="ol">Add bots</span>${sg('b',[0,1,2],v=>FR.h+v>4)}</div></div>
+  <button class="hb pri" data-fo="1"><b>Online, by link</b><span>Everyone plays on their own phone. After your turn you send a link in your chat. No app or account needed.</span></button>
+  <button class="hb sec" data-fl="1"><b>On this phone</b><span>Pass the phone around between turns.</span></button>
+  <div class="two"><button class="sec" data-fb="1">Back</button></div>`);
+  card.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{FR[b.dataset.fk]=+b.dataset.fv;friends()});
+  const go=net=>{closeM();NETME=0;NETWAIT=null;NETURL=null;newGame({...cfg,humans:FR.h,bots:FR.b,mode:'ffa',net:net?1:0});renderTut()};
+  card.querySelector('[data-fo]').onclick=()=>go(true);card.querySelector('[data-fl]').onclick=()=>go(false);card.querySelector('[data-fb]').onclick=()=>home()}
+const _menuH=menu;menu=function(fresh){if(!MENUSET)return home();_menuH(fresh);const h=card.querySelector('.mt h2');if(h)h.textContent='Custom game';const a=card.querySelector('.adm');if(a)a.remove();
+  for(const s of ['[data-t]','[data-d]'])card.querySelectorAll(s).forEach(e=>e.style.display='none');
+  const bk=card.querySelector('[data-h]')||card.querySelector('[data-a="r"]');if(bk){bk.textContent='Back';bk.onclick=()=>{MENUSET=false;home()}}
+  const n=card.querySelector('[data-a="n"]');if(n){n.textContent='Set sail';const f=n.onclick;n.onclick=()=>{MENUSET=false;NETWAIT=null;f()}}};
+// ---- how to play: five short pages, no scrolling ----
+const HOWP=[
+ ['The basics',['<b>Goal:</b> capture every enemy port, or have the best score when the turns run out.','<b>Each turn</b> every ship can move, then act: attack, capture or claim.','<b>Capture a port</b> by ending a turn next to it, then tapping Capture on your next turn.','<b>Tap anything</b> on the map to see what it is and what you can do with it.','<b>Night</b> hides ships on the dark side of the planet unless you are right next to them.']],
+ ['Growing rich',['<b>Ports</b> pay gold every turn and build one ship per turn.','<b>Merchants</b> sail a trade route on their own and pay on every arrival. Longer routes pay more.','<b>Island tiles</b> hold improvements such as farms and fisheries. They grow from level 1 to 3 while you hold the island.','<b>Treasure:</b> sail onto a chest, then next to your port to sell it.','<b>Refit</b> a ship next to your port to buy it an upgrade.']],
+ ['Fighting',['<b>Preview:</b> select a ship and every enemy in range shows the damage you would deal and take.','<b>Counters:</b> light ships beat merchants, frigates beat light ships, galleons beat frigates, fire ships beat galleons.','<b>Flanking:</b> each other ship of yours next to the target adds 20% damage.','<b>Whoever attacks first</b> hits hardest. Survivors hit back.','<b>Forts</b> shoot enemy ships next to them every turn.']],
+ ['Getting stronger',['<b>Tech</b> (bottom bar): three branches. The last tier of each is a choice of one.','<b>Rank:</b> sinking, capturing and trading earn XP. Each rank lets you pick 1 of 3 cards.','<b>Landmarks</b> (stars on the map) give a unique card while you hold them.','<b>Wonder sites</b> (stone towers): park a ship there for 3 turns to raise a wonder.','<b>The Crown of the Deep</b> rises late in the match. Hold it 3 turns to win outright.']],
+ ['Friends',['<b>On one phone:</b> take your turn, then pass the phone.','<b>Online by link:</b> take your turn, tap End turn, then Send link and pick your chat.','Your friend taps the link, plays, and sends the next link on. Nobody needs an app or an account.','The whole match travels inside the link, so you can play at your own pace, even over several days.','<b>Admiral rank</b> on the home screen unlocks starting perks for solo matches.']]];
+howTo=function(pg){pg=pg||0;const P=HOWP[pg];open(`<div class="mt"><h2>${P[0]}</h2><div class="dots">${HOWP.map((_,i)=>`<i class="${i==pg?'on':''}"></i>`).join('')}</div></div><div class="how">${P[1].map(x=>`<p>${x}</p>`).join('')}</div>
+  <div class="two"><button class="sec" data-hb="1">${pg?'Back':'Home'}</button><button class="pri" data-hn="1">${pg<HOWP.length-1?'Next':'Done'}</button></div>`);
+  card.querySelector('[data-hb]').onclick=()=>pg?howTo(pg-1):home();card.querySelector('[data-hn]').onclick=()=>pg<HOWP.length-1?howTo(pg+1):home()};
+setTimeout(()=>{if(!bootLink()&&(!S||S.opts.demo)){MENUSET=false;home()}},30);
 
 }
 </script>
