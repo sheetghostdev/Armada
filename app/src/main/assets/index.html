@@ -455,6 +455,14 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.12s!important;a
 #modal .orow .seg button[data-fk],#modal .orow .seg button[data-vt]{height:42px!important;min-height:42px!important}
 
 @media (orientation:landscape) and (max-height:480px){body::after{content:'Turn your phone upright to play';position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#07111f;color:#e8f1ff;font:600 18px/1.3 system-ui,sans-serif;text-align:center;padding:24px}}
+
+.bdo{display:block;width:100%;text-align:left;background:var(--p2)!important;border:1px solid var(--ln2)!important;border-radius:14px!important;font-weight:400!important;padding:12px 14px;margin:0 0 10px;color:var(--tx)}
+.bdo b{display:flex;justify-content:space-between;align-items:center;font:800 20px/1.1 var(--fc);text-transform:uppercase}.bdo span{display:block;font-size:14px;line-height:1.35;margin-top:5px;opacity:.85}
+.bdo em{font:700 13px var(--fc);background:#ffd23a;color:#1a1405;border-radius:8px;padding:4px 9px}.bdo.gold{border-color:#ffd23a!important}
+.bdb{position:relative;height:18px;border-radius:9px;background:#05080c;border:1px solid var(--ln2);margin:10px 0 4px;overflow:hidden}
+.bdb i{position:absolute;top:0;bottom:0}.bdz{background:#35c46f}.bdm{width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff;left:0}.bdo .bdm{display:none}
+.bdg .bdb{height:58px;border-radius:14px;margin:16px 0}.bdg .bdm{width:6px;margin-left:-3px}.bdg{touch-action:none}
+.bdg .bdb.win{box-shadow:0 0 0 3px #35c46f}.bdg .bdb.lose{box-shadow:0 0 0 3px #ff5a4a}
 </style>
 </head>
 <body>
@@ -1447,7 +1455,7 @@ reach=function(u){const D=new Int16Array(T.length).fill(-1),par=new Int32Array(T
 // ===== Flagships: one per player, with a faction ability on a cooldown =====
 UT.flag={n:'Flagship',hp:20,atk:3,def:2,mv:3,rng:1,vis:3,cargo:1,cost:18,d:'Your captain\'s ship. Strong, fast, and it carries your faction\'s special ability. You can only have one.'};
 const ABIL={
-  corsair:{n:'Boarding party',cd:4,tgt:1,d:'Seize an enemy ship next to you that is at half health or less. It joins your fleet.'},
+  corsair:{n:'Boarding party',cd:4,tgt:1,d:'Seize an enemy ship next to you that is at half health or less. It never fails.'},
   wayfind:{n:'Tailwind',cd:2,d:'Your other ships within 2 tiles can move again this turn.'},
   iron:{n:'Broadside',cd:5,d:'Deal 3 damage to every enemy ship next to you.'},
   jade:{n:'Rocket barrage',cd:3,tgt:1,d:'Deal 6 damage to an enemy ship within 3 tiles. No return fire.'},
@@ -1582,6 +1590,34 @@ const facRule=o=>{const f=FAC[facOf(o)];return f&&f.rb?f.rb:''};
 function facInfo(){if(!S||CMD()||!S.capt)return '';const r=[];for(let o=0;o<S.np;o++){const f=FAC[facOf(o)];if(!f||!f.rb)continue;r.push(`<p><b style="color:${f.col}">${o==ME?'You':COLS[o][0]}</b>${o==ME?' ('+f.n+')':''}: ${f.rb}</p>`)}return r.length?`<div class="fi">${r.join('')}</div>`:''}
 {const _cpt=capture;capture=function(u,P){if(u.moved&&!CMD()&&facOf(u.owner)=='iron')FST.icap++;return _cpt.apply(this,arguments)}}
 {const _mv=moveUnit;moveUnit=function(u){if(u.atk1)FST.frun++;return _mv.apply(this,arguments)}}
+
+// ===== Boarding: take a crippled enemy ship instead of sinking it =====
+// Players win or lose it on a timing bar (board_ui.js); bots roll against the same difficulty curve.
+const BRD={max:.5,wide:.34,slope:.48,slow:1.05,quick:.9,passes:6,xp:3};
+FST.btry=0;FST.bwin=0; // sim counters
+const brdFrac=e=>Math.max(.02,Math.min(1,e.hp/hpMax(e)));
+const brdWidth=e=>BRD.wide-BRD.slope*brdFrac(e);      // share of the bar that counts as a hit
+const brdPass=e=>BRD.slow-BRD.quick*brdFrac(e);       // seconds for one sweep of the bar
+const brdBot=e=>Math.max(.3,Math.min(.9,.97-1.15*brdFrac(e)));
+const brdLabel=e=>{const f=brdFrac(e);return f<=.2?'Easy':f<=.35?'Tricky':'Hard'};
+function canBoard(u,e){return !!(u&&e&&!CMD()&&S.world!='land'&&!S.tut&&u.hp>0&&e.hp>0&&!u.acted&&!isPir(u)&&!ally(u.owner,e.owner)&&!isLandU(u)&&!isLandU(e)&&!isB(e)&&u.type!='merchant'&&u.type!='fire'&&e.type!='flag'&&e.type!='fire'
+  &&!(e.type=='merchant'&&facOf(u.owner)=='corsair')&&e.hp<=hpMax(e)*BRD.max&&adj(u.tile,e.tile)&&canSee(u.owner,e))}
+// what a failed attempt costs: the return fire you would have taken, at least 2, never fatal
+function brdCost(u,e){return Math.max(0,Math.min(u.hp-1,Math.max(2,forces(u,e,1).ret||0)))}
+function boardEnd(u,e,won){const ev=[];u.acted=u.moved=true;FST.btry++;
+  if(won){FST.bwin++;const prev=e.owner;bountyOn(u,e);xpGain(u.owner,BRD.xp);if(S.stats[u.owner])S.stats[u.owner].kills++;
+    if(e.type=='pirate'){const h=e.hp;e.type='brig';e.hp=Math.min(h,hpMax(e))}
+    e.owner=u.owner;e.moved=e.acted=true;e.route=null;e.home=null;e.frz=0;e.rev=0;S.pendingPerk=S.pendingPerk.filter(x=>x!=e);
+    ev.push(['cap',e.tile,u.owner]);e.hp=Math.max(1,Math.min(e.hp,hpMax(e)));reveal(u.owner);ev.prev=prev}
+  else{const c=brdCost(u,e);if(c>0){u.hp-=c;ev.push(['hit',u.tile,c])}if(facOf(u.owner)=='deep')u.rev=1}
+  S.ver++;return ev}
+function brdWants(u,e){if(!canBoard(u,e)||fleetN(u.owner)>=FLEETMAX+1)return false;const c=brdBot(e);return Math.random()<(c>=.7?.75:c>=.5?.5:.2)}
+let BRDME=false; // true while a person's own attack runs, so bot logic stays out of it
+{const _da=doAttack;doAttack=async function(u,tg){if(BRDME||!brdWants(u,tg))return _da.apply(this,arguments);
+  const prev=tg.owner,vis=!FAST&&(S.human[u.owner]||S.human[prev]||canSee(ME,u)||canSee(ME,tg)),nm=UT[tg.type].n;
+  if(vis){if(u.owner!=ME)await focusWait(tg.tile,550);floatAt(tg.tile,'Boarding!','#ffd23a');snd('move');await sleep(700)}
+  const won=Math.random()<brdBot(tg),ev=boardEnd(u,tg,won);
+  if(vis){playEvents(ev,u.owner);if(!won)floatAt(tg.tile,'Repelled!','#9fe3ff');else{fxAt(tg.tile,'cap',COLS[u.owner][1]);snd('cap');if(S.human[prev])banner(COLS[u.owner][0]+' boarded and took your '+nm+'!')}await sleep(600)}}}
 
 let VOY=0,TUTOY=0;
 // ---------- static world ----------
@@ -1770,7 +1806,7 @@ function portAt(i){if(i<0)return null;if(T[i].port)return T[i].port;if(T[i].type
 async function tap(sx,sy){if(!S||S.over)return;const i=pick(sx,sy);BSEL=null;LSEL=null;LASTTAP=performance.now();if(TRS&&S.cur==ME&&!busy){trsTap(i);return}if(ABM&&S.cur==ME&&!busy){abmTap(i);return}if(i>=0&&T[i].lm&&!CMD()){sel={kind:'lm',tile:i};snd('sel');refresh();return}if(PLC&&S.cur==ME&&!busy){if(i>=0&&canPlace(ME,PLC,i)){const k=PLC,nu=cmdProduce(ME,k,i);if(nu){PLC=null;snd('lv');fxAt(i,'cap',COLS[ME][1]);floatAt(i,UT[k].n+' built','#ffffff');refresh()}}else if(i>=0)info('Pick a highlighted tile near your base');return}if(SW&&(cfg.sw||SW.real)&&S.cur==ME&&!busy){if(i>=0){SW.tile=i;SW.path=SW.k=='tornado'?swPath(i):null;snd('sel');refresh()}return}const tu=unitAtScreen(sx,sy)||(i>=0&&T[i].unit&&canSee(ME,T[i].unit)?T[i].unit:null);
   const mine=S.cur==ME&&!busy;
   if(sel&&sel.kind=='u'&&sel.u.owner==ME&&mine){const u=sel.u;
-    if(tu&&!ally(tu.owner,ME)&&targets(u).includes(tu)){busy=true;refresh();await doAttack(u,tg=tu);busy=false;afterAction();return}
+    if(tu&&!ally(tu.owner,ME)&&targets(u).includes(tu)){busy=true;refresh();await playerAttack(u,tu);busy=false;afterAction();return}
     if(i>=0&&!tu){const R=reach(u);if(R.D[i]>0){busy=true;refresh();const ev=moveUnit(u,i,R.par);await animWait(u);playEvents(ev,ME);busy=false;afterAction();return}}}
   if(tu){if(sel&&sel.kind=='u'&&sel.u==tu&&T[tu.tile].port&&T[tu.tile].port.owner==ME){sel={kind:'p',P:T[tu.tile].port};refresh();return}sel={kind:'u',u:tu};if(tu.owner==ME)snd('sel');refresh();return}
   if(i>=0&&T[i].type=='land'&&!T[i].port&&S.seen[ME][i]){sel={kind:'l',tile:i};refresh();return}
@@ -2955,6 +2991,36 @@ const _tileInfoR=tileInfo;tileInfo=function(i){if(S&&S.crown&&i==S.crown.tile){c
 function coveMarks(){if(!S||!S.pir||!S.seen[ME])return;for(const c of S.pir.coves){const t=T[c];if(!t.camp||!S.seen[ME][c])continue;const sp=scr(t.p,HT.land+TS*2.4);if(!sp)continue;
   const lb='PIRATES '+t.camp.hp+'/'+t.camp.max;hx.font='800 11px Roboto Condensed,Arial Narrow,sans-serif';const w=hx.measureText(lb).width+12;hx.fillStyle='#141416e6';hx.strokeStyle='#ff5a4a';hx.lineWidth=1.5;hx.beginPath();hx.roundRect(sp[0]-w/2,sp[1]-8,w,16,4);hx.fill();hx.stroke();hx.fillStyle='#fff';hx.textAlign='center';hx.fillText(lb,sp[0],sp[1]+4)}}
 
+// ===== Boarding UI: sink-or-board choice, then a one-tap timing bar =====
+function brdBar(e,x){const w=brdWidth(e)*100;return `<div class="bdb"><i class="bdz" style="left:${x*100}%;width:${w}%"></i><i class="bdm"></i></div>`}
+function boardAsk(u,e){return new Promise(res=>{const p=preview(u,e),kill=p.dmg>=e.hp,n=UT[e.type].n,w=brdWidth(e);
+  open(`<div class="mt"><h2>${n} is crippled</h2><p class="sub">${e.hp} of ${hpMax(e)} health left. Finish it or take it?</p></div>
+   <button class="bdo" data-bo="a"><b>${kill?'Sink it':'Attack'}</b><span>${kill?'Certain. The ship is gone.':'Certain. Deals '+p.dmg+(p.ret>0?', you take '+p.ret:'')+'.'}</span></button>
+   <button class="bdo gold" data-bo="b"><b>Board it<em>${brdLabel(e)}</em></b>${brdBar(e,.5-w/2)}<span>Stop the marker in the green and the ship is yours. Miss and you take ${brdCost(u,e)} damage.</span></button>
+   <button class="sec bigb" data-bo="x">Cancel</button>`);snd('sel');
+  card.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>{closeM();res(b.dataset.bo)})})}
+// resolves true on a hit. One tap; the marker speeds up and the green shrinks with the ship's health.
+function boardGame(e){return new Promise(res=>{const w=brdWidth(e),ps=brdPass(e)*1000,x=.1+Math.random()*(.8-w);
+  open(`<div class="mt"><h2>Board the ${UT[e.type].n}</h2><p class="sub bds">Get ready...</p></div>${brdBar(e,x)}<button class="pri bigb bdt">Throw the hooks</button>`);
+  card.classList.add('bdg');const mk=card.querySelector('.bdb .bdm'),bt=card.querySelector('.bdt'),sb=card.querySelector('.bds');let t0=null,done=false;
+  const wait=performance.now()+800;
+  const at=t=>{const q=(t-t0)/ps,k=Math.floor(q),f=q-k;return k%2?1-f:f};
+  const end=(ok,pos)=>{if(done)return;done=true;modal.removeEventListener('pointerdown',hit,true);mk.style.left=pos*100+'%';card.querySelector('.bdb').classList.add(ok?'win':'lose');sb.textContent=ok?'The ship is yours!':'Repelled!';bt.disabled=true;snd(ok?'cap':'err');
+    setTimeout(()=>{card.classList.remove('bdg');closeM();res(ok)},850)};
+  const hit=ev=>{ev.preventDefault();if(t0==null||done)return;const pos=at(Math.max(t0,performance.now()));end(pos>=x&&pos<=x+w,pos)};
+  modal.addEventListener('pointerdown',hit,true);
+  const step=()=>{if(done)return;const t=performance.now();if(t0==null&&t>=wait){t0=t;sb.textContent='Tap when the marker is in the green'}
+    if(t0!=null){if(t-t0>ps*BRD.passes)return end(false,at(t));mk.style.left=at(t)*100+'%'}requestAnimationFrame(step)};step()})}
+async function playerAttack(u,e){
+  if(canBoard(u,e)){const c=await boardAsk(u,e);if(c=='x')return;
+    if(c=='b'){u.acted=u.moved=true;S.ver++;busy=false;saveNow();busy=true; // the attempt is spent even if the app is closed now
+      const n=UT[e.type].n,won=await boardGame(e),ev=boardEnd(u,e,won);playEvents(ev,ME);
+      if(won){fxAt(e.tile,'cap',COLS[ME][1]);floatAt(e.tile,n+' captured!','#ffd23a')}else floatAt(e.tile,'Repelled!','#ff8a7a');await sleep(500);return}}
+  BRDME=true;try{await doAttack(u,e)}finally{BRDME=false}}
+// gold tag under the damage preview of every ship you could board right now
+{const _cm=combatMarks;combatMarks=function(){_cm.apply(this,arguments);if(!S||S.cur!==ME||busy||!sel||sel.kind!='u'||sel.u.owner!==ME)return;
+  for(const e of targets(sel.u)){if(!canBoard(sel.u,e))continue;const sp=scr(T[e.tile].p,1);if(!sp)continue;hx.font='800 12px Roboto Condensed,Arial Narrow,sans-serif';hx.textAlign='center';hx.fillStyle='#ffd23a';hx.beginPath();hx.roundRect(sp[0]-27,sp[1]+46,54,18,9);hx.fill();hx.fillStyle='#1a1405';hx.fillText('BOARD',sp[0],sp[1]+59.5)}}}
+
 // ===== UI for flagship abilities and wind =====
 let ABM=null; // flagship choosing a target for its ability
 function abilBtn(u){const A=abilOf(u);if(!A)return '';const w=abilWhy(u);return `<button class="big go abl" data-ab="1" ${w?'disabled':''}><b>${A.n}</b><small>${w||'Ready'}</small></button>`}
@@ -3177,7 +3243,7 @@ const _menuH=menu;menu=function(fresh){if(!MENUSET)return home();_menuH(fresh);c
 const HOWP=[
  ['The basics',['<b>Goal:</b> capture every enemy port, or have the best score when the turns run out (15 by default).','<b>Each turn</b> every ship can move, then act: attack, capture or claim.','<b>Capture a port</b> by ending a turn next to it, then tapping Capture on your next turn. Capitals are safe until turn '+CAPSAFE+'.','<b>Wind:</b> the drifting marks on the water show it. Sailing with the wind takes you further; against it you crawl. It turns now and then: the marks turn amber the turn before.','<b>Night</b> hides ships on the dark side of the planet unless you are right next to them.']],
  ['Growing rich',['<b>Ports</b> pay gold every turn and build one ship per turn.','<b>Fleet room:</b> 3 warships at the start, +1 for each port you add and +1 for each port at level 3, up to '+FLEETMAX+'.','<b>Merchants</b> sail a trade route on their own and pay on every arrival. They don\'t use fleet room: 1 per port, up to 3.','<b>Island tiles</b> hold improvements such as farms and fisheries. They grow from level 1 to 3 while you hold the island.','<b>Treasure:</b> sail onto a chest, then next to your port to sell it. <b>Tap anything</b> on the map to learn more.']],
- ['Fighting',['<b>Preview:</b> select a ship and every enemy in range shows the damage you would deal and take.','<b>Counters:</b> light ships beat merchants, frigates beat light ships, galleons beat frigates, fire ships beat galleons.','<b>Flanking:</b> each other ship of yours next to the target adds 20% damage. <b>Upwind</b> attacks hit 25% harder.','<b>Pirates</b> (black sails) raid everyone from coves on the map. Sinking one pays '+PIR.bounty+' gold. Clearing a cove pays 12 gold and stops its raids.','<b>Your flagship</b> (gold star) has a special ability that recharges. If it sinks, you can build a new one.']],
+ ['Fighting',['<b>Preview:</b> select a ship and every enemy in range shows the damage you would deal and take.','<b>Counters:</b> light ships beat merchants, frigates beat light ships, galleons beat frigates, fire ships beat galleons.','<b>Flanking:</b> each other ship of yours next to the target adds 20% damage. <b>Upwind</b> attacks hit 25% harder.','<b>Boarding:</b> next to an enemy at half health or less, sink it or try to take it. The weaker it is, the easier it gets.','<b>Pirates</b> (black sails) raid everyone from coves on the map. Sinking one pays '+PIR.bounty+' gold. Clearing a cove pays 12 gold and stops its raids.','<b>Your flagship</b> (gold star) has a special ability that recharges. If it sinks, you can build a new one.']],
  ['Getting stronger',['<b>Tech</b> (bottom bar): three branches. The last tier of each is a choice of one.','<b>Rank:</b> sinking, capturing and trading earn XP. Each rank lets you pick 1 of 3 cards.','<b>Landmarks</b> (stars on the map) give a unique card while you hold them.','<b>Underdog pay:</b> while a rival\'s score is far ahead of yours you earn up to +'+CATCHUP.max+' extra gold a turn. A runaway leader\'s ships are WANTED: each one sunk pays +3 gold.','<b>The Crown of the Deep</b> rises between the rivals late in the match. Hold it '+CROWN_N+' turns in a row to win outright.']],
  ['Friends',['<b>On one phone:</b> take your turn, then pass the phone.','<b>Online by link:</b> take your turn, tap End turn, then Send link and pick your chat.','Your friend taps the link, plays, and sends the next link on. Nobody needs an app or an account.','The whole match travels inside the link, so you can play at your own pace, even over several days.','<b>Admiral rank</b> on the home screen unlocks starting perks for solo matches.']]];
 function howTo(pg){pg=pg||0;const P=HOWP[pg];open(`<div class="mt"><h2>${P[0]}</h2><div class="dots">${HOWP.map((_,i)=>`<i class="${i==pg?'on':''}"></i>`).join('')}</div></div><div class="how">${P[1].map(x=>`<p>${x}</p>`).join('')}</div>
