@@ -463,6 +463,8 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.12s!important;a
 .bdb i{position:absolute;top:0;bottom:0}.bdz{background:#35c46f}.bdm{width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff;left:0}.bdo .bdm{display:none}
 .bdg .bdb{height:58px;border-radius:14px;margin:16px 0}.bdg .bdm{width:6px;margin-left:-3px}.bdg{touch-action:none}
 .bdg .bdb.win{box-shadow:0 0 0 3px #35c46f}.bdg .bdb.lose{box-shadow:0 0 0 3px #ff5a4a}
+
+.mvp{margin:8px 0 2px!important;font-size:14px!important;line-height:1.3}.mvp b{color:#ffd23a}
 </style>
 </head>
 <body>
@@ -1619,6 +1621,60 @@ let BRDME=false; // true while a person's own attack runs, so bot logic stays ou
   const won=Math.random()<brdBot(tg),ev=boardEnd(u,tg,won);
   if(vis){playEvents(ev,u.owner);if(!won)floatAt(tg.tile,'Repelled!','#9fe3ff');else{fxAt(tg.tile,'cap',COLS[u.owner][1]);snd('cap');if(S.human[prev])banner(COLS[u.owner][0]+' boarded and took your '+nm+'!')}await sleep(600)}}}
 
+// ===== Bold moves: kill chains, shoves and slams, treasure galleons, named veterans =====
+const CH={slam:2,crash:2,mom:2};
+const HEAVY={galleon:1,ironclad:1,levi:1,flag:1};
+Object.assign(FST,{mom:0,shove:0,slam:0,pzN:0,pzS:0,pzB:0,pzE:0});
+const boldOn=()=>!!S&&!CMD()&&S.world!='land'&&!S.tut;
+// --- shove: a hit from next door pushes the target straight back; no room means a slam for extra damage
+function shoveInfo(a,d){if(!boldOn()||a.type=='fire'||isLandU(a)||isLandU(d)||isB(a)||isB(d)||HEAVY[d.type]||!adj(a.tile,d.tile))return null;
+  const A=T[a.tile].p,D=T[d.tile].p;let best=-1,bs=-9;
+  for(const n of T[d.tile].nb){const N=T[n].p,s=(N[0]-D[0])*(D[0]-A[0])+(N[1]-D[1])*(D[1]-A[1])+(N[2]-D[2])*(D[2]-A[2]);if(s>bs){bs=s;best=n}}
+  if(best<0)return null;const blk=T[best].unit;if(dom(best,false)&&!blk)return{to:best};return{to:-1,at:best,blk:blk&&blk.hp>0?blk:null}}
+{const _pv=preview;preview=function(a,d){const p=_pv.apply(this,arguments);p.push=-1;const sh=p.dmg>0?shoveInfo(a,d):null;
+  if(sh){if(sh.to>=0)p.push=sh.to;else{p.slam=CH.slam;p.at=sh.at;p.blk=sh.blk;p.dmg+=CH.slam;if(p.dmg>=d.hp)p.ret=0}}return p}}
+// --- momentum: sink or capture an enemy ship and this ship acts again (sail and fire; no port capture on a bonus action, for any faction)
+const momN=u=>u.chR===S.round?(u.chN||0):0;
+const momOk=u=>boldOn()&&!isPir(u)&&!isLandU(u)&&u.type!='fire'&&u.type!='merchant'&&momN(u)<CH.mom;
+function momentum(u,ev){if(!momOk(u)||u.hp<=0)return false;u.chN=momN(u)+1;u.chR=S.round;u.moved=false;u.acted=false;u.atk1=0;FST.mom++;if(ev)ev.push(['again',u.tile,u.chN]);return true}
+{const _cap=capturable;capturable=function(u){if(u&&!CMD()&&momN(u)>0)return null;return _cap.apply(this,arguments)}}
+{const _at=attack;attack=function(a,d){if(!boldOn())return _at.apply(this,arguments);const p=preview(a,d),ev=_at.apply(this,arguments);
+  if(p.slam){ev.push(['slam',d.tile]);FST.slam++;const b=p.blk;if(b&&b.hp>0&&a.hp>0&&!ally(b.owner,a.owner)&&!isB(b)&&T[b.tile].unit==b)abilHit(a,b,CH.crash,ev)}
+  else if(p.push>=0&&d.hp>0&&T[d.tile].unit==d&&!T[p.push].unit){const from=d.tile;T[from].unit=null;d.from=from;d.path=[from,p.push];d.animT=0;d.stepT=.13;d.tile=p.push;T[p.push].unit=d;ev.push(['shove',from,p.push]);FST.shove++;if(d.owner<S.np)reveal(d.owner)}
+  U=U.filter(u=>u.hp>0);mvpNote(a);
+  if(a.hp>0&&ev.some(e=>e[0]=='sink'&&e[2]!==a.owner))momentum(a,ev);
+  return ev}}
+// bots keep going while a ship keeps earning another action
+{const _ai=aiUnit;aiUnit=async function(u,passive){for(let k=0;k<=CH.mom;k++){const n=momN(u);await _ai.call(this,u,passive);if(!(u.hp>0)||S.over||momN(u)<=n)break}}}
+function mvpNote(u){if(!u||isPir(u)||u.owner>=S.np||(u.kills||0)<2)return;if(!S.mvp||u.kills>S.mvp.k||S.mvp.id===u.id)S.mvp={id:u.id,k:u.kills,o:u.owner,t:u.type,nm:u.nm||null}}
+// --- named veterans
+const VNAMES=['Red Wake','Black Gull','Sea Wolf','Iron Tide','Storm Petrel','Gilded Eel','Lucky Widow','Salt Queen','Night Heron','Mad Marlin','Broken Oath','Old Thunder','Sly Fox','Grey Lady','Hungry Tide','Wild Rose','Last Laugh','Brass Monkey','Wicked Wind','Stubborn Mule','Blue Devil','Second Wind','Rusty Crown','Dawn Runner','Silent Mary','Bold Venture','Tall Tale','Lost Hope','Crooked Smile','Morning Star','Sea Hag','Fair Warning'];
+{const _ap=addPerk;addPerk=function(u,k){if(u&&!u.nm&&!isPir(u)&&!isLandU(u)&&!isB(u)){const used=new Set(U.map(x=>x.nm)),f=VNAMES.filter(n=>!used.has(n));u.nm=(f.length?f:VNAMES)[Math.floor(Math.random()*(f.length||VNAMES.length))]}const r=_ap.apply(this,arguments);if(S.mvp&&u&&S.mvp.id===u.id)S.mvp.nm=u.nm;return r}}
+// --- treasure galleons: a neutral prize that crosses the sea. Sink it for gold, or board it and keep ship, chest and gold.
+const PRZ={at:[.27,.55],sink:6,board:10,stay:6,hp:.75};
+const PRZF={hull:'#8a6a1c',sail:'#ffd23a'};
+function prizeSpot(from){const caps=S.caps.filter((c,o)=>o<S.np&&!out(o)),dc=caps.map(c=>hexDist(c,60)),df=from!=null?hexDist(from,60):null;let best=-1,bs=-1e9;
+  for(const t of T){if(!dom(t.id,false)||t.unit||t.port||t.pent||t.loot||t.nb.some(b=>T[b].port||T[b].camp))continue;const ds=dc.map(d=>d[t.id]);if(!ds.length||ds.some(x=>x<3))continue;
+    const m=Math.min(...ds),M=Math.max(...ds);let sc=-(M-m)*2-Math.abs(m-5)*.6+Math.random()*1.5;if(df){const d=df[t.id];if(d<4||d>9)sc-=6}
+    if(sc>bs){bs=sc;best=t.id}}return best}
+function prizeSeen(u){for(let p=0;p<S.np;p++)if(S.seen[p])S.seen[p][u.tile]=1}
+async function prizeTick(){if(!S.pir||S.over||!boldOn()||S.opts.demo)return;const o=S.pir.o;S.prz=S.prz||{n:0};
+  const L=cfg.limit||18,at=PRZ.at.map(f=>Math.max(3,Math.round(L*f))),u=U.find(x=>x.hp>0&&x.prize&&x.owner==o);
+  if(u){if(S.round>=u.pzEnd){T[u.tile].unit=null;u.hp=0;U=U.filter(x=>x.hp>0);FST.pzE++;S.ver++;if(!FAST&&S.human.some(Boolean))banner('The treasure galleon slipped away');return}
+    u.moved=false;u.acted=false;if(u.pzTo==null||u.pzTo<0||u.tile==u.pzTo)u.pzTo=prizeSpot(u.tile);if(u.pzTo<0)return;
+    const gd=pathDist(new Set([u.pzTo]),false),R=reach(u),blk=pirBlocked();let best=u.tile,bd=gd[u.tile]<0?999:gd[u.tile];
+    for(let i=0;i<T.length;i++)if(R.D[i]>0&&!blk[i]&&!T[i].loot){const d=gd[i]<0?999:gd[i];if(d<bd){bd=d;best=i}}
+    if(best!=u.tile){const shown=!FAST;if(shown)await focusWait(u.tile,400);u.stepT=shown?.24:.001;moveUnit(u,best,R.par);if(shown)await animWait(u);prizeSeen(u)}
+    return}
+  if(S.prz.n<at.length&&S.round>=at[S.prz.n]){const t=prizeSpot(null);S.prz.n++;if(t<0)return;const g=spawn('galleon',o,t);g.prize=1;g.hp=Math.round(hpMax(g)*PRZ.hp);g.cargo=['chest'];g.pzEnd=S.round+PRZ.stay;g.pzTo=prizeSpot(t);g.sr=S.round;prizeSeen(g);FST.pzN++;
+    if(!FAST&&S.human.some(Boolean)){banner('A treasure galleon has been sighted!');snd('gold');await focusWait(t,900);floatAt(t,'Sink it or board it','#ffd23a');await sleep(900)}}}
+{const _pt=pirateTurn;pirateTurn=async function(){try{await prizeTick()}catch(e){console.error(e)}return _pt.apply(this,arguments)}}
+{const _pu=pirUnit;pirUnit=async function(u){if(u&&u.prize)return;return _pu.apply(this,arguments)}}
+{const _cs=canSee;canSee=function(o,u){if(u&&u.prize)return true;return _cs.apply(this,arguments)}}
+{const _pl=plunderMerchant;plunderMerchant=function(k,x){const r=_pl.apply(this,arguments);if(x&&x.prize&&k&&k.owner<S.np){S.gold[k.owner]+=PRZ.sink;FST.pzS++;if(!FAST){if(S.human[k.owner]||seeTile(x.tile))floatAt(x.tile,'+'+PRZ.sink+' treasure','#ffd23a');if(S.human.some(Boolean))banner(COLS[k.owner][0]+' sank the treasure galleon')}}return r}}
+{const _be=boardEnd;boardEnd=function(u,e,won){const pz=e.prize;const ev=_be.apply(this,arguments);
+  if(won){u.kills=(u.kills||0)+1;promote(u);mvpNote(u);if(pz){e.prize=0;e.pzEnd=null;e.pzTo=null;S.gold[u.owner]+=PRZ.board;FST.pzB++;ev.push(['prize',e.tile,PRZ.board,u.owner])}momentum(u,ev)}return ev}}
+
 let VOY=0,TUTOY=0;
 // ---------- static world ----------
 const now=()=>performance.now()/1000;
@@ -1689,7 +1745,7 @@ function cargoBay(m,F,s,u){const sl=SLOTS[u.type],n=cargoOf(u);for(let i=0;i<n&&
     box(m,F,s,x,.2,z,.2,.03,.2,C('#f2b632'));box(m,F,s,x,.205,z,.15,.03,.15,C('#2a180a'));
     if(full){const c=C(TV[full].c);box(m,F,s,x,.23,z,.17,.15,.17,C('#7a4a22'));box(m,F,s,x,.38,z,.18,.06,.18,c);box(m,F,s,x,.29,z,.185,.03,.185,c)}}}
 function shipMesh(m,a,u,t){if(UT[u.type].land)return vehMesh(m,a,u,t);if(u.type=='pirate')u=Object.create(u,{type:{value:'brig'},pirV:{value:1}});const p=unitPos(u),d=unitDir(u);const f=d?tangent(p,d):frameAt(p,1).e;const bob=Math.sin(t*2.2+u.id)*.003;
-  const FA=isPir(u)?PIRF:FAC[facOf(u.owner)];const sz={sloop:.9,brig:1.05,frigate:1.15,galleon:1.3,fire:.95,raider:1.05,outrig:.95,ironclad:1.2,rocket:1.15,longship:1.1,levi:1.5,merchant:1.08,flag:1.34}[u.type],F=frameF(p,f,1+bob),s=TS*sz*popK(u),pc=C(COLS[u.owner][1]),wood=C(FA?FA.hull:'#7a4a22'),dark=C('#4a2a10'),white=C(FA?FA.sail:'#f3ead6');
+  const FA=u.prize?PRZF:isPir(u)?PIRF:FAC[facOf(u.owner)];const sz={sloop:.9,brig:1.05,frigate:1.15,galleon:1.3,fire:.95,raider:1.05,outrig:.95,ironclad:1.2,rocket:1.15,longship:1.1,levi:1.5,merchant:1.08,flag:1.34}[u.type],F=frameF(p,f,1+bob),s=TS*sz*popK(u),pc=C(COLS[u.owner][1]),wood=C(FA?FA.hull:'#7a4a22'),dark=C('#4a2a10'),white=C(FA?FA.sail:'#f3ead6');
   const vet=u.vet?C('#ffd23a'):null;
   if(u.type=='sloop'){hullMesh(m,F,s,.74,.3,wood);box(m,F,s,.08,.2,0,.04,1.05,.04,dark);
     const ref=LP(F,s,.1,.6,1),P1=LP(F,s,.1,1.2,0),P2=LP(F,s,.45,.3,0),P3=LP(F,s,-.25,.3,0);tri(m,P1,P2,P3,pc,ref);tri(m,P1,P2,P3,pc,LP(F,s,.1,.6,-1));
@@ -2331,9 +2387,9 @@ function refresh(){if(!S)return;
         .filter(([k,B])=>B.ter=='any'||B.ter==terOf(t)||(B.ter=='coast'&&t.nb.some(b=>T[b].type!='land')&&terOf(t)!='mountain'));
       h+=`<div class="grid g3">`+opts.map(([k,B])=>{const why=canBuildOn(t.id,ME,k);return`<button class="uc bc" data-l="${k}" ${why?'disabled':''}><span class="un">${B.n}</span><span class="cost ${S.gold[ME]<B.cost?'no':''}">${B.req&&!has(ME,B.req)?'Locked':B.cost+'g'}</span><span class="ds">${B.req&&!has(ME,B.req)?'Research '+TECH[B.req].n+'. ':''}${B.d}</span></button>`}).join('')+`</div>`}}
   else if(sel&&sel.kind=='u'){const u=sel.u,D=UT[u.type];const mineU=u.owner==ME;
-    h=`<div class="hd"><div class="ic">${shipIcon(u.type,COLS[u.owner][1])}</div><div class="tl"><b>${isPir(u)?'Pirate raider':(mineU?'':COLS[u.owner][0]+' ')+D.n}</b> ${hpBar(u.hp,hpMax(u))} ${u.hp}/${hpMax(u)}<span class="sub">Attack ${atkOf(u)} · Defense ${D.def} · Moves ${mvOf(u)}${D.rng>1?' · Range '+D.rng:''}${D.cargo?' · Cargo '+u.cargo.length+'/'+D.cargo:''}${!isDay(u.tile)?' · hidden by night':''}${isPir(u)?`<em class="pv">Pirates attack any ship near them. Sinking one pays +${PIR.bounty} gold.</em>`:''}${strongVs(u.type)&&!isLandU(u)?`<em class="sv">Strong vs ${strongVs(u.type)}</em>`:''}${!mineU&&persOf(u.owner)?`<em class="pv">${COLS[u.owner][0]} is a ${PERS[persOf(u.owner)].n}: ${PERS[persOf(u.owner)].d.toLowerCase()}${leaderOf()==u.owner?' · <b>WANTED</b>: sinking their ships pays +3 gold':''}</em>`:''}</span></div><button class="x" data-x="1">Close</button></div>`;
+    h=`<div class="hd"><div class="ic">${shipIcon(u.type,COLS[u.owner][1])}</div><div class="tl"><b>${u.prize?'Treasure galleon':isPir(u)?'Pirate raider':(u.nm?u.nm+' · ':'')+(mineU?'':COLS[u.owner][0]+' ')+D.n}</b> ${hpBar(u.hp,hpMax(u))} ${u.hp}/${hpMax(u)}<span class="sub">Attack ${atkOf(u)} · Defense ${D.def} · Moves ${mvOf(u)}${D.rng>1?' · Range '+D.rng:''}${D.cargo?' · Cargo '+u.cargo.length+'/'+D.cargo:''}${!isDay(u.tile)&&!u.prize?' · hidden by night':''}${HEAVY[u.type]&&!u.prize&&boldOn()?' · Too heavy to shove':''}${u.prize?`<em class="pv">Sink it for ${PRZ.sink+PIR.bounty} gold. Or get it to half health and board it: you keep the ship, its chest and +${PRZ.board} gold. It sails away in ${Math.max(0,u.pzEnd-S.round)} turns.</em>`:isPir(u)?`<em class="pv">Pirates attack any ship near them. Sinking one pays +${PIR.bounty} gold.</em>`:''}${strongVs(u.type)&&!isLandU(u)?`<em class="sv">Strong vs ${strongVs(u.type)}</em>`:''}${!mineU&&persOf(u.owner)?`<em class="pv">${COLS[u.owner][0]} is a ${PERS[persOf(u.owner)].n}: ${PERS[persOf(u.owner)].d.toLowerCase()}${leaderOf()==u.owner?' · <b>WANTED</b>: sinking their ships pays +3 gold':''}</em>`:''}</span></div><button class="x" data-x="1">Close</button></div>`;
     if(mineU&&mine){let acts=u.type=='merchant'?merchActs(u):abilBtn(u);{const L=claimableLM(u);if(L)acts=`<button class="big go" data-clm="1">Claim ${LM[L.lm].n}</button>`+acts}const P=capturable(u);if(P)acts+=`<button class="big go" data-c="1">Capture ${S.world!='ocean'?'city':'port'}</button>`;if(T[u.tile].port&&T[u.tile].port.owner==ME)acts+=`<button class="big sec2" data-oc="1">Open city</button>`;if(healable(u).length)acts+=`<button class="big go" data-h="1">Repair nearby ships</button>`;if(campAt(u))acts+=`<button class="big go" data-camp="1">Attack ${campAt(u).camp.pir?'pirate cove':'bandit camp'} (${campAt(u).camp.hp} hp)</button>`;if(raidable(u))acts+=`<button class="big go" data-r="1">Raid ${BLD[raidable(u).bld].n.toLowerCase()} (+4 gold)</button>`;
-      const tip=u.type=='merchant'?merchTip(u):u.acted?'This unit is done for the turn.':targets(u).length?'Tap an enemy outlined in red to attack.':u.atk1&&!u.moved?'Attacked. It can still sail: tap an outlined tile.':!u.moved?(isLandU(u)?'Tap an outlined tile to drive there.':'Tap an outlined tile to sail there.'):'Moved. It can still attack if an enemy comes in range.';
+      const tip=u.type=='merchant'?merchTip(u):momN(u)>0&&!u.acted&&!u.moved&&boldOn()?'It took a ship, so it can sail and fire again.':u.acted?'This unit is done for the turn.':targets(u).length?'Tap an enemy outlined in red to attack.':u.atk1&&!u.moved?'Attacked. It can still sail: tap an outlined tile.':!u.moved?(isLandU(u)?'Tap an outlined tile to drive there.':'Tap an outlined tile to sail there.'):'Moved. It can still attack if an enemy comes in range.';
       h+=(acts?`<div class="acts">${acts}</div>`:'')+abilNote(u)+`<div class="note">${tip}</div>`}}
   else if(mine){const n=readyUnits().length;h=`<div class="note c">${S.world!='ocean'?(n?`${n} ${n==1?'unit':'units'} can still act. Tap a unit, a city to build units, or your land to build there.`:'All units have acted. Build in a city or end your turn.'):n?`${n} ${n==1?'ship':'ships'} can still act. Tap a ship, a port to build ships, or your island tiles to build there.`:'All ships have acted. Build at a port or end your turn.'}</div>`}
   sh.innerHTML=h;sh.style.display=h?'block':'none';
@@ -2973,7 +3029,7 @@ const techReady=()=>S&&!CMD()&&Object.keys(TECH).some(k=>!canResearch(ME,k));
 // damage preview: with your ship selected, every enemy in range shows what the attack would do
 function combatMarks(){if(!S||S.cur!==ME||busy||!sel||sel.kind!='u'||sel.u.owner!==ME)return;const u=sel.u;
   for(const e of targets(u)){const p=preview(u,e),sp=scr(T[e.tile].p,1);if(!sp)continue;sp[1]+=34;const kill=p.dmg>=e.hp,strong=oceanVs(u,e)>1,fl=flankN(u,e);
-    const a=kill?'SINK':'-'+p.dmg,b=!kill&&p.ret>0?'↩ -'+p.ret:'';hx.font='800 13px Roboto Condensed,Arial Narrow,sans-serif';hx.textAlign='left';const wa=hx.measureText(a).width,wb=b?hx.measureText(b).width+8:0,ex=(strong?16:0)+(fl?22:0);const W=wa+wb+16+ex,x0=sp[0]-W/2,y0=sp[1]-10;
+    const a=kill?(momOk(u)?'SINK · GO AGAIN':'SINK'):'-'+p.dmg,b=!kill&&p.ret>0?'↩ -'+p.ret:'';hx.font='800 13px Roboto Condensed,Arial Narrow,sans-serif';hx.textAlign='left';const wa=hx.measureText(a).width,wb=b?hx.measureText(b).width+8:0,ex=(strong?16:0)+(fl?22:0);const W=wa+wb+16+ex,x0=sp[0]-W/2,y0=sp[1]-10;
     hx.fillStyle=kill?'#ff3b2f':'#14171bee';hx.beginPath();hx.roundRect(x0,y0,W,20,10);hx.fill();hx.strokeStyle=kill?'#fff':'#ff6a5a';hx.lineWidth=1.5;hx.stroke();
     let x=x0+8;hx.fillStyle=kill?'#fff':'#ff8a7a';hx.fillText(a,x,y0+14.5);x+=wa+8;if(b){hx.fillStyle='#b9c2cc';hx.fillText(b,x,y0+14.5);x+=wb}
     if(strong){hx.fillStyle='#4fd08a';hx.beginPath();hx.moveTo(x+6,y0+5);hx.lineTo(x+12,y0+15);hx.lineTo(x,y0+15);hx.closePath();hx.fill();x+=16}
@@ -3020,6 +3076,33 @@ async function playerAttack(u,e){
 // gold tag under the damage preview of every ship you could board right now
 {const _cm=combatMarks;combatMarks=function(){_cm.apply(this,arguments);if(!S||S.cur!==ME||busy||!sel||sel.kind!='u'||sel.u.owner!==ME)return;
   for(const e of targets(sel.u)){if(!canBoard(sel.u,e))continue;const sp=scr(T[e.tile].p,1);if(!sp)continue;hx.font='800 12px Roboto Condensed,Arial Narrow,sans-serif';hx.textAlign='center';hx.fillStyle='#ffd23a';hx.beginPath();hx.roundRect(sp[0]-27,sp[1]+46,54,18,9);hx.fill();hx.fillStyle='#1a1405';hx.fillText('BOARD',sp[0],sp[1]+59.5)}}}
+
+// ===== UI for bold moves: floats, shove arrows, treasure galleon marker =====
+{const _at=attack;attack=function(a,d){const nm=d&&d.nm,ao=a.owner,dO=d.owner;const ev=_at.apply(this,arguments);if(FAST||!ev||!boldOn())return ev;
+  for(const e of ev){if(e[0]=='slam'&&seeTile(e[1])){floatAt(e[1],'SLAM! +'+CH.slam,'#ff9a3a');shake(.5)}
+    if(e[0]=='shove'&&seeTile(e[2]))snd('move');
+    if(e[0]=='again'&&(ao===ME||seeTile(e[1]))){floatAt(e[1],e[2]>1?'UNSTOPPABLE!':'GO AGAIN!','#7dffb0');if(ao===ME){snd('lv');tipOnce('again','It sank a ship, so it can sail and fire again this turn.')}}
+    if(e[0]=='slam'&&ao===ME)tipOnce('slam','Slam: no room behind the target, so it took +'+CH.slam+' damage.');if(e[0]=='shove'&&ao===ME)tipOnce('shove','Your hit shoved that ship back a tile. The white arrow shows where a target will go.')}
+  if(nm&&d.hp<=0){if(dO===ME&&S.human[ME])banner('Your veteran '+nm+' was sunk!');else if(ao===ME&&S.human[ME])banner('You sank the '+nm+'!')}
+  return ev}}
+{const _pe=playEvents;playEvents=function(ev,o){for(const e of ev){if(e[0]=='again'&&(o===ME||seeTile(e[1])))floatAt(e[1],e[2]>1?'UNSTOPPABLE!':'GO AGAIN!','#7dffb0');
+    if(e[0]=='prize'){if(e[3]===ME||seeTile(e[1])){floatAt(e[1],'+'+e[2]+' gold','#ffd23a');snd('gold')}if(S.human.some(Boolean))banner(COLS[e[3]][0]+' captured the treasure galleon!')}}
+  return _pe.apply(this,arguments)}}
+// with your ship selected: an arrow shows where a hit would shove each target; SLAM marks a blocked shove
+{const _cm=combatMarks;combatMarks=function(){_cm.apply(this,arguments);if(!S||!boldOn()||S.cur!==ME||busy||!sel||sel.kind!='u'||sel.u.owner!==ME)return;
+  for(const e of targets(sel.u)){const p=preview(sel.u,e);if(p.dmg>=e.hp)continue;const a=scr(T[e.tile].p,1);if(!a)continue;
+    if(p.push>=0){const b=scr(T[p.push].p,1);if(!b)continue;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,x0=a[0]+ux*L*.42,y0=a[1]+uy*L*.42,x1=a[0]+ux*L*.95,y1=a[1]+uy*L*.95;
+      for(const[c,w]of[['#111',6],['#fff',3]]){hx.strokeStyle=c;hx.fillStyle=c;hx.lineWidth=w;hx.lineCap='round';hx.beginPath();hx.moveTo(x0,y0);hx.lineTo(x1,y1);hx.stroke();
+        const h=w>4?10:8;hx.beginPath();hx.moveTo(x1+ux*h*.6,y1+uy*h*.6);hx.lineTo(x1-ux*h-uy*h*.7,y1-uy*h+ux*h*.7);hx.lineTo(x1-ux*h+uy*h*.7,y1-uy*h-ux*h*.7);hx.closePath();hx.fill()}}
+    else if(p.slam){hx.font='800 11px Roboto Condensed,Arial Narrow,sans-serif';hx.textAlign='center';hx.fillStyle='#ff9a3a';hx.beginPath();hx.roundRect(a[0]-22,a[1]-52,44,16,8);hx.fill();hx.fillStyle='#1a0d00';hx.fillText('SLAM',a[0],a[1]-43.5)}}}}
+function prizeMarks(){if(!S||CMD())return;for(const u of U){if(!u.prize||u.hp<=0)continue;const sp=scr(unitPos(u),1+TS*2.5);if(!sp)continue;const n=Math.max(0,(u.pzEnd||0)-S.round),lb='TREASURE · '+n+(n==1?' TURN':' TURNS');
+  hx.font='800 11px Roboto Condensed,Arial Narrow,sans-serif';hx.textAlign='center';const w=hx.measureText(lb).width+14;hx.fillStyle='#ffd23a';hx.strokeStyle='#111';hx.lineWidth=1.5;hx.beginPath();hx.roundRect(sp[0]-w/2,sp[1]-9,w,17,8);hx.fill();hx.stroke();hx.fillStyle='#1a1405';hx.fillText(lb,sp[0],sp[1]+.5)}}
+{const _hm=harborMarks;harborMarks=function(){_hm.apply(this,arguments);prizeMarks()}}
+// one-line hints the first time each bold move comes up (shown in the info line, once per device)
+let TIPS=null;function tipOnce(k,t){try{if(FAST||!S||!S.human[ME])return;if(!TIPS)TIPS=JSON.parse(localStorage.getItem('armada_tips_v1')||'{}')||{};if(TIPS[k])return;TIPS[k]=1;localStorage.setItem('armada_tips_v1',JSON.stringify(TIPS))}catch(e){if(!TIPS)TIPS={};if(TIPS[k])return;TIPS[k]=1}info(t)}
+// results: the deadliest ship of the match
+{const _rs=results;results=function(won){_rs.apply(this,arguments);try{const M=S.mvp,t=card&&card.querySelector('table');if(!M||!t||CMD())return;const who=S.human[M.o]?(S.names[M.o]||(S.human.filter(Boolean).length>1?COLS[M.o][0]:'your')):COLS[M.o][0]+"'s";
+  const p=document.createElement('p');p.className='sub mvp';p.innerHTML=`Ship of the match: <b>${M.nm||'a '+UT[M.t].n.toLowerCase()}</b>, ${who} ${M.nm?UT[M.t].n.toLowerCase()+', ':''}${M.k} ships sunk or taken`;t.after(p)}catch(e){}}}
 
 // ===== UI for flagship abilities and wind =====
 let ABM=null; // flagship choosing a target for its ability
@@ -3243,7 +3326,8 @@ const _menuH=menu;menu=function(fresh){if(!MENUSET)return home();_menuH(fresh);c
 const HOWP=[
  ['The basics',['<b>Goal:</b> capture every enemy port, or have the best score when the turns run out (15 by default).','<b>Each turn</b> every ship can move, then act: attack, capture or claim.','<b>Capture a port</b> by ending a turn next to it, then tapping Capture on your next turn. Capitals are safe until turn '+CAPSAFE+'.','<b>Wind:</b> the drifting marks on the water show it. Sailing with the wind takes you further; against it you crawl. It turns now and then: the marks turn amber the turn before.','<b>Night</b> hides ships on the dark side of the planet unless you are right next to them.']],
  ['Growing rich',['<b>Ports</b> pay gold every turn and build one ship per turn.','<b>Fleet room:</b> 3 warships at the start, +1 for each port you add and +1 for each port at level 3, up to '+FLEETMAX+'.','<b>Merchants</b> sail a trade route on their own and pay on every arrival. They don\'t use fleet room: 1 per port, up to 3.','<b>Island tiles</b> hold improvements such as farms and fisheries. They grow from level 1 to 3 while you hold the island.','<b>Treasure:</b> sail onto a chest, then next to your port to sell it. <b>Tap anything</b> on the map to learn more.']],
- ['Fighting',['<b>Preview:</b> select a ship and every enemy in range shows the damage you would deal and take.','<b>Counters:</b> light ships beat merchants, frigates beat light ships, galleons beat frigates, fire ships beat galleons.','<b>Flanking:</b> each other ship of yours next to the target adds 20% damage. <b>Upwind</b> attacks hit 25% harder.','<b>Boarding:</b> next to an enemy at half health or less, sink it or try to take it. The weaker it is, the easier it gets.','<b>Pirates</b> (black sails) raid everyone from coves on the map. Sinking one pays '+PIR.bounty+' gold. Clearing a cove pays 12 gold and stops its raids.','<b>Your flagship</b> (gold star) has a special ability that recharges. If it sinks, you can build a new one.']],
+ ['Fighting',['<b>Preview:</b> select a ship and every enemy in range shows the damage you would deal and take.','<b>Counters:</b> light ships beat merchants, frigates beat light ships, galleons beat frigates, fire ships beat galleons.','<b>Flanking:</b> each other ship of yours next to the target adds 20% damage. <b>Upwind</b> attacks hit 25% harder.','<b>Pirates</b> (black sails) raid everyone from coves on the map. Sinking one pays '+PIR.bounty+' gold. Clearing a cove pays 12 gold and stops its raids.','<b>Your flagship</b> (gold star) has a special ability that recharges. If it sinks, you can build a new one.']],
+ ['Bold moves',['<b>Go again:</b> a ship that sinks or captures an enemy ship can sail and fire once more, up to '+CH.mom+' extra times a turn.','<b>Shoves:</b> a hit from next door pushes the target back one tile. Knock guards away from a port, or a ship away from its friends. Galleons, ironclads and flagships are too heavy to shove.','<b>Slam:</b> with rocks or a ship behind it, the target can\'t move and takes +'+CH.slam+' damage. An enemy ship it crashes into takes '+CH.crash+' too.','<b>Boarding:</b> next to an enemy at half health or less, sink it or try to take it. The weaker it is, the easier it gets.','<b>Treasure galleons</b> (gold sails) cross the sea twice a match. Sink one for '+(PRZ.sink+PIR.bounty)+' gold, or board it to keep the ship and +'+PRZ.board+' gold.','<b>Veterans:</b> a ship with 2 kills earns a name and an upgrade of your choice.']],
  ['Getting stronger',['<b>Tech</b> (bottom bar): three branches. The last tier of each is a choice of one.','<b>Rank:</b> sinking, capturing and trading earn XP. Each rank lets you pick 1 of 3 cards.','<b>Landmarks</b> (stars on the map) give a unique card while you hold them.','<b>Underdog pay:</b> while a rival\'s score is far ahead of yours you earn up to +'+CATCHUP.max+' extra gold a turn. A runaway leader\'s ships are WANTED: each one sunk pays +3 gold.','<b>The Crown of the Deep</b> rises between the rivals late in the match. Hold it '+CROWN_N+' turns in a row to win outright.']],
  ['Friends',['<b>On one phone:</b> take your turn, then pass the phone.','<b>Online by link:</b> take your turn, tap End turn, then Send link and pick your chat.','Your friend taps the link, plays, and sends the next link on. Nobody needs an app or an account.','The whole match travels inside the link, so you can play at your own pace, even over several days.','<b>Admiral rank</b> on the home screen unlocks starting perks for solo matches.']]];
 function howTo(pg){pg=pg||0;const P=HOWP[pg];open(`<div class="mt"><h2>${P[0]}</h2><div class="dots">${HOWP.map((_,i)=>`<i class="${i==pg?'on':''}"></i>`).join('')}</div></div><div class="how">${P[1].map(x=>`<p>${x}</p>`).join('')}</div>
